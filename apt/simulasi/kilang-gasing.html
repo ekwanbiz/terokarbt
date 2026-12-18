@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script src="../../teras/kunci.js"></script><meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kilang Gasing · Bab 2</title>
+<script>(function(){try{var m=localStorage.getItem('mathmotion-mode');if(m==='cerah'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}})();</script>
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url('../../teras/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url('../../teras/fonts/inter-latin-700-normal.woff2') format('woff2')}
+:root{--bg:#0B1220;--sf:#131C2E;--sf2:#1A2540;--sf3:#0E1626;--bd:#22304A;--bd2:#2E3E5C;--tx:#E6EDF7;--mu:#94A3B8;--dim:#334155;--te:#2DD4BF;--pa:#FB923C;--tr:#38BDF8;--am:#FBBF24;--pu:#A78BFA;--ok:#34D399;--bad:#F87171;--on:#0B1220;--grid:#ffffff07;
+ font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--tx);background:var(--bg)}
+html.light{--bg:#F4F6FB;--sf:#FFFFFF;--sf2:#EEF2F8;--sf3:#FAFBFE;--bd:#D5DCE8;--bd2:#C3CBDA;--tx:#14152B;--mu:#55607A;--dim:#C3CBDA;--te:#0D9488;--pa:#EA580C;--tr:#0284C7;--am:#B45309;--pu:#7C3AED;--ok:#059669;--bad:#DC2626;--on:#FFFFFF;--grid:#14152B08;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-width:1200px;width:100%;margin:0 auto}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.top .ttl{font-weight:800;font-size:15px;color:var(--mu);letter-spacing:.04em}
+.top .snd-btn{height:auto;min-height:44px;border-radius:16px}
+.stage{min-height:0;background:var(--sf3);border:1px solid var(--bd);border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.info{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;min-height:74px;line-height:1.5;font-size:15px}
+.info b.t{display:block;font-size:19px;color:var(--am);margin-bottom:2px}
+.info .tip{color:var(--mu);font-size:13px;margin-top:4px}
+.info .ok{color:var(--ok);font-weight:800}.info .no{color:var(--bad);font-weight:800}
+.info .eq{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--sf2);border:1px solid var(--bd2);font-weight:700}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{background:var(--sf);border:2px solid var(--bd2);border-radius:13px;padding:12px 6px;font-weight:800;font-size:15px;line-height:1.25}
+.chip.on{background:var(--am);border-color:var(--am);color:#2a1d03}
+.chip.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.chip.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.chip:disabled{cursor:default}
+.big{background:var(--tr);border:0;color:var(--on);border-radius:13px;padding:13px 6px;font-weight:900;font-size:15px;grid-column:1/-1}
+.big.alt{background:var(--sf);border:2px solid var(--bd2);color:var(--tx)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.step{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:6px 10px}
+.step input{flex:1;accent-color:var(--am);height:30px}
+.step b{min-width:96px;text-align:center;font-size:16px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:6px;background:var(--dim)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--am)}
+.full{grid-column:1/-1}
+@media(min-width:900px) and (min-aspect-ratio:4/3){
+ .wrap{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"m m" "s i" "s c"}
+ .top{grid-area:m}.stage{grid-area:s}.info{grid-area:i;align-self:start;font-size:16px;padding:18px}.ctrl{grid-area:c;align-self:end}
+ .info b.t{font-size:23px}.info .eq{font-size:16px}
+}
+@media(max-height:620px){.wrap{gap:7px;padding-top:8px}.chip{padding:9px 4px;font-size:14px}.info{padding:8px 11px;min-height:62px;font-size:14px}.info b.t{font-size:17px}.big{padding:10px 4px}}
+@media(max-width:420px){.chip,.big{font-size:13.5px}}
+.hp-i{display:none}
+@media(max-width:600px) and (orientation:portrait){.top .ttl{display:none}.ctrl .chip.full,.ctrl .dots.full{flex:1 1 100%}.ctrl .step .sb{min-width:44px;height:38px;border-radius:10px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px}}
+.step .sb{width:44px;height:40px;border-radius:11px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px;flex:none}
+</style>
+<link rel="stylesheet" href="../../teras/hp.css">
+<style id="nozoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+</head>
+<body>
+<div id="backAL" style="padding:calc(14px + env(safe-area-inset-top)) 12px 0;position:relative;z-index:50;max-width:1200px;width:100%;margin:0 auto"><a href="../#/teroka" style="display:inline-flex;align-items:center;gap:10px;background:#FBBF24;color:#2a1d03;border-radius:14px;padding:12px 22px;font:900 17px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 22px #fbbf2444">&#8592; Kembali</a></div><script>if(window.top!==window.self)document.getElementById("backAL").style.display="none"</script>
+<div class="wrap">
+ <div class="top"><span class="ttl">2.1 KILANG GASING</span><span id="sndslot" style="display:flex"></span></div>
+ <div class="stage" id="stage"><svg id="svg" data-hp-txt="1.3" viewBox="0 0 480 400" aria-label="Kilang Gasing"></svg></div>
+ <div class="info" id="info" aria-live="polite"></div>
+ <div class="ctrl" id="ctrl"></div>
+</div>
+<script>
+'use strict';
+const svg=document.getElementById('svg'),info=document.getElementById('info'),ctrl=document.getElementById('ctrl');
+const snd=n=>{if(window.FX)FX.play(n)};
+const T=(x,y,t,c='tx',z=18,a='middle',w=800)=>`<text x="${x}" y="${y}" style="fill:var(--${c})" font-size="${z}" font-weight="${w}" text-anchor="${a}" dominant-baseline="central" font-family="Inter,Arial,sans-serif">${t}</text>`;
+const BX=(x,y,w,h,c,f=14,rx=14,sw=2.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="fill:color-mix(in srgb,var(--${c}) ${f}%,transparent);stroke:var(--${c})" stroke-width="${sw}"/>`;
+const LN=(x1,y1,x2,y2,c='mu',w=3,ex='')=>`<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" style="stroke:var(--${c})" stroke-width="${w}" stroke-linecap="round"${ex}/>`;
+function HD(x2,y2,a,c,s=16,fill=true){const p1=[x2+s*Math.cos(a+Math.PI-.45),y2+s*Math.sin(a+Math.PI-.45)],p2=[x2+s*Math.cos(a+Math.PI+.45),y2+s*Math.sin(a+Math.PI+.45)],d=`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+ return fill?`<path d="${d} Z" style="fill:var(--${c});stroke:var(--${c})" stroke-width="2" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" style="stroke:var(--${c})" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`}
+const AR=(x1,y1,x2,y2,c='mu',w=3)=>{const a=Math.atan2(y2-y1,x2-x1);return LN(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,w)+HD(x2,y2,a,c,13)};
+function wrapT(s,n){const w=String(s).split(' '),o=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){o.push(c);c=x}else c=(c+' '+x).trim()});if(c)o.push(c);return o}
+const TL=(x,y,s,n,c='tx',z=17,w=800)=>{const L=wrapT(s,n);return L.map((t,i)=>T(x,y+(i-(L.length-1)/2)*z*1.25,t,c,z,'middle',w)).join('')};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= 2.1 Kilang Gasing: konvensional lawan moden (SP 2.1.1 – 2.1.3) =================
+   Jadual banding beza = contoh DSKP (gasing). Bar masa/kos/keseragaman = gambaran guru, bukan data sebenar. */
+const QTY=[1,10,50,200,500];
+const DSKP=[['Masa','Mengambil masa lama untuk siap','Masa singkat'],['Hasil','Tidak seragam','Seragam'],['Kos','Kos tinggi jika berulang kali untuk betulkan','Jimat kos'],
+ ['Tenaga','Tenaga kerja yang mahir','Pengendali yang mahir'],['Kuantiti','Terhad','Tidak terhad'],['Kualiti','Tidak piawai','Piawai'],['Estetika','Tinggi','Terhad']];
+const N=8;
+let S={ph:'teroka',m:'k',q:1,deck:[],i:0,pick:null,res:[]};
+const jitter=k=>[0.82,1.1,0.95,1.18,0.88,1.05,0.92,1.14,0.86,1.0][k%10];
+function gasing(x,y,s,c){return `<path d="M${x-22*s} ${y} L${x+22*s} ${y} L${x} ${y+34*s} Z" style="fill:color-mix(in srgb,var(--${c}) 35%,transparent);stroke:var(--${c})" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="${x}" cy="${y}" rx="${22*s}" ry="${6*s}" style="fill:color-mix(in srgb,var(--${c}) 45%,transparent);stroke:var(--${c})" stroke-width="2.5"/>`+LN(x,y-12*s,x,y-4*s,'mu',3)}
+function vals(){const q=QTY[S.q],k=S.m==='k';return{T:k?q*1.0:20+q*0.1,C:k?70:Math.max(14,90-Math.log10(q)*30),U:k?30:96}}
+function bar(y,lab,v,c){return T(24,y,lab,'mu',14,'start',800)+`<rect x="150" y="${y-10}" width="300" height="20" rx="10" style="fill:var(--sf2)"/><rect x="150" y="${y-10}" width="${Math.max(6,300*v).toFixed(1)}" height="20" rx="10" style="fill:var(--${c})"/>`}
+function stageSVG(){
+ if(S.ph!=='teroka')return cabSVG();
+ const k=S.m==='k',c=k?'pa':'tr',q=QTY[S.q];let g=T(240,24,k?'KONVENSIONAL: alatan tangan':'MODEN: mesin',c,17);
+ if(k){g+=BX(30,50,120,110,'pa',10)+LN(60,140,120,80,'tx',5)+LN(120,80,132,70,'mu',7)+T(90,174,'pisau ukir','mu',12)}
+ else{g+=BX(30,50,120,110,'tr',10)+`<rect x="48" y="70" width="84" height="54" rx="6" style="fill:var(--sf);stroke:var(--tr)" stroke-width="2.5"/>`+LN(60,84,120,84,'tr',3)+LN(90,84,90,104,'tr',4)+T(90,174,'pencetak 3D','mu',12)}
+ const n=Math.min(q,10);
+ for(let j=0;j<n;j++){const s=k?jitter(j)*0.7:0.8,x=190+(j%5)*58,y=62+Math.floor(j/5)*62;g+=gasing(x,y,s,c)}
+ if(q>10)g+=T(335,184,`+ ${q-10} lagi`,'mu',13,'middle',700);
+ const v=vals();g+=T(240,214,`Bilangan gasing: ${q}`,'tx',16);
+ g+=bar(250,'Masa',Math.min(1,v.T/500),'am')+bar(290,'Kos seunit',v.C/100,'bad')+bar(330,'Keseragaman',v.U/100,'ok');
+ g+=T(240,374,'Bar ialah gambaran perbandingan, bukan data sebenar.','mu',12,'middle',600);
+ return g}
+function cabSVG(){
+ if(S.ph==='tamat'){const sc=S.res.filter(Boolean).length;return T(240,120,'Tamat!','am',34)+T(240,180,`${sc} / ${N} betul`,'tx',30)+TL(240,240,'Konvensional: estetika tinggi, setiap gasing unik.',36,'pa',16)+TL(240,300,'Moden: masa singkat, hasil seragam, kuantiti tidak terhad.',36,'tr',16)}
+ const it=S.deck[S.i],ans=S.pick!==null;let g=T(240,30,`Kenyataan ${S.i+1} / ${N}`,'mu',15);
+ g+=BX(40,70,400,150,ans?(S.res[S.i]?'ok':'bad'):'am',10)+T(240,104,it.k.toUpperCase(),'mu',14)+TL(240,160,it.t,28,'tx',22);
+ g+=BX(40,250,190,90,'pa',ans&&it.m==='k'?28:8)+T(135,295,'Konvensional','pa',18);
+ g+=BX(250,250,190,90,'tr',ans&&it.m==='m'?28:8)+T(345,295,'Moden','tr',18);
+ return g}
+function infoHTML(){
+ if(S.ph==='teroka'){const k=S.m==='k';return `<b class="t">${k?'Konvensional':'Moden'}</b>Tukar kaedah dan bilangan gasing. Perhatikan masa, kos seunit dan keseragaman.<div class="eq">${DSKP.map(r=>`${r[0]}: <span style="color:var(--${k?'pa':'tr'})">${(k?r[1]:r[2]).toLowerCase()}</span>`).join(' · ')}</div><div class="tip">Jadual banding beza pembuatan gasing ialah contoh DSKP SP 2.1.3.</div>`}
+ if(S.ph==='tamat'){const sc=S.res.filter(Boolean).length;return `<b class="t">${sc===N?'Cemerlang!':sc>=6?'Bagus!':'Cuba lagi!'}</b>Kamu memadankan <b>${sc}</b> daripada ${N} kenyataan dengan betul.`}
+ const it=S.deck[S.i];if(S.pick===null)return `<b class="t">Konvensional atau moden?</b>Kenyataan ini menerangkan teknologi pembuatan yang mana?<div class="tip">Ingat jadual banding beza: masa, hasil, kos, tenaga, kuantiti, kualiti, estetika.</div>`;
+ return `<b class="t">${S.res[S.i]?'<span class="ok">Betul!</span>':'<span class="no">Belum tepat.</span>'}</b>${it.k}: <b>${it.t.toLowerCase()}</b> ialah ciri pembuatan <b style="color:var(--${it.m==='k'?'pa':'tr'})">${it.m==='k'?'konvensional':'moden'}</b>.`}
+function dots(){return `<div class="dots full" aria-hidden="true">${S.deck.map((_,j)=>`<i class="${j<S.res.length?(S.res[j]?'ok':'no'):''}${j===S.i&&S.ph==='cab'?' cur':''}"></i>`).join('')}</div>`}
+function mula(){const all=[];DSKP.forEach(r=>{all.push({k:r[0],t:r[1],m:'k'});all.push({k:r[0],t:r[2],m:'m'})});S.deck=shuf(all).slice(0,N);S.i=0;S.pick=null;S.res=[];S.ph='cab';snd('langkah');render()}
+function setCtrl(){
+ if(S.ph==='teroka'){
+  ctrl.innerHTML=`<button class="chip${S.m==='k'?' on':''}" data-m="k">Konvensional</button><button class="chip${S.m==='m'?' on':''}" data-m="m">Moden</button>`+
+   `<div class="step"><button class="sb" id="qm" aria-label="Kurang">−</button><input type="range" id="qr" min="0" max="4" step="1" value="${S.q}" aria-label="Bilangan gasing"><b>${QTY[S.q]} biji</b><button class="sb" id="qp" aria-label="Tambah">+</button></div><button class="big" id="cab">Cabaran banding beza →</button>`;
+  ctrl.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.m=b.dataset.m;snd('ketik');render()});
+  const set=v=>{S.q=Math.max(0,Math.min(4,v));snd('ketik');svg.innerHTML=stageSVG();info.innerHTML=infoHTML();document.getElementById('qr').value=S.q;ctrl.querySelector('.step b').textContent=QTY[S.q]+' biji'};
+  document.getElementById('qr').oninput=e=>set(+e.target.value);document.getElementById('qm').onclick=()=>set(S.q-1);document.getElementById('qp').onclick=()=>set(S.q+1);
+  document.getElementById('cab').onclick=mula;return}
+ if(S.ph==='tamat'){ctrl.innerHTML=dots()+`<button class="big alt" id="bk">← Teroka semula</button><button class="big" id="lagi">Main semula</button>`;document.getElementById('lagi').onclick=mula;document.getElementById('bk').onclick=()=>{S.ph='teroka';render()};return}
+ const it=S.deck[S.i],ans=S.pick!==null,cls=v=>ans?(v===it.m?' ok':(S.pick===v?' no':'')):'';
+ ctrl.innerHTML=dots()+`<button class="chip${cls('k')}" data-v="k"${ans?' disabled':''}>Konvensional</button><button class="chip${cls('m')}" data-v="m"${ans?' disabled':''}>Moden</button>`+(ans?`<button class="big" id="nx">${S.i<N-1?'Seterusnya →':'Lihat keputusan →'}</button>`:'');
+ ctrl.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(S.pick!==null)return;S.pick=b.dataset.v;const ok=S.pick===it.m;S.res.push(ok);snd(ok?'betul':'salah');render();if(ok&&window.FX)FX.stars(document.getElementById('stage'),8)});
+ const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{if(S.i<N-1){S.i++;S.pick=null;snd('langkah')}else{S.ph='tamat';snd('menang')}render()};
+}
+function render(){svg.innerHTML=stageSVG();info.innerHTML=infoHTML();setCtrl()}
+render();
+</script>
+<script src="../../teras/fx.js"></script>
+<script src="../../teras/hp.js"></script>
+<script>if(window.FX){document.getElementById('sndslot').innerHTML=FX.button()}</script>
+<script id="nozoomjs">(function(){var p=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0','_'].indexOf(e.key)>=0)e.preventDefault()});})();</script>
+</body>
+</html>

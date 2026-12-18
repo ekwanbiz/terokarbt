@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script src="../../teras/kunci.js"></script><meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Plag 3 Pin · Projek 1</title>
+<script>(function(){try{var m=localStorage.getItem('mathmotion-mode');if(m==='cerah'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}})();</script>
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url('../../teras/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url('../../teras/fonts/inter-latin-700-normal.woff2') format('woff2')}
+:root{--bg:#0B1220;--sf:#131C2E;--sf2:#1A2540;--sf3:#0E1626;--bd:#22304A;--bd2:#2E3E5C;--tx:#E6EDF7;--mu:#94A3B8;--dim:#334155;--te:#2DD4BF;--pa:#FB923C;--tr:#38BDF8;--am:#FBBF24;--pu:#A78BFA;--ok:#34D399;--bad:#F87171;--on:#0B1220;--grid:#ffffff07;
+ font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--tx);background:var(--bg)}
+html.light{--bg:#F4F6FB;--sf:#FFFFFF;--sf2:#EEF2F8;--sf3:#FAFBFE;--bd:#D5DCE8;--bd2:#C3CBDA;--tx:#14152B;--mu:#55607A;--dim:#C3CBDA;--te:#0D9488;--pa:#EA580C;--tr:#0284C7;--am:#B45309;--pu:#7C3AED;--ok:#059669;--bad:#DC2626;--on:#FFFFFF;--grid:#14152B08;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-width:1200px;width:100%;margin:0 auto}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.top .ttl{font-weight:800;font-size:15px;color:var(--mu);letter-spacing:.04em}
+.top .snd-btn{height:auto;min-height:44px;border-radius:16px}
+.stage{min-height:0;background:var(--sf3);border:1px solid var(--bd);border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.info{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;min-height:74px;line-height:1.5;font-size:15px}
+.info b.t{display:block;font-size:19px;color:var(--am);margin-bottom:2px}
+.info .tip{color:var(--mu);font-size:13px;margin-top:4px}
+.info .ok{color:var(--ok);font-weight:800}.info .no{color:var(--bad);font-weight:800}
+.info .eq{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--sf2);border:1px solid var(--bd2);font-weight:700}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{background:var(--sf);border:2px solid var(--bd2);border-radius:13px;padding:12px 6px;font-weight:800;font-size:15px;line-height:1.25}
+.chip.on{background:var(--am);border-color:var(--am);color:#2a1d03}
+.chip.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.chip.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.chip:disabled{cursor:default;color:var(--tx);opacity:1}
+.big{background:var(--tr);border:0;color:var(--on);border-radius:13px;padding:13px 6px;font-weight:900;font-size:15px;grid-column:1/-1}
+.big.alt{background:var(--sf);border:2px solid var(--bd2);color:var(--tx)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.step{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:6px 10px}
+.step input{flex:1;accent-color:var(--am);height:30px}
+.step b{min-width:96px;text-align:center;font-size:16px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:6px;background:var(--dim)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--am)}
+.full{grid-column:1/-1}
+@media(min-width:900px) and (min-aspect-ratio:4/3){
+ .wrap{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"m m" "s i" "s c"}
+ .top{grid-area:m}.stage{grid-area:s}.info{grid-area:i;align-self:start;font-size:16px;padding:18px}.ctrl{grid-area:c;align-self:end}
+ .info b.t{font-size:23px}.info .eq{font-size:16px}
+}
+@media(max-height:620px){.wrap{gap:7px;padding-top:8px}.chip{padding:9px 4px;font-size:14px}.info{padding:8px 11px;min-height:62px;font-size:14px}.info b.t{font-size:17px}.big{padding:10px 4px}}
+@media(max-width:420px){.chip,.big{font-size:13.5px}}
+.hp-i{display:none}
+@media(max-width:600px) and (orientation:portrait){.top .ttl{display:none}.ctrl .chip.full,.ctrl .dots.full{flex:1 1 100%}.ctrl .step .sb{min-width:44px;height:38px;border-radius:10px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px}}
+.step .sb{width:44px;height:40px;border-radius:11px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px;flex:none}
+</style>
+<link rel="stylesheet" href="../../teras/hp.css">
+<style id="nozoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+</head>
+<body>
+<div id="backAL" style="padding:calc(14px + env(safe-area-inset-top)) 12px 0;position:relative;z-index:50;max-width:1200px;width:100%;margin:0 auto"><a href="../#/teroka" style="display:inline-flex;align-items:center;gap:10px;background:#FBBF24;color:#2a1d03;border-radius:14px;padding:12px 22px;font:900 17px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 22px #fbbf2444">&#8592; Kembali</a></div><script>if(window.top!==window.self)document.getElementById("backAL").style.display="none"</script>
+<div class="wrap">
+ <div class="top"><span class="ttl">1.3 MISI PENYELAMAT ARUS</span><span id="sndslot" style="display:flex"></span></div>
+ <div class="stage" id="stage"><svg id="svg" data-hp-txt="1.3" viewBox="0 0 480 410" aria-label="Plag 3 Pin"></svg></div>
+ <div class="info" id="info" aria-live="polite"></div>
+ <div class="ctrl" id="ctrl"></div>
+</div>
+<script>
+'use strict';
+const svg=document.getElementById('svg'),info=document.getElementById('info'),ctrl=document.getElementById('ctrl');
+const snd=n=>{if(window.FX)FX.play(n)};
+const T=(x,y,t,c='tx',z=18,a='middle',w=800)=>`<text x="${x}" y="${y}" style="fill:var(--${c})" font-size="${z}" font-weight="${w}" text-anchor="${a}" dominant-baseline="central" font-family="Inter,Arial,sans-serif">${t}</text>`;
+const BX=(x,y,w,h,c,f=14,rx=14,sw=2.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="fill:color-mix(in srgb,var(--${c}) ${f}%,transparent);stroke:var(--${c})" stroke-width="${sw}"/>`;
+const LN=(x1,y1,x2,y2,c='mu',w=3,ex='')=>`<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" style="stroke:var(--${c})" stroke-width="${w}" stroke-linecap="round"${ex}/>`;
+function HD(x2,y2,a,c,s=16,fill=true){const p1=[x2+s*Math.cos(a+Math.PI-.45),y2+s*Math.sin(a+Math.PI-.45)],p2=[x2+s*Math.cos(a+Math.PI+.45),y2+s*Math.sin(a+Math.PI+.45)],d=`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+ return fill?`<path d="${d} Z" style="fill:var(--${c});stroke:var(--${c})" stroke-width="2" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" style="stroke:var(--${c})" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`}
+const AR=(x1,y1,x2,y2,c='mu',w=3)=>{const a=Math.atan2(y2-y1,x2-x1);return LN(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,w)+HD(x2,y2,a,c,13)};
+function wrapT(s,n){const w=String(s).split(' '),o=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){o.push(c);c=x}else c=(c+' '+x).trim()});if(c)o.push(c);return o}
+const TL=(x,y,s,n,c='tx',z=17,w=800)=>{const L=wrapT(s,n);return L.map((t,i)=>T(x,y+(i-(L.length-1)/2)*z*1.25,t,c,z,'middle',w)).join('')};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= 1.3 Plag 3 Pin: keselamatan → sambung wayar → uji (SP 1.3.1–1.3.2 · BT ms 26, 46–47) ================= */
+const SAFE=['Matikan suis utama','Cabut plag daripada soket','Guna alatan berpenebat'];
+const WY=[{n:'Coklat',c:'#B45309',t:'L'},{n:'Biru',c:'#2563EB',t:'N'},{n:'Hijau–kuning',c:'#16A34A',t:'E'}];
+const TM={E:{x:240,y:112,n:'Bumi (E)'},N:{x:170,y:232,n:'Neutral (N)'},L:{x:310,y:232,n:'Hidup (L)'}};
+let S;
+function baru(){S={ph:'selamat',safe:new Set(),w:null,con:{},test:null};render()}
+function stageSVG(){
+ let g=`<rect x="90" y="56" width="300" height="270" rx="36" style="fill:var(--sf);stroke:var(--mu)" stroke-width="3"/>`;
+ g+=`<rect x="296" y="132" width="28" height="70" rx="9" style="fill:color-mix(in srgb,var(--am) 25%,transparent);stroke:var(--am)" stroke-width="2.5"/>`+T(310,167,'fius','am',11);
+ Object.entries(TM).forEach(([k,p])=>{const has=Object.values(S.con).includes(k),sel=S.w!==null&&S.ph==='wayar';g+=`<rect x="${p.x-26}" y="${p.y-18}" width="52" height="36" rx="7" style="fill:var(--sf2);stroke:var(--${sel&&!has?'am':'mu'})" stroke-width="${sel&&!has?3:2}"/>`+(k==='E'?T(p.x,p.y-34,p.n,'tx',13):k==='N'?T(p.x-34,p.y,p.n,'tx',13,'end'):T(p.x+34,p.y+30,p.n,'tx',13,'start'))});
+ const cab={x:240,y:360};
+ Object.entries(S.con).forEach(([wi,k])=>{const w=WY[wi],p=TM[k];g+=`<path d="M${cab.x} ${cab.y} Q${(cab.x+p.x)/2} ${p.y+80} ${p.x} ${p.y+16}" fill="none" stroke="${w.c}" stroke-width="9" stroke-linecap="round"/>`+(wi==2?`<path d="M${cab.x} ${cab.y} Q${(cab.x+p.x)/2} ${p.y+80} ${p.x} ${p.y+16}" fill="none" stroke="#EAB308" stroke-width="9" stroke-dasharray="9 9"/>`:'')});
+ g+=`<rect x="214" y="338" width="52" height="46" rx="8" style="fill:var(--sf2);stroke:var(--mu)" stroke-width="2"/>`+T(240,396,'kabel tiga teras','mu',12,'middle',600);
+ if(S.ph==='selamat')g+=`<rect x="90" y="56" width="300" height="270" rx="36" style="fill:color-mix(in srgb,var(--bg) 55%,transparent)"/>`+T(240,190,'Keselamatan dahulu!','bad',22);
+ if(S.ph==='uji'){const ok=S.test;g+=`<circle cx="430" cy="60" r="28" style="fill:var(--${ok?'am':'dim'});stroke:var(--mu)" stroke-width="2"/>`+T(430,104,ok?'menyala':'gagal',ok?'ok':'bad',13);
+  if(ok)for(let a=0;a<8;a++){const r=a*Math.PI/4;g+=LN(430+34*Math.cos(r),60+34*Math.sin(r),430+44*Math.cos(r),60+44*Math.sin(r),'am',3)}}
+ return g}
+function infoHTML(){
+ if(S.ph==='selamat')return `<b class="t">Misi Penyelamat Arus</b>Tandakan ketiga-tiga prosedur keselamatan sebelum menyentuh plag.<div class="tip">Buku teks ms 46: matikan suis utama, cabut plag, guna alatan berpenebat.</div>`;
+ if(S.ph==='wayar')return `<b class="t">Sambung wayar</b>${S.w===null?'Pilih satu wayar, kemudian pilih tamatannya.':`Wayar <b>${WY[S.w].n.toLowerCase()}</b> dipilih. Sambung ke tamatan mana?`}<div class="tip">Ingat: coklat = hidup, biru = neutral, hijau–kuning = bumi (ms 26).</div>`;
+ const bad=Object.entries(S.con).filter(([wi,k])=>WY[wi].t!==k);
+ return S.test?`<b class="t"><span class="ok">Plag berfungsi!</span></b>Pasang plag pada soket, hidupkan suis: peralatan berfungsi. Semua wayar pada tamatan yang betul.<div class="eq">Rekod dalam senarai semak kefungsian: Plag 3 pin berfungsi: <b>Ya</b></div>`
+  :`<b class="t"><span class="no">Bahaya! Ujian gagal.</span></b>${bad.map(([wi,k])=>`Wayar ${WY[wi].n.toLowerCase()} tersambung ke ${TM[k].n}; sepatutnya ${TM[WY[wi].t].n}.`).join(' ')}<div class="tip">Cabut plag dan matikan suis sebelum membetulkan sambungan.</div>`}
+function setCtrl(){
+ if(S.ph==='selamat'){ctrl.innerHTML=SAFE.map((s,i)=>`<button class="chip full${S.safe.has(i)?' ok':''}" data-s="${i}">${S.safe.has(i)?'✓ ':''}${s}</button>`).join('')+`<button class="big" id="nx"${S.safe.size<3?' disabled':''}>Mula sambung wayar →</button>`;
+  ctrl.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const i=+b.dataset.s;S.safe.has(i)?S.safe.delete(i):S.safe.add(i);snd('ketik');render()});
+  document.getElementById('nx').onclick=()=>{S.ph='wayar';snd('langkah');render()};return}
+ if(S.ph==='wayar'){const used=Object.values(S.con);
+  ctrl.innerHTML=WY.map((w,i)=>`<button class="chip${S.w===i?' on':''}" data-w="${i}"${S.con[i]?' disabled':''} style="border-left:8px solid ${w.c}">${w.n}${S.con[i]?' ✓':''}</button>`).join('')+
+   Object.entries(TM).map(([k,p])=>`<button class="chip" data-t="${k}"${S.w===null||used.includes(k)?' disabled':''}>${p.n}</button>`).join('')+
+   `<button class="big" id="uji"${Object.keys(S.con).length<3?' disabled':''}>Pasang penutup dan uji</button><button class="big alt" id="ulang">Tanggal semua wayar</button>`;
+  ctrl.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.w=+b.dataset.w;snd('ketik');render()});
+  ctrl.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(S.w===null)return;S.con[S.w]=b.dataset.t;S.w=null;snd('langkah');render()});
+  document.getElementById('uji').onclick=()=>{S.ph='uji';S.test=Object.entries(S.con).every(([wi,k])=>WY[wi].t===k);snd(S.test?'menang':'salah');if(S.test&&window.FX)FX.stars(document.getElementById('stage'),16);render()};
+  document.getElementById('ulang').onclick=()=>{S.con={};S.w=null;snd('ketik');render()};return}
+ ctrl.innerHTML=(S.test?'':`<button class="big" id="betul">Betulkan sambungan</button>`)+`<button class="big alt" id="lagi">Main semula</button>`;
+ const bt=document.getElementById('betul');if(bt)bt.onclick=()=>{S.ph='wayar';S.con={};S.w=null;snd('ketik');render()};
+ document.getElementById('lagi').onclick=()=>{snd('ketik');baru()}}
+function render(){svg.innerHTML=stageSVG();info.innerHTML=infoHTML();setCtrl()}
+baru();
+</script>
+<script src="../../teras/fx.js"></script>
+<script src="../../teras/hp.js"></script>
+<script>if(window.FX){document.getElementById('sndslot').innerHTML=FX.button()}</script>
+<script id="nozoomjs">(function(){var p=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0','_'].indexOf(e.key)>=0)e.preventDefault()});})();</script>
+</body>
+</html>

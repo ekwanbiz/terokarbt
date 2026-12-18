@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT T2 2.4: Reka Bentuk Elektronik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* === TOKEN REKA BENTUK: TEMA PAPAN LITAR (PCB) === */
+:root{
+  --paper:#EEF7EF; --paper2:#D6EBDA; --ink:#0E2A1E; --ink2:#355446;
+  --pcb:#1F7A4D; --pcb2:#165C3A; --gold:#D4A017; --gold2:#F2C94C; --led:#5B5BD6;
+  --red:#C8283C; --green:#1F9D55; --orange:#D4A017; --teal:#1F7A4D; --blue:#5B5BD6; --yellow:#F2C94C;
+  --head:'Chakra Petch','Segoe UI',system-ui,sans-serif;
+  --body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono',Consolas,monospace;
+  --r:20px; --shadow:0 8px 0 rgba(14,42,30,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#06140E;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='none' stroke='%231F7A4D' stroke-opacity='.09' stroke-width='4'%3E%3Cpath d='M0 40h80l40 40h120'/%3E%3Cpath d='M40 240v-80l40-40h60l40-40V0'/%3E%3Cpath d='M240 180h-60l-30 30v30'/%3E%3C/g%3E%3Cg fill='%23D4A017' fill-opacity='.18'%3E%3Ccircle cx='80' cy='40' r='7'/%3E%3Ccircle cx='140' cy='120' r='7'/%3E%3Ccircle cx='180' cy='180' r='7'/%3E%3C/g%3E%3C/svg%3E")}
+.slide{position:absolute;inset:0;padding:84px 120px 130px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease, transform .45s ease;transform:translateY(24px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .6s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{display:inline-flex;align-items:center;gap:12px;font:700 28px var(--head);letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--gold2);padding:8px 22px;border-radius:8px;margin-bottom:22px}
+.col>.tag{align-self:flex-start}
+.tag:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(212,160,23,.3)}
+h1{font:700 118px/1.0 var(--head);letter-spacing:-.01em}
+h2{font:700 72px/1.08 var(--head);margin-bottom:34px;max-width:1650px}
+h3{font:700 44px/1.15 var(--head)}
+p,li{font-size:38px;line-height:1.4}
+.big{font-size:46px}.small{font-size:32px}
+.hl{background:linear-gradient(transparent 58%,var(--gold2) 58%);padding:0 6px}
+.c-or{color:#9A6F00}.c-te{color:var(--pcb)}.c-red{color:var(--red)}.c-gr{color:var(--green)}.c-led{color:var(--led)}
+code,.code{font-family:var(--mono)}
+
+/* === KOMPONEN ASAS === */
+.card{background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:34px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:28px}
+.btn{font:700 34px var(--head);border:4px solid var(--ink);background:var(--gold2);color:var(--ink);border-radius:12px;padding:14px 38px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 30px var(--body);padding:10px 26px;border-radius:12px;border:3px solid var(--ink);background:#fff}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:28px 36px;background:rgba(255,255,255,.6);cursor:pointer;min-height:120px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 34px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(45deg,#fff,#fff 18px,var(--paper2) 18px,var(--paper2) 36px)}
+.reveal.open{border-style:solid;background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:26px 32px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+.flip .hint{position:absolute;right:22px;bottom:14px;font-size:24px;opacity:.75}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:18px;min-height:100px}
+.chip{font:700 32px/1.2 var(--body);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:14px 24px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:520px;display:flex;align-items:center;gap:14px}
+.chip svg{flex:none}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.chip.ok{background:#DDF3E4;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:22px;min-height:330px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px;transition:background .2s}
+.bin.over{background:rgba(242,201,76,.35)}
+.bin h3{width:100%;display:flex;align-items:center;gap:14px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === PADANAN === */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:24px 200px;position:relative}
+.m-item{font:700 34px var(--body);background:#fff;border:4px solid var(--ink);border-radius:16px;padding:18px 28px;box-shadow:var(--shadow);display:flex;align-items:center;gap:18px;cursor:pointer;position:relative;z-index:2}
+.m-item.sel{background:var(--gold2)}
+.m-item.done{background:#DDF3E4;border-color:var(--green);cursor:default}
+.matchSvg{position:absolute;inset:0;pointer-events:none;z-index:1}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:66px;height:66px;border-radius:50%;background:var(--gold);border:5px solid #fff;box-shadow:0 0 0 4px var(--ink);font:700 32px var(--head);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--pcb);color:#fff;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(212,160,23,.7)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 26px rgba(212,160,23,0)}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(212,160,23,0)}}
+
+/* === PILIHAN JAWAPAN === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.opt{font:700 33px/1.3 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:16px;padding:20px 26px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:54px;height:54px;border-radius:10px;background:var(--ink);color:var(--gold2);display:flex;align-items:center;justify-content:center;font:700 30px var(--head)}
+.opt.right{background:#DDF3E4;border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:#FBE1E4;border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 33px var(--body);min-height:50px;margin-top:20px}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:18px;padding:0 40px;z-index:50}
+#bar .ctl{width:68px;height:68px;border-radius:14px;border:3px solid var(--ink);background:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink)}
+#bar .ctl.main{width:84px;height:84px;background:var(--ink);color:var(--gold2);font-size:38px}
+#prog{flex:1;height:14px;background:rgba(14,42,30,.12);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pcb),var(--gold));border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--head);min-width:110px;text-align:center}
+.secLabel{font:700 26px var(--body);color:var(--ink2);min-width:380px}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:28px}
+#menu button{display:block;width:100%;text-align:left;font:700 28px var(--body);border:none;background:none;padding:12px 16px;border-radius:10px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:780px;padding:32px 36px;background:#FFFBEA}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:28px;line-height:1.45}
+#notes li{font-size:27px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA & RODA === */
+.timer{font:700 170px/1 var(--mono);letter-spacing:-.04em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+.wheelWrap{position:relative;width:440px;height:440px}
+.wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--ink)}
+.wheel{width:440px;height:440px}
+textarea{font:700 28px var(--body);border:3px solid var(--ink);border-radius:14px;padding:16px;width:100%;resize:none}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:700px}
+.node{position:absolute;padding:20px 26px;border:4px solid var(--ink);border-radius:16px;background:#fff;font:700 31px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.on{opacity:1;transform:none}
+
+/* === GELANGSAR === */
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;border-radius:99px;background:var(--paper2);border:3px solid var(--ink);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:62px;height:62px;border-radius:50%;background:var(--gold);border:5px solid var(--ink);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:54px;height:54px;border-radius:50%;background:var(--gold);border:5px solid var(--ink);cursor:pointer}
+
+/* === BLOK KOD === */
+.codebox{background:var(--ink);color:#D8F3DC;border-radius:var(--r);padding:26px 32px;font:500 29px/1.55 var(--mono);border:4px solid var(--ink);box-shadow:var(--shadow)}
+.codebox .ln{display:block;white-space:pre;padding:0 10px;border-radius:8px;transition:background .25s}
+.codebox .ln.hot2{background:rgba(242,201,76,.28);outline:2px solid var(--gold2)}
+.codebox .cm2{color:#8FBFA4}.codebox .kw{color:var(--gold2)}.codebox .nm{color:#9FA8FF}
+
+/* === PEMBAHAGI BAHAGIAN === */
+.divider{background:var(--pcb);color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cg fill='none' stroke='%23D4A017' stroke-opacity='.35' stroke-width='6'%3E%3Cpath d='M0 60h120l60 60h140'/%3E%3Cpath d='M60 320V220l60-60h80l60-60V0'/%3E%3C/g%3E%3Cg fill='%23F2C94C' fill-opacity='.5'%3E%3Ccircle cx='120' cy='60' r='10'/%3E%3Ccircle cx='200' cy='160' r='10'/%3E%3C/g%3E%3C/svg%3E")}
+.divider .num{font:700 300px/0.85 var(--head);color:var(--gold2);text-shadow:0 10px 0 var(--pcb2)}
+.divider h2{color:#fff;font-size:96px}
+.divider p{color:#DDF3E4}
+.divider .tag{background:var(--gold2);color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ============ SLAID 1: TAJUK ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <div class="row" style="height:100%;align-items:center">
+    <div class="col" style="flex:1.1">
+      <span class="tag in">RBT · Tingkatan 2 · 2.4</span>
+      <h1 class="in">Reka Bentuk<br><span class="c-te">Elektronik</span></h1>
+      <div class="card in" style="margin-top:6px;padding:26px 34px">
+        <p class="small" style="font-weight:700;margin-bottom:8px">Selepas topik ini, saya boleh:</p>
+        <p class="small">① menyatakan maksud <b>mikropengawal</b> dan <b>mikropemproses</b><br>② melakar litar dan menyambung peranti <b>input</b> &amp; <b>output</b><br>③ menulis <b>aturcara mudah</b>, menguji dan menambah baik litar</p>
+      </div>
+    </div>
+    <div style="flex:.9;display:flex;justify-content:center">
+      <svg viewBox="0 0 640 640" width="680" class="in" aria-hidden="true">
+        <rect x="40" y="40" width="560" height="560" rx="40" fill="#1F7A4D" stroke="#0E2A1E" stroke-width="10"/>
+        <g fill="none" stroke="#D4A017" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M40 160h90l50 50h60"/><path d="M40 470h120l50-50h40"/><path d="M600 200h-100l-40 40h-40"/><path d="M600 440h-80l-50-50h-50"/><path d="M250 40v100l40 40"/><path d="M400 600v-110"/>
+        </g>
+        <g fill="#F2C94C" stroke="#0E2A1E" stroke-width="6"><circle cx="130" cy="160" r="16"/><circle cx="160" cy="470" r="16"/><circle cx="500" cy="200" r="16"/><circle cx="520" cy="440" r="16"/><circle cx="250" cy="140" r="16"/><circle cx="400" cy="490" r="16"/></g>
+        <!-- cip -->
+        <g><rect x="230" y="190" width="200" height="250" rx="14" fill="#0E2A1E"/>
+          <g fill="#C9CED2" stroke="#0E2A1E" stroke-width="4"><rect x="204" y="214" width="28" height="16"/><rect x="204" y="254" width="28" height="16"/><rect x="204" y="294" width="28" height="16"/><rect x="204" y="334" width="28" height="16"/><rect x="204" y="374" width="28" height="16"/><rect x="428" y="214" width="28" height="16"/><rect x="428" y="254" width="28" height="16"/><rect x="428" y="294" width="28" height="16"/><rect x="428" y="334" width="28" height="16"/><rect x="428" y="374" width="28" height="16"/></g>
+          <circle cx="262" cy="222" r="10" fill="#355446"/><text x="330" y="330" fill="#F2C94C" font-family="JetBrains Mono, monospace" font-size="34" font-weight="700" text-anchor="middle">MCU</text></g>
+        <!-- LED -->
+        <g transform="translate(500 330)"><circle r="44" fill="#5B5BD6" opacity=".25"><animate attributeName="r" values="30;52;30" dur="2s" repeatCount="indefinite"/></circle><circle r="26" fill="#8B8BF0" stroke="#0E2A1E" stroke-width="6"/></g>
+      </svg>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Peruntukan DSKP: <b>10 jam</b> untuk 2.4. Slaid dibahagi kepada 3 bahagian (guna menu ☰):<br>A. Mikropengawal (SP 2.4.1–2.4.2)<br>B. Lakaran litar &amp; sambungan (SP 2.4.3–2.4.4)<br>C. Aturcara, ujian &amp; penambahbaikan (SP 2.4.5–2.4.7)</div></aside>
+</section>
+
+<!-- ============ SLAID 2: SET INDUKSI ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <span class="tag in">Jom fikir!</span>
+  <h2 class="in">Lampu jalan menyala sendiri bila hari gelap. Siapa yang "tahu" hari sudah gelap?</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="card in" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px">
+      <svg viewBox="0 0 420 380" width="440" data-night>
+        <rect width="420" height="380" rx="18" fill="#0E2A1E"/>
+        <circle cx="340" cy="70" r="34" fill="#F2C94C" data-moon/>
+        <rect x="60" y="300" width="300" height="20" fill="#355446"/>
+        <rect x="120" y="110" width="16" height="190" fill="#9AA5A0"/>
+        <path d="M128 110h90" stroke="#9AA5A0" stroke-width="14" stroke-linecap="round"/>
+        <path d="M190 104h56l-10 26h-36z" fill="#C9CED2"/>
+        <path d="M200 130l-40 170h132l-40-170z" fill="#F2C94C" opacity=".35" data-beam/>
+      </svg>
+    </div>
+    <div class="col in" style="flex:1.35">
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Bahagian mana mengesan gelap?</div>
+        <div class="ans"><p><b>Penderia cahaya</b> mengesan keadaan sekeliling (input).</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Siapa yang membuat keputusan?</div>
+        <div class="ans"><p>Sebuah <span class="hl"><b>mikropengawal</b></span> menjalankan aturcara dan membuat keputusan.</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Apa hasilnya?</div>
+        <div class="ans"><p>Lampu (output) <b>menyala</b>. Inilah sistem <b>input → proses → output</b>!</p></div></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tanya murid contoh lain di sekeliling: pintu automatik pasar raya, paip air sensor, kipas automatik.<br>Tekankan rangka <b>input → proses → output</b> yang akan digunakan sepanjang topik.</div></aside>
+</section>
+
+<!-- ============ SLAID 3: PEMBAHAGI A ============ -->
+<section class="slide divider" data-sec="A. Mikropengawal">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">A</div>
+    <div class="col">
+      <span class="tag in">Bahagian A</span>
+      <h2 class="in">Mikropengawal</h2>
+      <p class="in">SP 2.4.1 Menyatakan maksud mikropengawal dan mikropemproses<br>SP 2.4.2 Menjelaskan bahagian-bahagian mikropengawal</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian A. Cadangan masa: 2 jam.</div></aside>
+</section>
+
+<!-- ============ SLAID 4: DEFINISI ============ -->
+<section class="slide" data-sec="A. Mikropengawal">
+  <span class="tag in">SP 2.4.1</span>
+  <h2 class="in">Dua "otak" elektronik. Klik kad untuk lihat maksudnya.</h2>
+  <div class="row in" style="height:600px">
+    <div class="flip" style="flex:1"><div class="inner">
+      <div class="face" style="background:var(--pcb);color:#fff;align-items:center;text-align:center">
+        <svg width="170" height="170" viewBox="0 0 100 100"><rect x="22" y="22" width="56" height="56" rx="6" fill="#0E2A1E"/><g fill="#F2C94C"><rect x="10" y="30" width="12" height="6"/><rect x="10" y="47" width="12" height="6"/><rect x="10" y="64" width="12" height="6"/><rect x="78" y="30" width="12" height="6"/><rect x="78" y="47" width="12" height="6"/><rect x="78" y="64" width="12" height="6"/></g></svg>
+        <h3 style="font-size:62px;color:#fff">Mikropengawal</h3><p class="small" style="color:#DDF3E4">(microcontroller)</p><span class="hint">klik untuk pusing ↻</span></div>
+      <div class="face back"><h3 class="c-te" style="margin-bottom:18px">Mikropengawal</h3>
+        <p>Peranti kawalan dalam <span class="hl"><b>satu cip</b></span>.</p>
+        <p class="small" style="margin-top:22px">Semua yang diperlukan untuk mengawal sesuatu sudah ada di dalam cip itu.</p></div>
+    </div></div>
+    <div class="flip" style="flex:1"><div class="inner">
+      <div class="face" style="background:var(--ink);color:#fff;align-items:center;text-align:center">
+        <svg width="170" height="170" viewBox="0 0 100 100"><rect x="30" y="30" width="40" height="40" rx="5" fill="#5B5BD6"/><rect x="4" y="8" width="20" height="14" fill="#D4A017"/><rect x="76" y="8" width="20" height="14" fill="#D4A017"/><path d="M24 15h16v15M76 15H60v15" stroke="#F2C94C" stroke-width="3" fill="none"/></svg>
+        <h3 style="font-size:62px;color:#fff">Mikropemproses</h3><p class="small" style="color:#DDF3E4">(microprocessor)</p><span class="hint">klik untuk pusing ↻</span></div>
+      <div class="face back"><h3 class="c-led" style="margin-bottom:18px">Mikropemproses</h3>
+        <p>Pemprosesan mikro dalam satu cip <b>bersama sokongan cip-cip lain</b> seperti <b>RAM</b> dan <b>ROM</b>.</p>
+        <p class="small" style="margin-top:22px">Ia perlu cip lain di luarnya untuk berfungsi.</p></div>
+    </div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Definisi diambil daripada nota DSKP 2.4.1.<br><b>Soalan:</b> "Apakah beza utama keduanya?" <b>Jangkaan:</b> mikropengawal = satu cip; mikropemproses = perlu cip sokongan (RAM, ROM).</div></aside>
+</section>
+
+<!-- ============ SLAID 5: GAMBARAJAH BLOK ============ -->
+<section class="slide" data-sec="A. Mikropengawal">
+  <span class="tag in">SP 2.4.1 · Gambarajah blok</span>
+  <h2 class="in" style="margin-bottom:22px">Tekan butang untuk banding susunan cip</h2>
+  <div class="row in" style="gap:24px;margin-bottom:24px">
+    <button class="btn" data-blk="mp">Mikropemproses</button><button class="btn ghost" data-blk="mc">Mikropengawal</button>
+  </div>
+  <div class="row in" style="gap:50px;align-items:center">
+    <svg viewBox="0 0 1060 560" width="1060" height="560" data-blkdiag style="background:#fff;border:4px solid var(--ink);border-radius:20px">
+      <rect data-shell x="140" y="90" width="780" height="380" rx="24" fill="#DDF3E4" stroke="#1F7A4D" stroke-width="6" stroke-dasharray="16 10" opacity="0"/>
+      <text data-shelltxt x="530" y="140" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-size="34" font-weight="700" fill="#1F7A4D" opacity="0">SATU CIP</text>
+      <g font-family="Chakra Petch, sans-serif" font-weight="700" font-size="36" text-anchor="middle">
+        <g data-b="cpu"><rect x="400" y="220" width="260" height="130" rx="16" fill="#5B5BD6" stroke="#0E2A1E" stroke-width="6"/><text x="530" y="297" fill="#fff">PEMPROSES</text></g>
+        <g data-b="ram"><rect x="0" y="0" width="200" height="110" rx="16" fill="#D4A017" stroke="#0E2A1E" stroke-width="6"/><text x="100" y="68" fill="#0E2A1E">RAM</text></g>
+        <g data-b="rom"><rect x="0" y="0" width="200" height="110" rx="16" fill="#D4A017" stroke="#0E2A1E" stroke-width="6"/><text x="100" y="68" fill="#0E2A1E">ROM</text></g>
+        <g data-b="io"><rect x="0" y="0" width="200" height="110" rx="16" fill="#F2C94C" stroke="#0E2A1E" stroke-width="6"/><text x="100" y="54" fill="#0E2A1E" font-size="28">INPUT/</text><text x="100" y="88" fill="#0E2A1E" font-size="28">OUTPUT</text></g>
+      </g>
+      <g data-wires stroke="#0E2A1E" stroke-width="6" fill="none"></g>
+    </svg>
+    <div class="card" data-blkinfo style="flex:1;min-height:420px"></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>DSKP 2.4.1: lakaran dalam bentuk <b>gambarajah blok</b>.<br>Selepas tunjuk kedua-dua susunan, minta murid lakar gambarajah blok ini dalam buku latihan.<br>Blok "Input/Output" ditambah oleh guru sebagai contoh supaya susunan lebih lengkap.</div></aside>
+</section>
+
+<!-- ============ SLAID 6: BAHAGIAN MIKROPENGAWAL (HOTSPOT) ============ -->
+<section class="slide" data-sec="A. Mikropengawal">
+  <span class="tag in">SP 2.4.2</span>
+  <h2 class="in" style="margin-bottom:24px">Bahagian-bahagian papan mikropengawal</h2>
+  <div class="row" style="align-items:flex-start;gap:50px">
+    <div class="in" style="position:relative;width:980px;height:620px">
+      <svg viewBox="0 0 980 620" width="980" height="620">
+        <rect width="980" height="620" rx="24" fill="#fff" stroke="#0E2A1E" stroke-width="4"/>
+        <rect x="90" y="90" width="800" height="440" rx="26" fill="#1F7A4D" stroke="#0E2A1E" stroke-width="8"/>
+        <g fill="none" stroke="#D4A017" stroke-width="5" opacity=".7"><path d="M260 330h80l30-30h60"/><path d="M620 330h-60l-30 30h-40"/><path d="M420 470v-50l30-30"/></g>
+        <!-- port USB -->
+        <rect x="56" y="150" width="130" height="110" rx="8" fill="#C9CED2" stroke="#0E2A1E" stroke-width="6"/>
+        <!-- soket kuasa -->
+        <rect x="56" y="370" width="120" height="96" rx="10" fill="#0E2A1E"/><circle cx="116" cy="418" r="24" fill="#355446"/>
+        <!-- cip -->
+        <rect x="380" y="270" width="240" height="120" rx="10" fill="#0E2A1E"/>
+        <g fill="#C9CED2"><rect x="395" y="256" width="14" height="14"/><rect x="425" y="256" width="14" height="14"/><rect x="455" y="256" width="14" height="14"/><rect x="485" y="256" width="14" height="14"/><rect x="515" y="256" width="14" height="14"/><rect x="545" y="256" width="14" height="14"/><rect x="575" y="256" width="14" height="14"/><rect x="395" y="390" width="14" height="14"/><rect x="425" y="390" width="14" height="14"/><rect x="455" y="390" width="14" height="14"/><rect x="485" y="390" width="14" height="14"/><rect x="515" y="390" width="14" height="14"/><rect x="545" y="390" width="14" height="14"/><rect x="575" y="390" width="14" height="14"/></g>
+        <!-- pin digital atas -->
+        <rect x="380" y="104" width="480" height="40" rx="6" fill="#0E2A1E"/>
+        <g fill="#D4A017"><circle cx="404" cy="124" r="8"/><circle cx="440" cy="124" r="8"/><circle cx="476" cy="124" r="8"/><circle cx="512" cy="124" r="8"/><circle cx="548" cy="124" r="8"/><circle cx="584" cy="124" r="8"/><circle cx="620" cy="124" r="8"/><circle cx="656" cy="124" r="8"/><circle cx="692" cy="124" r="8"/><circle cx="728" cy="124" r="8"/><circle cx="764" cy="124" r="8"/><circle cx="800" cy="124" r="8"/><circle cx="836" cy="124" r="8"/></g>
+        <!-- pin bawah: kuasa + analog -->
+        <rect x="330" y="478" width="230" height="40" rx="6" fill="#0E2A1E"/><rect x="600" y="478" width="230" height="40" rx="6" fill="#0E2A1E"/>
+        <g fill="#D4A017"><circle cx="356" cy="498" r="8"/><circle cx="392" cy="498" r="8"/><circle cx="428" cy="498" r="8"/><circle cx="464" cy="498" r="8"/><circle cx="500" cy="498" r="8"/><circle cx="536" cy="498" r="8"/><circle cx="626" cy="498" r="8"/><circle cx="662" cy="498" r="8"/><circle cx="698" cy="498" r="8"/><circle cx="734" cy="498" r="8"/><circle cx="770" cy="498" r="8"/><circle cx="806" cy="498" r="8"/></g>
+        <!-- butang reset & LED -->
+        <rect x="230" y="110" width="56" height="56" rx="8" fill="#C9CED2" stroke="#0E2A1E" stroke-width="5"/><circle cx="258" cy="138" r="16" fill="#C8283C"/>
+        <rect x="700" y="200" width="34" height="20" rx="4" fill="#F2C94C"/><rect x="700" y="232" width="34" height="20" rx="4" fill="#8B8BF0"/>
+        <g font-family="JetBrains Mono, monospace" font-size="22" fill="#0E2A1E" font-weight="700" text-anchor="middle"><text x="620" y="80">PIN DIGITAL</text><text x="445" y="560">KUASA</text><text x="715" y="560">ANALOG</text></g>
+      </svg>
+      <div class="hot" data-hot="Cip mikropengawal|“Otak” papan ini. Menyimpan dan menjalankan aturcara, membaca input dan mengawal output." style="left:467px;top:297px">1</div>
+      <div class="hot" data-hot="Pin input/output digital|Tempat menyambung peranti seperti LED, suis tekan dan pembaz. Setiap pin boleh ditetapkan sebagai INPUT atau OUTPUT." style="left:790px;top:150px">2</div>
+      <div class="hot" data-hot="Pin input analog|Membaca nilai yang berubah-ubah daripada penderia seperti penderia cahaya (LDR) atau penderia suhu." style="left:683px;top:398px">3</div>
+      <div class="hot" data-hot="Pin kuasa (5V, 3.3V, GND)|Membekalkan kuasa kepada peranti yang disambung. GND ialah sambungan bumi (negatif)." style="left:410px;top:398px">4</div>
+      <div class="hot" data-hot="Port USB|Menyambung ke komputer untuk memuat naik aturcara dan membekalkan kuasa." style="left:88px;top:172px">5</div>
+      <div class="hot" data-hot="Soket kuasa luar|Membekalkan kuasa daripada bateri atau penyesuai apabila tidak disambung ke komputer." style="left:84px;top:300px">6</div>
+      <div class="hot" data-hot="Butang reset|Memulakan semula aturcara dari awal." style="left:226px;top:178px">7</div>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card" data-hotinfo style="min-height:330px"><h3 style="margin-bottom:14px">Papan mikropengawal</h3><p>Klik bulatan emas untuk kenali setiap bahagian dan fungsinya.</p></div>
+      <p class="pill" data-hotcount>0 / 7 bahagian dikenal pasti</p>
+      <div class="card" style="padding:22px 28px;background:#FFFBEA"><p class="small">💡 Aturcara boleh ditulis menggunakan <b>note pad</b> atau terus dari <b>telefon pintar</b>.</p></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Rajah ialah papan mikropengawal generik (seperti papan pembangunan yang biasa digunakan di sekolah). Senarai bahagian ialah contoh guru; sesuaikan dengan papan yang ada di makmal.<br>Nota DSKP: aturcara boleh ditulis menggunakan note pad atau terus dari telefon pintar.</div></aside>
+</section>
+
+<!-- ============ SLAID 7: PEMBAHAGI B ============ -->
+<section class="slide divider" data-sec="B. Litar & sambungan">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">B</div>
+    <div class="col">
+      <span class="tag in">Bahagian B</span>
+      <h2 class="in">Lakaran Litar &amp; Sambungan</h2>
+      <p class="in">SP 2.4.3 Menghasilkan lakaran reka bentuk litar elektronik<br>SP 2.4.4 Menyambung peranti input dan output kepada mikropengawal</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian B. Cadangan masa: 3 jam.</div></aside>
+</section>
+
+<!-- ============ SLAID 8: SIMBOL PERANTI (KAD) ============ -->
+<section class="slide" data-sec="B. Litar & sambungan">
+  <span class="tag in">SP 2.4.3 · Nama, simbol, fungsi</span>
+  <h2 class="in" style="margin-bottom:22px">Kenali simbol peranti. Klik kad untuk nama dan fungsi.</h2>
+  <div class="in" data-symgrid style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:20px;height:660px"></div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Cadangan Aktiviti DSKP: sediakan <b>jadual atau peta pemikiran</b> nama, simbol dan fungsi peranti input dan output.<br>Minta murid salin kad ke dalam jadual 3 lajur: Nama | Simbol | Fungsi.</div></aside>
+</section>
+
+<!-- ============ SLAID 9: SERET INPUT / OUTPUT ============ -->
+<section class="slide" data-sec="B. Litar & sambungan">
+  <span class="tag in">Aktiviti · Seret &amp; lepas</span>
+  <h2 class="in" style="margin-bottom:24px;max-width:1250px">Peranti input atau output? Seret ke kotak betul.</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:24px">
+      <div class="chip" data-ans="in">☀️ Penderia cahaya (LDR)</div>
+      <div class="chip" data-ans="out">💡 LED</div>
+      <div class="chip" data-ans="in">🌡️ Penderia suhu</div>
+      <div class="chip" data-ans="out">🔊 Pembaz</div>
+      <div class="chip" data-ans="in">👆 Penderia sentuhan</div>
+      <div class="chip" data-ans="out">⚙️ Motor</div>
+      <div class="chip" data-ans="in">🔘 Suis tekan</div>
+      <div class="chip" data-ans="out">🔆 Lampu</div>
+    </div>
+    <div class="row">
+      <div class="bin" data-bin="in" style="border-color:var(--pcb)"><h3 class="c-te">⬇️ Input: mengesan / menerima</h3></div>
+      <div class="bin" data-bin="out" style="border-color:var(--led)"><h3 class="c-led">⬆️ Output: menghasilkan tindakan</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:94px;gap:20px;align-items:center">
+    <span class="pill" data-score>0 / 8 ✅</span><button class="btn ghost" data-reset>↺ Cuba lagi</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Peranti input menghantar maklumat kepada mikropengawal; peranti output menerima arahan daripadanya.<br><b>Soalan susulan:</b> "Kenapa suis tekan ialah input?" → ia memberi maklumat (ditekan / tidak).</div></aside>
+</section>
+
+<!-- ============ SLAID 10: KALKULATOR KOD WARNA PERINTANG ============ -->
+<section class="slide" data-sec="B. Litar & sambungan">
+  <span class="tag in">Simulasi · Kod warna perintang</span>
+  <h2 class="in" style="margin-bottom:22px">Klik jalur warna untuk tukar nilai perintang</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="col in" style="flex:1.25;gap:22px">
+      <div class="card" style="padding:20px 24px">
+        <svg viewBox="0 0 1000 300" width="100%" data-resistor>
+          <line x1="0" y1="150" x2="1000" y2="150" stroke="#9AA5A0" stroke-width="14" stroke-linecap="round"/>
+          <path d="M220 70 q0 -30 40 -30 h480 q40 0 40 30 v160 q0 30 -40 30 h-480 q-40 0 -40 -30z" fill="#E8D3A8" stroke="#0E2A1E" stroke-width="6"/>
+          <rect data-band="0" x="280" y="40" width="54" height="220" stroke="#0E2A1E" stroke-width="4" style="cursor:pointer"/>
+          <rect data-band="1" x="400" y="40" width="54" height="220" stroke="#0E2A1E" stroke-width="4" style="cursor:pointer"/>
+          <rect data-band="2" x="520" y="40" width="54" height="220" stroke="#0E2A1E" stroke-width="4" style="cursor:pointer"/>
+          <rect x="670" y="40" width="54" height="220" fill="#C9A227" stroke="#0E2A1E" stroke-width="4"/>
+          <g font-family="Atkinson Hyperlegible, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#0E2A1E"><text x="307" y="292">Digit 1</text><text x="427" y="292">Digit 2</text><text x="547" y="292">Pendarab</text><text x="697" y="292">Toleransi</text></g>
+        </svg>
+      </div>
+      <div class="row" style="gap:24px;align-items:center">
+        <div class="card" style="flex:1;text-align:center;padding:20px"><div class="small">Nilai perintang</div><div data-rval style="font:700 84px/1.1 var(--mono)">—</div><div class="small" data-rcalc></div></div>
+      </div>
+    </div>
+    <div class="col in" style="flex:.8;gap:20px">
+      <div class="card" style="padding:22px 26px"><h3 style="margin-bottom:10px">🎯 Cabaran</h3><p class="small" data-rtarget></p><p class="fb" data-rfb style="margin-top:8px"></p><button class="btn ghost" data-rnext style="margin-top:6px">Cabaran lain ▶</button></div>
+      <div class="card" style="padding:18px 22px"><div data-rlegend style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font:700 24px var(--body)"></div></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 12 minit</h4><div>Simulasi ini tambahan guru untuk membantu murid memilih perintang semasa melakar dan membina litar.<br>Formula: (Digit 1 × 10 + Digit 2) × pendarab. Jalur keempat emas = toleransi ±5%.<br>Contoh: merah-merah-perang = 22 × 10 = <b>220 Ω</b>.</div></aside>
+</section>
+
+<!-- ============ SLAID 11: SIMULASI LED + PERINTANG ============ -->
+<section class="slide" data-sec="B. Litar & sambungan">
+  <span class="tag in">Simulasi · LED + perintang</span>
+  <h2 class="in" style="margin-bottom:22px">Kenapa LED perlu perintang? Pilih nilai perintang.</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="card in" style="width:940px;padding:20px">
+      <svg viewBox="0 0 900 480" width="900" height="480" data-ledsim>
+        <g fill="none" stroke="#0E2A1E" stroke-width="7" stroke-linejoin="round"><path d="M120 120V60h300"/><path d="M560 60h220v140"/><path d="M780 300v120H120V280"/></g>
+        <!-- bateri -->
+        <g stroke="#0E2A1E" stroke-width="7"><line x1="70" y1="160" x2="170" y2="160"/><line x1="95" y1="190" x2="145" y2="190" stroke-width="14"/><line x1="120" y1="120" x2="120" y2="160"/><line x1="120" y1="190" x2="120" y2="280"/></g>
+        <text x="30" y="250" font-family="JetBrains Mono, monospace" font-weight="700" font-size="30" fill="#0E2A1E">5 V</text>
+        <!-- perintang -->
+        <rect x="420" y="30" width="140" height="60" fill="#fff" stroke="#0E2A1E" stroke-width="7"/>
+        <text data-ledR x="490" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="34" fill="#0E2A1E">220 Ω</text>
+        <!-- LED -->
+        <g transform="translate(780 250)">
+          <circle data-glow r="110" fill="#5B5BD6" opacity=".4"/>
+          <path d="M-40 -50 L40 -50 L0 30 Z" fill="#fff" stroke="#0E2A1E" stroke-width="7"/>
+          <line x1="-44" y1="30" x2="44" y2="30" stroke="#0E2A1E" stroke-width="7"/>
+          <g stroke="#0E2A1E" stroke-width="5" fill="none"><path d="M50 -30l36 -24m-14 0h14v14"/><path d="M56 0l36 -24m-14 0h14v14"/></g>
+        </g>
+        <path data-flow d="M120 120V60H780V420H120Z" fill="none" stroke="#D4A017" stroke-width="5" stroke-dasharray="6 30" opacity=".9"><animate attributeName="stroke-dashoffset" from="72" to="0" dur="1s" repeatCount="indefinite"/></path>
+      </svg>
+    </div>
+    <div class="col in" style="flex:1;gap:22px">
+      <div class="row" data-rbtns style="flex-wrap:wrap;gap:14px"></div>
+      <div class="card" style="padding:22px 28px"><div class="small">Arus melalui LED</div><div data-ledI style="font:700 74px/1.1 var(--mono)">—</div></div>
+      <div class="card" data-ledmsg style="padding:22px 28px;min-height:190px"></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 12 minit</h4><div>Simulasi tambahan guru. Andaian: bekalan 5 V, voltan LED ≈ 2 V, arus maksimum LED biasa ≈ 20 mA.<br>Arus = (5 − 2) ÷ R. Contoh 220 Ω → ≈ 13.6 mA (selamat).<br>Kaitkan: perintang melindungi LED daripada arus berlebihan.</div></aside>
+</section>
+
+<!-- ============ SLAID 12: LITAR BERGAMBAR (SAMBUNG WAYAR) ============ -->
+<section class="slide" data-sec="B. Litar & sambungan">
+  <span class="tag in">SP 2.4.4 · Litar bergambar</span>
+  <h2 class="in" style="margin-bottom:24px;max-width:1300px">Sambung wayar: klik peranti, kemudian klik pin yang betul.</h2>
+  <div class="match in" data-match style="gap:24px 220px">
+    <svg class="matchSvg"></svg>
+    <div class="m-item" data-l="1">💡 LED (melalui perintang 220 Ω)</div><div class="m-item" data-r="3" data-say="Penderia cahaya → pin input analog A0">📟 Pin input analog <code>A0</code></div>
+    <div class="m-item" data-l="2">🔘 Suis tekan</div><div class="m-item" data-r="4" data-say="Pembaz → pin digital 8 (OUTPUT)">📟 Pin digital <code>8</code> (OUTPUT)</div>
+    <div class="m-item" data-l="3">☀️ Penderia cahaya (LDR)</div><div class="m-item" data-r="1" data-say="LED → pin digital 13 (OUTPUT)">📟 Pin digital <code>13</code> (OUTPUT)</div>
+    <div class="m-item" data-l="4">🔊 Pembaz</div><div class="m-item" data-r="2" data-say="Suis tekan → pin digital 2 (INPUT)">📟 Pin digital <code>2</code> (INPUT)</div>
+  </div>
+  <p class="fb" data-matchfb style="text-align:center"></p>
+  <div class="row" style="position:absolute;right:120px;top:94px;gap:20px"><button class="btn ghost" data-matchreset>↺ Cuba lagi</button></div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Cadangan Aktiviti DSKP: membaca dan menterjemah litar bergambar dari segi <b>nama, fungsi, bilangan komponen dan cara sambungan</b>.<br>Nombor pin ialah contoh guru; sesuaikan dengan aturcara yang digunakan.<br>Ingat: setiap peranti juga disambung ke <b>GND</b>.</div></aside>
+</section>
+
+<!-- ============ SLAID 13: PEMBAHAGI C ============ -->
+<section class="slide divider" data-sec="C. Aturcara & ujian">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">C</div>
+    <div class="col">
+      <span class="tag in">Bahagian C</span>
+      <h2 class="in">Aturcara, Ujian &amp; Penambahbaikan</h2>
+      <p class="in">SP 2.4.5 Menulis pengaturcaraan mudah · SP 2.4.6 Pengujian dan penilaian<br>SP 2.4.7 Mencadangkan penambahbaikan litar dan aturcara</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian C. Cadangan masa: 5 jam (termasuk projek gajet).</div></aside>
+</section>
+
+<!-- ============ SLAID 14: SUSUN ATURCARA ============ -->
+<section class="slide" data-sec="C. Aturcara & ujian">
+  <span class="tag in">SP 2.4.5 · Susun langkah</span>
+  <h2 class="in" style="margin-bottom:22px">Lampu automatik: klik langkah mengikut urutan betul</h2>
+  <div class="row" style="gap:50px;align-items:flex-start" data-order>
+    <div class="col in" data-pool style="flex:1;gap:16px"></div>
+    <div class="col in" style="flex:1;gap:16px">
+      <div class="card" data-prog style="min-height:470px;padding:20px 24px"><h3 style="margin-bottom:4px">📋 Aturcara saya</h3></div>
+      <div class="row" style="gap:16px;align-items:center"><button class="btn ghost" data-ordreset>↺ Mula semula</button><span class="fb" data-ordfb style="margin:0"></span></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 12 minit</h4><div>Langkah ditulis dalam bahasa biasa (pseudokod) sebelum murid menulis kod sebenar.<br>Bincang: kenapa langkah 2–4 perlu <b>berulang</b>? (penderia perlu dibaca berterusan).</div></aside>
+</section>
+
+<!-- ============ SLAID 15: SIMULASI LDR + KOD ============ -->
+<section class="slide" data-sec="C. Aturcara & ujian">
+  <span class="tag in">Simulasi · Penderia cahaya + aturcara</span>
+  <h2 class="in" style="margin-bottom:20px">Ubah cahaya dan nilai ambang. Baris kod mana yang berjalan?</h2>
+  <div class="row" style="gap:40px;align-items:flex-start">
+    <div class="col in" style="width:760px;gap:18px">
+      <div class="card" style="padding:18px 24px;display:flex;align-items:center;gap:26px">
+        <svg viewBox="0 0 200 200" width="190" height="190"><circle cx="100" cy="100" r="80" data-sky fill="#F2C94C"/><g data-bulb><circle cx="100" cy="100" r="44" fill="#fff" stroke="#0E2A1E" stroke-width="6"/></g></svg>
+        <div style="flex:1"><div class="small">Bacaan penderia (0–1023)</div><div data-ldrval style="font:700 76px/1.1 var(--mono)">600</div><div class="pill" data-ldrstate style="margin-top:8px">LED PADAM</div></div>
+      </div>
+      <div class="card" style="padding:20px 26px"><div class="small" style="font-weight:700">☀️ Cahaya sekeliling</div><input type="range" min="0" max="100" value="60" data-light style="width:100%;margin:16px 0 22px"><div class="small" style="font-weight:700">🎚️ Nilai ambang: <span data-thval>400</span></div><input type="range" min="100" max="900" step="50" value="400" data-th style="width:100%;margin-top:16px"></div>
+    </div>
+    <div class="codebox in" data-code style="flex:1">
+<span class="ln"><span class="kw">void</span> loop() {</span>
+<span class="ln" data-l="read">  <span class="kw">int</span> bacaan = analogRead(<span class="nm">A0</span>);</span>
+<span class="ln" data-l="if">  <span class="kw">if</span> (bacaan &lt; <span class="nm" data-thcode>400</span>) {</span>
+<span class="ln" data-l="on">    digitalWrite(<span class="nm">13</span>, HIGH); <span class="cm2">// LED nyala</span></span>
+<span class="ln" data-l="else">  } <span class="kw">else</span> {</span>
+<span class="ln" data-l="off">    digitalWrite(<span class="nm">13</span>, LOW);  <span class="cm2">// LED padam</span></span>
+<span class="ln">  }</span>
+<span class="ln">}</span></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Contoh aturcara guru (gaya Arduino). Dalam litar contoh ini, semakin terang, semakin tinggi bacaan.<br><b>TP4:</b> minta murid menganalisis — "Jika ambang dinaikkan ke 700, bila LED menyala?"<br><b>TP5:</b> minta murid justifikasi pilihan nilai ambang untuk kelas mereka.</div></aside>
+</section>
+
+<!-- ============ SLAID 16: PENGUJIAN & PENILAIAN ============ -->
+<section class="slide" data-sec="C. Aturcara & ujian">
+  <span class="tag in">SP 2.4.6</span>
+  <h2 class="in" style="margin-bottom:24px">Uji dan nilai kefungsian litar</h2>
+  <div class="row" style="gap:44px;align-items:flex-start">
+    <div class="card in" style="flex:1;padding:26px 30px">
+      <h3 style="margin-bottom:14px">✅ Senarai semak ujian</h3>
+      <div class="col" data-check style="gap:12px">
+        <button class="opt" style="font-size:29px;padding:14px 20px"><b>☐</b>Semua wayar disambung kemas dan betul</button>
+        <button class="opt" style="font-size:29px;padding:14px 20px"><b>☐</b>Kaki panjang LED (+) disambung ke pin</button>
+        <button class="opt" style="font-size:29px;padding:14px 20px"><b>☐</b>Perintang dipasang bersama LED</button>
+        <button class="opt" style="font-size:29px;padding:14px 20px"><b>☐</b>Aturcara dimuat naik tanpa ralat</button>
+        <button class="opt" style="font-size:29px;padding:14px 20px"><b>☐</b>Diuji dalam keadaan terang dan gelap</button>
+      </div>
+      <p class="fb" data-checkfb style="font-size:30px"></p>
+    </div>
+    <div class="card in" style="flex:1;padding:26px 30px">
+      <h3 style="margin-bottom:10px">🔍 Kes: LED tidak menyala langsung</h3>
+      <p class="small" style="margin-bottom:16px">Bilik sudah gelap, tetapi LED masih padam. Apa yang patut disemak dahulu?</p>
+      <div class="opts" data-q style="grid-template-columns:1fr;gap:14px">
+        <button class="opt" data-ok="1" data-why="✅ Betul. LED hanya menyala jika disambung pada arah yang betul (kaki panjang ke +)." style="font-size:29px;padding:14px 20px"><b>A</b>Arah kaki LED (polariti)</button>
+        <button class="opt" data-why="❌ Warna LED tidak menghalang LED daripada menyala." style="font-size:29px;padding:14px 20px"><b>B</b>Warna LED</button>
+        <button class="opt" data-why="❌ Saiz papan tidak berkaitan. Semak sambungan dahulu." style="font-size:29px;padding:14px 20px"><b>C</b>Saiz papan mikropengawal</button>
+      </div>
+      <p class="fb" data-qfb style="font-size:29px"></p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Senarai semak dan kes ialah contoh guru. Minta murid merekod keputusan ujian dalam jadual: Ujian | Jangkaan | Keputusan | Tindakan.<br>Keputusan ini digunakan dalam laporan projek.</div></aside>
+</section>
+
+<!-- ============ SLAID 17: PENAMBAHBAIKAN ============ -->
+<section class="slide" data-sec="C. Aturcara & ujian">
+  <span class="tag in">SP 2.4.7</span>
+  <h2 class="in" style="margin-bottom:22px">Masalah → cadangan penambahbaikan. Klik kad.</h2>
+  <div class="in" data-impgrid style="display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:24px;height:650px"></div>
+  <aside class="nota"><h4>Nota Guru · 12 minit</h4><div>Contoh masalah dan cadangan ialah contoh guru. Galakkan murid mencadangkan penambahbaikan untuk <b>litar</b> dan <b>aturcara</b> mereka sendiri.<br>Tanya: "Penambahbaikan ini pada litar atau pada aturcara?"</div></aside>
+</section>
+
+<!-- ============ SLAID 18: PROJEK GAJET ============ -->
+<section class="slide" data-sec="C. Aturcara & ujian">
+  <span class="tag in">Projek mini · Gajet berfungsi</span>
+  <h2 class="in" style="margin-bottom:26px">Bina gajet kawalan lampu menggunakan mikropengawal</h2>
+  <div class="row" style="align-items:flex-start;gap:44px">
+    <div class="col in" style="flex:1;gap:22px">
+      <div class="card" style="padding:24px 30px"><p class="small">1. Putar roda untuk dapat <b>penderia</b> kumpulan.<br>2. Lakar litar → sambung → tulis aturcara.<br>3. Uji, nilai dan cadang penambahbaikan.<br>4. Sediakan <b>laporan projek</b>.</p></div>
+      <div class="card" style="text-align:center;padding:22px">
+        <div class="timer" data-timer>20:00</div>
+        <div class="row" style="justify-content:center;gap:14px;margin-top:14px">
+          <button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="1200">20 min</button><button class="btn ghost" data-t="1800">30 min</button><button class="btn dark" data-tgo>▶ / ❚❚</button>
+        </div>
+      </div>
+    </div>
+    <div class="col in" style="align-items:center;flex:none;gap:18px">
+      <div class="wheelWrap"><canvas class="wheel" width="440" height="440" data-wheel="Sentuhan|Cahaya|Suhu|Sentuhan|Cahaya|Suhu" data-prefix="Penderia "></canvas></div>
+      <div class="row" style="gap:16px"><button class="btn" data-spin>🎯 Putar!</button><button class="btn ghost" data-editnames>✏️ Senarai</button></div>
+      <div class="pill" data-winner style="min-width:420px;justify-content:center">Penderia kumpulan?</div>
+    </div>
+  </div>
+  <div class="panel" data-namespanel style="right:120px;top:150px;width:620px;padding:28px">
+    <h3 style="margin-bottom:12px">Senarai (satu baris satu pilihan)</h3>
+    <textarea rows="7" data-names></textarea>
+    <button class="btn" style="margin-top:16px" data-savenames>Simpan</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · beberapa waktu</h4><div>Cadangan Aktiviti DSKP: menonton klip projek mini yang berfungsi; menghasilkan gajet berfungsi menggunakan kawalan mikropengawal, contohnya kawalan lampu melalui <b>penderia sentuhan / cahaya / suhu</b>; menyediakan <b>laporan projek</b>.<br><b>TP6:</b> susunan aturcara kawalan yang berfungsi.</div></aside>
+</section>
+
+<!-- ============ SLAID 19: KUIZ ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Kuiz akhir</span>
+  <div data-quiz class="in">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1 / 5</span><span class="pill" data-qscore>Markah: 0</span></div>
+    <h2 data-qtext style="font-size:60px;min-height:150px"></h2>
+    <div class="opts" data-qopts></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Boleh dijawab secara kelas (A/B/C/D dengan jari) atau individu.</div></aside>
+</section>
+
+<!-- ============ SLAID 20: RUMUSAN ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Rumusan</span>
+  <h2 class="in" style="margin-bottom:10px">Peta konsep 2.4</h2>
+  <div class="cm in" data-cm><svg width="1680" height="700" style="position:absolute;inset:0" data-cmlines></svg></div>
+  <button class="btn" data-cmbtn style="position:absolute;right:120px;top:94px">Tambah ▶</button>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tekan "Tambah ▶" dan minta murid teka nod seterusnya sebelum ia muncul.</div></aside>
+</section>
+
+<!-- ============ SLAID 21: REFLEKSI ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Refleksi</span>
+  <h2 class="in">Hari ini saya belajar…</h2>
+  <div class="card in" style="margin-bottom:40px"><p class="big" style="color:var(--ink2)">"…cara mikropengawal membaca input, menjalankan aturcara dan mengawal output."</p></div>
+  <p class="in" style="font-weight:700;margin-bottom:20px">Sejauh mana kamu faham topik 2.4?</p>
+  <div class="row in" data-rate style="gap:30px">
+    <button class="btn ghost" style="font-size:80px;padding:10px 40px">😕</button><button class="btn ghost" style="font-size:80px;padding:10px 40px">🙂</button><button class="btn ghost" style="font-size:80px;padding:10px 40px">😃</button><button class="btn ghost" style="font-size:80px;padding:10px 40px">🤩</button>
+  </div>
+  <p class="fb in" data-ratefb></p>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div><b>Standard Prestasi 2.4:</b><ol><li>TP1 Menyatakan maksud dan bahagian-bahagian yang terdapat dalam mikropengawal</li><li>TP2 Menerangkan fungsi peranti yang terdapat dalam litar mikropengawal</li><li>TP3 Melakar reka bentuk litar elektronik menggunakan mikropengawal</li><li>TP4 Menganalisis aturcara kefungsian litar yang menggunakan mikropengawal</li><li>TP5 Membuat justifikasi kawalan aturcara input dan output bagi menyelesaikan masalah</li><li>TP6 Membina susunan aturcara kawalan mikropengawal yang berfungsi</li></ol></div></aside>
+</section>
+
+<!-- ============ BAR KAWALAN ============ -->
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid">☰</button>
+  <button class="ctl main" id="bPrev" title="Sebelum">◀</button>
+  <span id="count">1/21</span>
+  <button class="ctl main" id="bNext" title="Seterusnya">▶</button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)">📝</button>
+  <button class="ctl" id="bSound" title="Bunyi">🔊</button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini">↺</button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)">⛶</button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+
+</div></div>
+
+<script>
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+
+/* === BUNYI (WEB AUDIO) === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊'};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').trim().slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}catch(e){}}
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.m-item,.hot,input,textarea,canvas,.panel,.opt,[data-band]';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=original[cur];initSlide(slides[cur])};
+
+/* === KLIK UNTUK DEDAH & KAD IMBAS === */
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}})}
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'))}
+
+/* === SERET & LEPAS (Pointer Events) === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} ✅`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);ch.style.transformOrigin='0 0';
+    const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} 🎉 Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;let left=parseInt(el.textContent)*60,run=null;
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+const wheelState=new Map();
+function drawWheel(c,names){const x=c.getContext('2d'),n=names.length,cols=['#1F7A4D','#D4A017','#5B5BD6','#0E2A1E','#C8283C','#2E9E6A'];x.clearRect(0,0,440,440);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(220,220);x.arc(220,220,212,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length];x.fill();x.lineWidth=5;x.strokeStyle='#0E2A1E';x.stroke();
+    x.save();x.translate(220,220);x.rotate((a0+a1)/2);x.fillStyle=(i%cols.length===1)?'#0E2A1E':'#fff';x.font='700 '+(n>8?20:28)+'px Atkinson Hyperlegible, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,18),198,8);x.restore()}
+  x.beginPath();x.arc(220,220,26,0,7);x.fillStyle='#F2C94C';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('[data-wheel]');if(!c)return;let st=wheelState.get(c.dataset.wheel)||{names:c.dataset.wheel.split('|'),rot:0};wheelState.set(c.dataset.wheel,st);
+  drawWheel(c,st.names);c.style.transition='none';c.style.transform=`rotate(${st.rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('[data-namespanel]'),ta=root.querySelector('[data-names]');ta.value=st.names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=st.names.length,pick=Math.floor(Math.random()*n),seg=360/n;
+    st.rot=st.rot-(st.rot%360)+360*6+(360-(pick*seg+seg/2));c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${st.rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent='🎉 '+(c.dataset.prefix||'')+st.names[pick].toLowerCase();beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)st.names=v;drawWheel(c,st.names);panel.classList.remove('show')}}
+
+/* === PADANAN (data-say pada item kanan) === */
+function initMatch(root){const m=root.querySelector('[data-match]');if(!m)return;const svg=m.querySelector('.matchSvg'),fb=root.querySelector('[data-matchfb]');let sel=null,done=0;const total=m.querySelectorAll('[data-l]').length;
+  m.querySelectorAll('[data-l]').forEach(l=>l.onclick=()=>{if(l.classList.contains('done'))return;m.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel'));l.classList.add('sel');sel=l});
+  m.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{if(!sel||r.classList.contains('done'))return;
+    if(sel.dataset.l===r.dataset.r){sel.classList.remove('sel');sel.classList.add('done');r.classList.add('done');beep(true);done++;
+      const mr=m.getBoundingClientRect(),a=sel.getBoundingClientRect(),b=r.getBoundingClientRect(),s=stage._s;
+      svg.insertAdjacentHTML('beforeend',`<path d="M${(a.right-mr.left)/s} ${(a.top+a.height/2-mr.top)/s} h40 L${(b.left-mr.left)/s-40} ${(b.top+b.height/2-mr.top)/s} h40" fill="none" stroke="#D4A017" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`);
+      fb.innerHTML='✅ <b>'+r.dataset.say+'</b>'+(done===total?' · 🎉 Semua betul!':'');sel=null}
+    else{r.classList.add('shake');beep(false);setTimeout(()=>r.classList.remove('shake'),450);fb.innerHTML='❌ Cuba lagi. Peranti ini input atau output? Digital atau analog?'}});
+  svg.setAttribute('width','100%');svg.setAttribute('height','100%');
+  const rs=root.querySelector('[data-matchreset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click()}
+
+/* === HOTSPOT (data-hot="Tajuk|Teks") === */
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]'),hs=root.querySelectorAll('[data-hot]'),seen=new Set();
+  hs.forEach((h,i)=>h.onclick=()=>{const [t,d]=h.dataset.hot.split('|');h.classList.add('seen');seen.add(i);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:12px">Bahagian ${h.textContent}</span><h3 style="margin-bottom:12px">${t}</h3><p class="small">${d}</p>`;
+    cnt.textContent=`${seen.size} / ${hs.length} bahagian dikenal pasti`+(seen.size===hs.length?' 🎉':'')})}
+
+/* === GAMBARAJAH BLOK (mikropemproses vs mikropengawal) === */
+function initBlk(root){const d=root.querySelector('[data-blkdiag]');if(!d)return;const info=root.querySelector('[data-blkinfo]'),w=d.querySelector('[data-wires]');
+  const pos={mp:{cpu:[420,220],ram:[60,40],rom:[60,400],io:[800,220]},mc:{cpu:[420,220],ram:[190,180],rom:[190,330],io:[670,250]}};
+  const txt={mp:'<h3 class="c-led" style="margin-bottom:14px">Mikropemproses</h3><p class="small">Pemproses dalam satu cip. <b>RAM</b> dan <b>ROM</b> ialah <b>cip lain</b> di luar, disambung dengan wayar.</p><p class="small" style="margin-top:14px">➡️ Perlu banyak cip sokongan.</p>',mc:'<h3 class="c-te" style="margin-bottom:14px">Mikropengawal</h3><p class="small">Pemproses, ingatan (RAM, ROM) dan input/output <b>dalam satu cip</b>.</p><p class="small" style="margin-top:14px">➡️ Kecil, murah dan sesuai untuk mengawal gajet.</p>'};
+  const set=k=>{const p=pos[k];['ram','rom','io'].forEach(b=>{const g=d.querySelector(`[data-b="${b}"]`);g.style.transition='transform .7s cubic-bezier(.3,1.3,.5,1)';g.setAttribute('transform',`translate(${p[b][0]} ${p[b][1]})`)});
+    d.querySelector('[data-shell]').setAttribute('opacity',k==='mc'?1:0);d.querySelector('[data-shelltxt]').setAttribute('opacity',k==='mc'?1:0);
+    w.innerHTML=k==='mp'?'<path d="M260 95h60l80 140"/><path d="M260 455h60l80-110"/><path d="M660 285h140"/>':'<path d="M390 235h10"/><path d="M390 340h10"/><path d="M660 305h10"/>';
+    info.innerHTML=txt[k];root.querySelectorAll('[data-blk]').forEach(b=>b.classList.toggle('ghost',b.dataset.blk!==k));beep(true)};
+  root.querySelectorAll('[data-blk]').forEach(b=>b.onclick=()=>set(b.dataset.blk));
+  ['ram','rom','io'].forEach(b=>d.querySelector(`[data-b="${b}"]`).setAttribute('transform',`translate(${pos.mp[b][0]} ${pos.mp[b][1]})`));
+  w.innerHTML='<path d="M260 95h60l80 140"/><path d="M260 455h60l80-110"/><path d="M660 285h140"/>';info.innerHTML=txt.mp}
+
+/* === KAD SIMBOL PERANTI === */
+const S='stroke="#0E2A1E" stroke-width="6" fill="none"';
+const syms=[
+ ['LED','Output','Menghasilkan cahaya apabila arus mengalir dalam arah yang betul.',`<line x1="10" y1="60" x2="62" y2="60" ${S}/><path d="M62 30v60l50-30z" fill="#fff" stroke="#0E2A1E" stroke-width="6"/><line x1="112" y1="30" x2="112" y2="90" ${S}/><line x1="112" y1="60" x2="170" y2="60" ${S}/><path d="M100 24l22-22m-10 0h10v10M120 34l22-22m-10 0h10v10" ${S} stroke-width="4"/>`],
+ ['Perintang','Komponen','Menghadkan arus dalam litar, contohnya melindungi LED.',`<line x1="10" y1="60" x2="50" y2="60" ${S}/><rect x="50" y="42" width="80" height="36" fill="#fff" stroke="#0E2A1E" stroke-width="6"/><line x1="130" y1="60" x2="170" y2="60" ${S}/>`],
+ ['Penderia cahaya (LDR)','Input','Rintangannya berubah mengikut keamatan cahaya.',`<line x1="10" y1="64" x2="50" y2="64" ${S}/><rect x="50" y="46" width="80" height="36" fill="#fff" stroke="#0E2A1E" stroke-width="6"/><line x1="130" y1="64" x2="170" y2="64" ${S}/><path d="M60 8l22 26m0-12v12h-12M92 8l22 26m0-12v12h-12" ${S} stroke-width="4"/>`],
+ ['Penderia suhu (termistor)','Input','Rintangannya berubah mengikut suhu.',`<line x1="10" y1="60" x2="50" y2="60" ${S}/><rect x="50" y="42" width="80" height="36" fill="#fff" stroke="#0E2A1E" stroke-width="6"/><line x1="130" y1="60" x2="170" y2="60" ${S}/><path d="M36 100l20 0 68-80" ${S} stroke-width="4"/>`],
+ ['Suis tekan','Input','Menyambung litar apabila ditekan.',`<line x1="10" y1="80" x2="60" y2="80" ${S}/><line x1="120" y1="80" x2="170" y2="80" ${S}/><circle cx="64" cy="80" r="6" fill="#0E2A1E"/><circle cx="116" cy="80" r="6" fill="#0E2A1E"/><line x1="50" y1="56" x2="130" y2="56" ${S}/><line x1="90" y1="56" x2="90" y2="22" ${S}/><line x1="76" y1="22" x2="104" y2="22" ${S}/>`],
+ ['Pembaz','Output','Menghasilkan bunyi amaran.',`<line x1="10" y1="90" x2="70" y2="90" ${S}/><line x1="110" y1="90" x2="170" y2="90" ${S}/><line x1="70" y1="90" x2="70" y2="70" ${S}/><line x1="110" y1="90" x2="110" y2="70" ${S}/><path d="M50 70h80a40 40 0 0 0 -80 0z" fill="#fff" stroke="#0E2A1E" stroke-width="6"/>`],
+ ['Motor','Output','Menukar tenaga elektrik kepada gerakan berputar.',`<line x1="10" y1="60" x2="55" y2="60" ${S}/><circle cx="90" cy="60" r="35" fill="#fff" stroke="#0E2A1E" stroke-width="6"/><text x="90" y="74" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="40" fill="#0E2A1E">M</text><line x1="125" y1="60" x2="170" y2="60" ${S}/>`],
+ ['Penderia sentuhan (modul)','Input','Mengesan sentuhan jari dan menghantar isyarat kepada mikropengawal.',`<rect x="40" y="14" width="100" height="92" rx="10" fill="#1F7A4D" stroke="#0E2A1E" stroke-width="6"/><circle cx="90" cy="54" r="24" fill="#F2C94C" stroke="#0E2A1E" stroke-width="4"/><g fill="#D4A017"><rect x="56" y="100" width="10" height="18"/><rect x="85" y="100" width="10" height="18"/><rect x="114" y="100" width="10" height="18"/></g>`]];
+function initSym(root){const g=root.querySelector('[data-symgrid]');if(!g)return;
+  g.innerHTML=syms.map(s=>`<div class="flip"><div class="inner"><div class="face" style="background:#fff;align-items:center;padding:14px"><svg viewBox="0 0 180 120" width="250" height="160">${s[3]}</svg><span class="hint">klik ↻</span></div><div class="face back" style="background:${s[1]==='Input'?'#DDF3E4':s[1]==='Output'?'#E5E5FA':'#FFFBEA'};padding:18px 24px"><div style="font:700 30px/1.1 var(--head)">${s[0]}</div><div class="pill" style="font-size:22px;padding:4px 14px;margin:8px 0;align-self:flex-start">${s[1]}</div><div style="font-size:25px;line-height:1.3">${s[2]}</div></div></div></div>`).join('');initFlip(g)}
+
+/* === KALKULATOR KOD WARNA PERINTANG === */
+const RC=[['Hitam','#1B1B1B'],['Perang','#7B4A1E'],['Merah','#D62828'],['Oren','#F77F00'],['Kuning','#F2D21B'],['Hijau','#2E9E44'],['Biru','#1E5BD8'],['Ungu','#8338EC'],['Kelabu','#8D8D8D'],['Putih','#F5F5F5']];
+const RT=[[2,2,1,'220 Ω'],[1,0,3,'10 kΩ'],[1,0,2,'1 kΩ'],[3,3,1,'330 Ω'],[4,7,2,'4.7 kΩ']];
+function fmtR(v){return v>=1e6?(+(v/1e6).toFixed(2))+' MΩ':v>=1e3?(+(v/1e3).toFixed(2))+' kΩ':v+' Ω'}
+function initRes(root){const svg=root.querySelector('[data-resistor]');if(!svg)return;let b=[1,0,2],t=0;
+  const val=root.querySelector('[data-rval]'),calc=root.querySelector('[data-rcalc]'),tg=root.querySelector('[data-rtarget]'),fb=root.querySelector('[data-rfb]');
+  root.querySelector('[data-rlegend]').innerHTML=RC.map((c,i)=>`<div style="display:flex;align-items:center;gap:10px"><span style="width:28px;height:28px;border-radius:6px;border:2px solid #0E2A1E;background:${c[1]}"></span>${i} ${c[0]}</div>`).join('');
+  const upd=()=>{b.forEach((v,i)=>svg.querySelector(`[data-band="${i}"]`).setAttribute('fill',RC[v][1]));const v=(b[0]*10+b[1])*10**b[2];val.textContent=fmtR(v);
+    calc.textContent=`(${b[0]}${b[1]}) × ${(10**b[2]).toLocaleString('ms-MY')} · ±5%`;const T=RT[t];tg.innerHTML=`Bina perintang <b>${T[3]}</b>`;
+    if(b[0]===T[0]&&b[1]===T[1]&&b[2]===T[2]){fb.innerHTML=`✅ Tepat! ${RC[T[0]][0]} – ${RC[T[1]][0]} – ${RC[T[2]][0]}`;beep(true)}else fb.textContent=''};
+  svg.querySelectorAll('[data-band]').forEach(r=>r.onclick=()=>{const i=+r.dataset.band;b[i]=(b[i]+1)%(i===2?7:10);if(i===0&&b[0]===0)b[0]=1;upd()});
+  root.querySelector('[data-rnext]').onclick=()=>{t=(t+1)%RT.length;upd()};upd()}
+
+/* === SIMULASI LED + PERINTANG === */
+const LR=[47,100,220,330,1000,10000];
+function initLed(root){const box=root.querySelector('[data-rbtns]');if(!box)return;const g=root.querySelector('[data-glow]'),I=root.querySelector('[data-ledI]'),msg=root.querySelector('[data-ledmsg]'),lab=root.querySelector('[data-ledR]'),flow=root.querySelector('[data-flow]');
+  box.innerHTML=LR.map(r=>`<button class="btn ghost" data-r="${r}" style="font-size:30px;padding:10px 24px">${fmtR(r)}</button>`).join('');
+  const set=r=>{const i=3/r*1000;I.textContent=(i>=1?i.toFixed(1):i.toFixed(2))+' mA';lab.textContent=fmtR(r);box.querySelectorAll('button').forEach(b=>b.classList.toggle('ghost',+b.dataset.r!==r));
+    g.setAttribute('opacity',Math.min(.9,i/20*.8).toFixed(2));g.setAttribute('r',44+Math.min(i,30)*2);flow.style.animationDuration='';flow.querySelector('animate').setAttribute('dur',Math.max(.3,Math.min(4,8/i))+'s');
+    msg.innerHTML=i>25?`<p class="small c-red"><b>⚠️ Bahaya!</b> Arus melebihi had LED (≈20 mA). LED boleh <b>rosak</b>.</p>`:i>=5?`<p class="small c-gr"><b>✅ Selamat.</b> LED menyala terang dan arus dalam had.</p>`:i>=1?`<p class="small"><b>🔅 Malap.</b> Arus kecil, LED kurang terang.</p>`:`<p class="small"><b>🌑 Hampir tidak nampak.</b> Rintangan terlalu tinggi.</p>`;beep(i<=25)};
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>set(+b.dataset.r));set(220)}
+
+/* === SUSUN ATURCARA === */
+const steps=['Tetapkan pin 13 (LED) sebagai OUTPUT','Baca nilai penderia cahaya di pin A0','Jika bacaan kurang daripada ambang (gelap), nyalakan LED','Jika tidak, padamkan LED','Ulang semula dari langkah membaca penderia'];
+function initOrder(root){const o=root.querySelector('[data-order]');if(!o)return;const pool=o.querySelector('[data-pool]'),prog=o.querySelector('[data-prog]'),fb=root.querySelector('[data-ordfb]');let k=0;
+  const sh=steps.map((s,i)=>[s,i]).sort(()=>Math.random()-.5);if(sh.every((x,i)=>x[1]===i))sh.reverse();
+  pool.innerHTML=sh.map(([s,i])=>`<button class="opt" data-i="${i}" style="font-size:30px;padding:16px 22px"><b>?</b>${s}</button>`).join('');
+  pool.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(+b.dataset.i===k){k++;b.remove();prog.insertAdjacentHTML('beforeend',`<div class="opt right" style="font-size:25px;padding:8px 16px;margin-top:8px"><b>${k}</b>${steps[k-1]}</div>`);beep(true);
+      fb.textContent=k===steps.length?'🎉 Aturcara lengkap!':''}else{b.classList.add('shake','wrong');beep(false);setTimeout(()=>b.classList.remove('shake','wrong'),450);fb.textContent='❌ Belum. Apa yang perlu berlaku dahulu?'}});
+  root.querySelector('[data-ordreset]').onclick=()=>document.getElementById('bReset').click()}
+
+/* === SIMULASI PENDERIA CAHAYA + KOD === */
+function initLdr(root){const L=root.querySelector('[data-light]');if(!L)return;const T=root.querySelector('[data-th]'),v=root.querySelector('[data-ldrval]'),st=root.querySelector('[data-ldrstate]'),code=root.querySelector('[data-code]'),sky=root.querySelector('[data-sky]'),bulb=root.querySelector('[data-bulb] circle');let last=null;
+  const upd=()=>{const r=Math.round(L.value/100*1023),th=+T.value,on=r<th;v.textContent=r;root.querySelector('[data-thval]').textContent=th;root.querySelector('[data-thcode]').textContent=th;
+    const f=L.value/100,mix=(a,b)=>Math.round(a+(b-a)*f);sky.setAttribute('fill',`rgb(${mix(20,242)},${mix(33,201)},${mix(61,76)})`);bulb.setAttribute('fill',on?'#8B8BF0':'#fff');bulb.style.filter=on?'drop-shadow(0 0 18px #5B5BD6)':'';
+    st.textContent=on?'💡 LED NYALA':'LED PADAM';st.style.background=on?'#E5E5FA':'#fff';
+    code.querySelectorAll('.ln').forEach(l=>l.classList.toggle('hot2',['read','if',on?'on':'else',on?'':'off'].includes(l.dataset.l)));if(last!==null&&last!==on)beep(true);last=on};
+  L.oninput=upd;T.oninput=upd;upd()}
+
+/* === SENARAI SEMAK === */
+function initCheck(root){const c=root.querySelector('[data-check]');if(!c)return;const fb=root.querySelector('[data-checkfb]'),bs=c.querySelectorAll('.opt');
+  bs.forEach(b=>b.onclick=()=>{b.classList.toggle('right');b.querySelector('b').textContent=b.classList.contains('right')?'✓':'☐';beep(true);const n=c.querySelectorAll('.right').length;fb.textContent=n===bs.length?'🎉 Litar sedia untuk diuji dan dinilai!':`${n} / ${bs.length} disemak`})}
+
+/* === SOALAN PILIHAN TUNGGAL (data-ok, data-why) === */
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const fb=root.querySelector('[data-qfb]');
+  q.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));const ok=!!o.dataset.ok;o.classList.add(ok?'right':'wrong');beep(ok);fb.textContent=o.dataset.why})})}
+
+/* === KAD PENAMBAHBAIKAN === */
+const imps=[['LED berkelip-kelip apabila cahaya hampir sama dengan nilai ambang.','Aturcara','Tambah kelewatan (delay) atau guna dua nilai ambang berbeza untuk nyala dan padam.'],
+ ['Pengguna mahu menukar kepekaan lampu tanpa mengubah aturcara.','Litar','Tambah perintang boleh laras (potentiometer) untuk menetapkan nilai ambang.'],
+ ['Tiada tanda apabila sistem sedang berfungsi.','Litar + aturcara','Tambah LED penunjuk atau pembaz yang berbunyi sekali semasa sistem bermula.'],
+ ['Lampu terus menyala walaupun tiada orang di situ.','Litar + aturcara','Tambah penderia gerakan/sentuhan supaya lampu menyala hanya apabila diperlukan.']];
+function initImp(root){const g=root.querySelector('[data-impgrid]');if(!g)return;
+  g.innerHTML=imps.map((m,i)=>`<div class="flip"><div class="inner"><div class="face" style="background:${i%2?'var(--ink)':'var(--pcb)'};color:#fff"><div style="font:700 26px var(--head);color:var(--gold2);margin-bottom:10px">MASALAH ${i+1}</div><div style="font-size:33px;line-height:1.3">${m[0]}</div><span class="hint">klik untuk cadangan ↻</span></div><div class="face back"><div class="pill" style="font-size:22px;padding:4px 14px;align-self:flex-start;margin-bottom:10px">🔧 ${m[1]}</div><div style="font-size:32px;line-height:1.3">${m[2]}</div></div></div></div>`).join('');initFlip(g)}
+
+/* === KUIZ AKHIR === */
+const quiz=[
+ {q:'Peranti kawalan dalam satu cip dikenali sebagai…',o:['Mikropemproses','Mikropengawal','Perintang','Penderia'],a:1,w:'Mikropengawal ialah peranti kawalan dalam satu cip.'},
+ {q:'Mikropemproses memerlukan sokongan cip lain seperti…',o:['LED dan motor','RAM dan ROM','Suis dan pembaz','Bateri dan wayar'],a:1,w:'Mikropemproses bekerja bersama cip sokongan seperti RAM dan ROM.'},
+ {q:'Manakah peranti INPUT?',o:['Pembaz','Motor','Penderia cahaya','LED'],a:2,w:'Penderia cahaya mengesan keadaan dan menghantar maklumat (input).'},
+ {q:'Kenapa LED disambung bersama perintang?',o:['Supaya LED berwarna','Menghadkan arus supaya LED tidak rosak','Menambah voltan','Menukar LED kepada input'],a:1,w:'Perintang menghadkan arus yang mengalir melalui LED.'},
+ {q:'Dalam kod: if (bacaan < 400) LED HIGH. Bila LED menyala?',o:['Bacaan 600','Bacaan 400','Bacaan 250','Bacaan 1023'],a:2,w:'250 kurang daripada 400, jadi syarat benar dan LED menyala.'}];
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.innerHTML=(ok?'✅ ':'❌ ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-te">${sc} / ${quiz.length}</span> ${sc===5?'🏆':sc>=3?'👍':'💪'}`;O.innerHTML='';F.textContent=sc===5?'Cemerlang! Kamu kuasai topik 2.4.':sc>=3?'Bagus! Ulang kaji bahagian yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='↺ Ulang kuiz';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+
+/* === PETA KONSEP === */
+const cmNodes=[[640,10,400,'Reka Bentuk Elektronik',null,'var(--gold2)'],[60,220,460,'A. Mikropengawal',0],[610,220,460,'B. Litar & sambungan',0],[1160,220,460,'C. Aturcara & ujian',0],
+ [60,430,460,'Satu cip vs cip sokongan (RAM, ROM) · bahagian papan',1],[610,430,460,'Simbol · input/output · perintang · sambung ke pin',2],[1160,430,460,'Aturcara mudah · uji & nilai · penambahbaikan',3]];
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');cm.querySelectorAll('.node').forEach(n=>n.remove());svg.innerHTML='';
+  const els=cmNodes.map(([x,y,w,t,p,bg])=>{const d=document.createElement('div');d.className='node';d.style.cssText=`left:${x}px;top:${y}px;width:${w}px`+(bg?`;background:${bg};font-size:38px`:'');d.textContent=t;cm.appendChild(d);return d});
+  els[0].classList.add('on');let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=cmNodes[k][4];el.classList.add('on');
+    const a=els[p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop,my=(y1+y2)/2;
+    svg.insertAdjacentHTML('beforeend',`<path d="M${x1} ${y1}V${my}H${x2}V${y2}" fill="none" stroke="#D4A017" stroke-width="7"/><circle cx="${x2}" cy="${y2}" r="9" fill="#D4A017"/>`);
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✅'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa! Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba ajar kawan kamu.','Luar biasa! Kamu sedia membina gajet sendiri. 🚀'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background='var(--gold2)';fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN SETIAP SLAID === */
+function initSlide(s){[initReveal,initFlip,initDD,initTimer,initWheel,initMatch,initHot,initBlk,initSym,initRes,initLed,initOrder,initLdr,initCheck,initQ,initImp,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h=parseInt(location.hash.slice(1));go(h>0?h-1:0);
+</script>
+</body>
+</html>

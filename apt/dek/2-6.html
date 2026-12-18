@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT T2 2.6: Reka Bentuk Makanan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* === TEMA: DAPUR CERIA === */
+:root{
+  --paper:#FFF6EE; --paper2:#FBE4D2; --ink:#3A1F1A; --ink2:#6B4A40;
+  --orange:#E8452C; --teal:#4C9A2A; --yellow:#F4B400; --red:#C62E1B; --green:#3E8A22; --blue:#2C6FB7;
+  --head:'Fredoka','Segoe UI',system-ui,sans-serif;
+  --body:'Nunito','Segoe UI',system-ui,sans-serif;
+  --r:32px; --shadow:0 10px 0 rgba(58,31,26,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#2a1612;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+
+/* === PENTAS TETAP 1920x1080 + ALAS MEJA BERPETAK === */
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background-color:var(--paper);overflow:hidden;
+  background-image:repeating-linear-gradient(0deg,rgba(232,69,44,.06) 0 40px,transparent 40px 80px),repeating-linear-gradient(90deg,rgba(232,69,44,.06) 0 40px,transparent 40px 80px)}
+.slide{position:absolute;inset:0;padding:90px 120px 130px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease, transform .45s ease;transform:translateY(30px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .6s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{display:inline-block;font:800 28px var(--body);letter-spacing:.06em;text-transform:uppercase;background:var(--orange);color:#fff;padding:8px 24px;border-radius:999px;margin-bottom:22px}
+h1{font:700 124px/1.0 var(--head);letter-spacing:-.01em}
+h2{font:700 76px/1.06 var(--head);margin-bottom:34px;max-width:1600px}
+h3{font:700 46px/1.15 var(--head)}
+p,li{font-size:38px;line-height:1.4}
+.big{font-size:46px}.small{font-size:32px}
+.hl{background:linear-gradient(transparent 58%,var(--yellow) 58%);padding:0 6px}
+.c-or{color:var(--orange)}.c-te{color:var(--teal)}.c-red{color:var(--red)}.c-gr{color:var(--green)}
+
+/* === KOMPONEN ASAS === */
+.card{background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:34px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:28px}
+.btn{font:800 34px var(--body);border:4px solid var(--ink);background:var(--yellow);color:var(--ink);border-radius:999px;padding:16px 40px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:12px;font:800 30px var(--body);padding:10px 26px;border-radius:999px;border:3px solid var(--ink);background:#fff}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:28px 36px;background:rgba(255,255,255,.7);cursor:pointer;min-height:120px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:800 34px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(-45deg,#fff,#fff 18px,var(--paper2) 18px,var(--paper2) 36px)}
+.reveal.open{border-style:solid;background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:24px 30px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+.flip .hint{position:absolute;right:22px;bottom:12px;font-size:22px;opacity:.8}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:20px;min-height:100px}
+.chip{font:700 32px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:20px;padding:14px 24px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:520px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.chip.ok{background:#E3F3D8;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:22px;min-height:340px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px;transition:background .2s}
+.bin h3{width:100%}
+.bin.over{background:rgba(244,180,0,.3)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === LENGKAPKAN TAKRIF === */
+.blank{display:inline-block;min-width:240px;border-bottom:6px solid var(--orange);text-align:center;color:var(--orange);font-weight:800;padding:0 12px;margin:0 6px}
+.blank.filled{border-color:var(--green);color:var(--green);background:#E3F3D8;border-radius:12px 12px 0 0}
+.word{font:800 36px var(--body);background:#fff;border:4px solid var(--ink);border-radius:999px;padding:14px 32px;box-shadow:0 6px 0 var(--ink)}
+.word.used{visibility:hidden}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:72px;height:72px;border-radius:50%;background:var(--orange);border:5px solid #fff;box-shadow:0 0 0 4px var(--ink);font:700 36px var(--head);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--teal);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(232,69,44,.6)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 26px rgba(232,69,44,0)}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(232,69,44,0)}}
+
+/* === PILIHAN JAWAPAN === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{font:700 34px/1.3 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:24px;padding:22px 28px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center;color:var(--ink)}
+.opt b{flex:none;width:56px;height:56px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.opt.right{background:#E3F3D8;border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:#FCE3DE;border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:800 34px var(--body);min-height:50px;margin-top:20px}
+
+/* === PINGGAN (SUSUN HIDANGAN) === */
+.plateWrap{position:relative;width:640px;height:640px;flex:none}
+.plate{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff 0 58%,#F4EDE6 58% 62%,#fff 62% 100%);border:6px solid var(--ink);box-shadow:0 14px 0 rgba(58,31,26,.18)}
+.food{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;font-size:76px;line-height:96px;text-align:center;cursor:grab;touch-action:none;user-select:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
+.food.drag{position:fixed;z-index:999;margin:0;cursor:grabbing}
+.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pal button{font:800 26px var(--body);background:#fff;border:3px solid var(--ink);border-radius:20px;padding:8px 6px;box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;touch-action:none}
+.pal button span{font-size:56px;line-height:1.1}
+.meter{height:30px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.meter i{display:block;height:100%;width:0;transition:width .35s, background .35s;border-radius:99px}
+
+/* === PENILAIAN BINTANG === */
+.rateRow{display:flex;align-items:center;gap:18px;padding:12px 0;border-bottom:3px dotted rgba(58,31,26,.25)}
+.rateRow .lbl{flex:1;font:700 30px/1.25 var(--body)}
+.stars button{font-size:50px;line-height:1;border:none;background:none;color:#E6D6CB;padding:0 3px}
+.stars button.on{color:var(--yellow);text-shadow:0 3px 0 var(--ink)}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:18px;padding:0 40px;z-index:50}
+#bar .ctl{width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+#bar .ctl.main{width:84px;height:84px;background:var(--orange);color:#fff;font-size:38px}
+#prog{flex:1;height:16px;background:rgba(58,31,26,.12);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .4s}
+#count{font:800 30px var(--body);min-width:110px;text-align:center}
+.secLabel{font:800 26px var(--body);color:var(--ink2);min-width:360px}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:28px}
+#menu button{display:block;width:100%;text-align:left;font:700 28px var(--body);border:none;background:none;padding:12px 16px;border-radius:14px;color:var(--ink)}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:780px;padding:32px 36px;background:#FFF9E5}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:28px;line-height:1.45}
+#notes li{font-size:28px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA & RODA === */
+.timer{font:700 170px/1 var(--head);font-variant-numeric:tabular-nums}
+.timer.end{color:var(--red);animation:shake .5s 3}
+#wheelWrap{position:relative;width:420px;height:420px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--ink)}
+#wheel{width:420px;height:420px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:700 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:700px}
+.node{position:absolute;padding:20px 26px;border:4px solid var(--ink);border-radius:28px;background:#fff;font:800 31px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.on{opacity:1;transform:none}
+
+/* === GELANGSAR SEBELUM/SELEPAS === */
+.ba{position:relative;width:900px;height:600px;border:4px solid var(--ink);border-radius:var(--r);overflow:hidden;background:#fff;touch-action:none}
+.ba .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.ba .handle{position:absolute;top:0;bottom:0;left:50%;width:8px;margin-left:-4px;background:var(--ink);cursor:ew-resize}
+.ba .handle:after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:78px;height:78px;border-radius:50%;background:var(--yellow);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:36px}
+.ba .lab{position:absolute;top:18px;font:800 28px var(--body);background:var(--ink);color:#fff;padding:6px 18px;border-radius:999px}
+
+/* === PEMBAHAGI === */
+.divider{background:var(--orange);color:#fff;background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.14) 3px, transparent 0);background-size:56px 56px}
+.divider .num{width:440px;height:440px;border-radius:50%;background:#fff;border:10px solid var(--ink);display:flex;align-items:center;justify-content:center;font:700 150px/1 var(--head);color:var(--orange);flex:none;box-shadow:0 18px 0 rgba(58,31,26,.3)}
+.divider h2{color:#fff;font-size:96px}
+.divider p{color:#FFE9DF}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ============ SLAID 1: TAJUK ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <div class="row" style="height:100%;align-items:center">
+    <div class="col" style="flex:1.1">
+      <span class="tag in">RBT · Tingkatan 2 · 2.6</span>
+      <h1 class="in">Reka Bentuk<br><span class="c-or">Makanan</span></h1>
+      <div class="card in" style="padding:26px 36px">
+        <p class="small" style="font-weight:800;margin-bottom:8px">Hari ini saya akan dapat:</p>
+        <p class="small">① mentakrif dan menjelaskan kepentingan reka bentuk makanan<br>② menggunakan alat dan perkakasan dengan betul<br>③ melakar, menghasilkan dan menilai reka bentuk makanan</p>
+      </div>
+    </div>
+    <div style="flex:.9;display:flex;justify-content:center">
+      <svg viewBox="0 0 640 640" width="660" class="in" aria-hidden="true">
+        <circle cx="320" cy="330" r="290" fill="#fff" stroke="#3A1F1A" stroke-width="10"/>
+        <circle cx="320" cy="330" r="220" fill="none" stroke="#F4EDE6" stroke-width="22"/>
+        <path d="M200 380c0-90 60-150 120-150s120 60 120 150z" fill="#FFFDF7" stroke="#3A1F1A" stroke-width="8"/>
+        <g fill="#4C9A2A" stroke="#3A1F1A" stroke-width="6"><ellipse cx="180" cy="300" rx="40" ry="22" transform="rotate(-30 180 300)"/><ellipse cx="160" cy="370" rx="40" ry="22" transform="rotate(10 160 370)"/></g>
+        <g fill="#E8452C" stroke="#3A1F1A" stroke-width="6"><circle cx="455" cy="300" r="34"/><circle cx="480" cy="370" r="28"/></g>
+        <path d="M230 440q90 40 180 0" fill="none" stroke="#F4B400" stroke-width="22" stroke-linecap="round"/>
+        <g fill="#3A1F1A"><circle cx="300" cy="200" r="8"/><circle cx="330" cy="188" r="8"/><circle cx="355" cy="205" r="8"/></g>
+        <g transform="translate(560 80) rotate(25)"><rect x="-14" y="0" width="28" height="200" rx="12" fill="#F4B400" stroke="#3A1F1A" stroke-width="6"/><path d="M-26 0h52v-70a26 26 0 0 0-52 0z" fill="#fff" stroke="#3A1F1A" stroke-width="6"/></g>
+      </svg>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 2 minit</h4><div>Peruntukan DSKP: <b>8 jam</b> untuk 2.6. Slaid dibahagi kepada 4 bahagian: Takrif &amp; kepentingan · Alat &amp; perkakasan · Lakar &amp; hasilkan · Menilai. Guna menu ☰ untuk mula dari bahagian yang dikehendaki.</div></aside>
+</section>
+
+<!-- ============ SLAID 2: SET INDUKSI (SEBELUM/SELEPAS) ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <span class="tag in">Jom fikir!</span>
+  <h2 class="in" style="margin-bottom:24px">Bahan sama, rasa sama. Kenapa satu lebih menyelerakan?</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="col in" style="align-items:center">
+      <div class="ba" data-ba style="width:880px;height:560px">
+        <svg viewBox="0 0 880 560" width="880" height="560" style="position:absolute;inset:0"><rect width="880" height="560" fill="#F6E9DD"/>
+          <circle cx="440" cy="290" r="230" fill="#fff" stroke="#3A1F1A" stroke-width="8"/>
+          <path d="M300 360c10-70 60-110 120-105 80 5 150 50 150 115-60 30-200 30-270-10z" fill="#FFFDF7" stroke="#3A1F1A" stroke-width="6"/>
+          <g fill="#4C9A2A" stroke="#3A1F1A" stroke-width="4"><ellipse cx="380" cy="300" rx="30" ry="14" transform="rotate(40 380 300)"/><ellipse cx="520" cy="350" rx="30" ry="14" transform="rotate(-20 520 350)"/></g>
+          <path d="M420 270q40 20 70 70q-40 10-80-30z" fill="#E8452C" stroke="#3A1F1A" stroke-width="4"/>
+          <g fill="#8A5A3C"><circle cx="350" cy="370" r="8"/><circle cx="470" cy="300" r="8"/><circle cx="530" cy="300" r="8"/><circle cx="410" cy="380" r="8"/></g>
+          <ellipse cx="560" cy="400" rx="30" ry="20" fill="#F4B400" stroke="#3A1F1A" stroke-width="4"/>
+        </svg>
+        <div class="after"><svg viewBox="0 0 880 560" width="880" height="560"><rect width="880" height="560" fill="#EAF4E1"/>
+          <circle cx="440" cy="290" r="230" fill="#fff" stroke="#3A1F1A" stroke-width="8"/>
+          <circle cx="440" cy="290" r="196" fill="none" stroke="#F4EDE6" stroke-width="14"/>
+          <path d="M350 330a90 90 0 0 1 180 0z" fill="#FFFDF7" stroke="#3A1F1A" stroke-width="6"/>
+          <path d="M408 214q32-40 64 0q-32 18-64 0z" fill="#4C9A2A" stroke="#3A1F1A" stroke-width="4"/>
+          <g fill="#4C9A2A" stroke="#3A1F1A" stroke-width="4"><ellipse cx="300" cy="250" rx="34" ry="14" transform="rotate(-40 300 250)"/><ellipse cx="285" cy="300" rx="34" ry="14" transform="rotate(-10 285 300)"/><ellipse cx="298" cy="350" rx="34" ry="14" transform="rotate(25 298 350)"/></g>
+          <circle cx="590" cy="290" r="46" fill="#fff" stroke="#3A1F1A" stroke-width="5"/><circle cx="590" cy="290" r="22" fill="#F4B400"/>
+          <path d="M380 420q60 26 120 0q-60-30-120 0z" fill="#E8452C" stroke="#3A1F1A" stroke-width="5"/>
+          <g fill="#8A5A3C" stroke="#3A1F1A" stroke-width="2"><circle cx="540" cy="390" r="9"/><circle cx="560" cy="375" r="9"/><circle cx="580" cy="390" r="9"/><circle cx="560" cy="405" r="9"/></g>
+        </svg></div>
+        <span class="lab" style="left:18px">Sebelum</span><span class="lab" style="right:18px">Selepas</span>
+        <div class="handle"></div>
+      </div>
+      <p class="small">Seret pemegang ⟷ untuk banding</p>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Apa yang berubah?</div><div class="ans"><p>Susunan, bentuk dan warna disusun dengan <b>teratur</b>. Nasi dibentuk, hiasan diletak dengan kemas.</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Proses ini dipanggil…</div><div class="ans"><p class="big"><span class="hl"><b>Reka bentuk makanan</b></span> 🍽️</p></div></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tanya murid: "Mana satu kamu mahu beli? Kenapa?" sebelum klik kotak.<br><b>Jangkaan:</b> nampak kemas, warna cantik, lebih menyelerakan.<br>Contoh nasi lemak ini contoh guru, bukan daripada DSKP.</div></aside>
+</section>
+
+<!-- ============ SLAID 3: PEMBAHAGI A ============ -->
+<section class="slide divider" data-sec="A · Takrif & Kepentingan">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">A</div>
+    <div class="col">
+      <h2 class="in">Takrif &amp; kepentingan</h2>
+      <p class="in">SP 2.6.1 Mentakrifkan reka bentuk makanan<br>SP 2.6.2 Menjelaskan kepentingan reka bentuk makanan</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian A. Cadangan masa: 1 jam.</div></aside>
+</section>
+
+<!-- ============ SLAID 4: LENGKAPKAN TAKRIF ============ -->
+<section class="slide" data-sec="A · Takrif & Kepentingan">
+  <span class="tag in">SP 2.6.1</span>
+  <h2 class="in">Lengkapkan takrif. Klik perkataan yang betul.</h2>
+  <div class="card in" data-fill style="margin-bottom:40px">
+    <p class="big" style="line-height:1.9"><b>Reka bentuk makanan</b> adalah proses merealisasikan <span class="blank" data-acc="idea">&nbsp;</span> kepada <span class="blank" data-acc="bentuk makanan">&nbsp;</span> yang melibatkan <span class="blank" data-acc="inovasi|kreativiti">&nbsp;</span> dan <span class="blank" data-acc="inovasi|kreativiti">&nbsp;</span>.</p>
+  </div>
+  <div class="row in" data-words style="flex-wrap:wrap;gap:22px;justify-content:center">
+    <button class="word">kreativiti</button><button class="word">harga</button><button class="word">idea</button>
+    <button class="word">resipi</button><button class="word">bentuk makanan</button><button class="word">inovasi</button>
+  </div>
+  <p class="fb in" data-fillfb style="text-align:center"></p>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Takrif diambil tepat daripada nota DSKP 2.6.1.<br>Minta murid baca takrif lengkap secara serentak selepas siap.<br>"harga" dan "resipi" ialah pengganggu.</div></aside>
+</section>
+
+<!-- ============ SLAID 5: KEPENTINGAN (KAD IMBAS) ============ -->
+<section class="slide" data-sec="A · Takrif & Kepentingan">
+  <span class="tag in">SP 2.6.2</span>
+  <h2 class="in" style="margin-bottom:26px">Reka bentuk makanan dipengaruhi oleh… (klik kad)</h2>
+  <div class="in" data-infl style="display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:24px;height:620px"></div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>DSKP: reka bentuk makanan dipengaruhi oleh <b>permintaan, budaya, sosial, tempat dan situasi</b> sesuatu masyarakat serta <b>berubah mengikut trend</b>.<br>Contoh di belakang kad ialah contoh guru. Minta murid beri satu contoh lain bagi setiap kad.<br><b>Kepentingan:</b> makanan lebih menarik, memenuhi kehendak pengguna, sesuai dengan majlis/budaya, boleh dijual.</div></aside>
+</section>
+
+<!-- ============ SLAID 6: PADANKAN SITUASI (KUIZ PANTAS) ============ -->
+<section class="slide" data-sec="A · Takrif & Kepentingan">
+  <span class="tag in">Cabaran pantas</span>
+  <div class="in" data-mini>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:16px"><span class="pill" data-mnum>1 / 4</span><span class="pill" data-mscore>⭐ 0</span></div>
+    <h2 data-mtext style="font-size:64px;min-height:150px"></h2>
+    <div class="opts" data-mopts style="grid-template-columns:repeat(3,1fr)"></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-mf></p><button class="btn" data-mnext style="visibility:hidden">Seterusnya ▶</button></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Murid angkat tangan untuk setiap pilihan sebelum guru klik. Situasi ialah contoh guru berdasarkan faktor pengaruh dalam DSKP.</div></aside>
+</section>
+
+<!-- ============ SLAID 7: PEMBAHAGI B ============ -->
+<section class="slide divider" data-sec="B · Alat & Perkakasan">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">B</div>
+    <div class="col">
+      <h2 class="in">Alat &amp; perkakasan</h2>
+      <p class="in">SP 2.6.3 Mengaplikasikan penggunaan alatan dan perkakasan dalam proses penyediaan reka bentuk makanan</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian B. Cadangan masa: 2 jam. Cadangan Aktiviti DSKP: tonton klip video penggunaan alatan dan perkakasan.</div></aside>
+</section>
+
+<!-- ============ SLAID 8: ALAT vs PERKAKASAN (SERET & LEPAS) ============ -->
+<section class="slide" data-sec="B · Alat & Perkakasan">
+  <span class="tag in">SP 2.6.3 · Seret &amp; lepas</span>
+  <h2 class="in" style="margin-bottom:22px;max-width:1260px">Alat atau perkakasan? Seret ke kotak betul.</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:24px">
+      <div class="chip" data-ans="a">🔪 Pisau pemotong</div>
+      <div class="chip" data-ans="p">🌀 Pengisar elektrik</div>
+      <div class="chip" data-ans="a">⭐ Acuan pemotong biskut</div>
+      <div class="chip" data-ans="p">🔥 Ketuhar</div>
+      <div class="chip" data-ans="a">🥕 Pisau pengukir buah</div>
+      <div class="chip" data-ans="p">🥣 Pengadun elektrik</div>
+      <div class="chip" data-ans="a">🧁 Beg &amp; muncung piping</div>
+      <div class="chip" data-ans="p">♨️ Pengukus</div>
+    </div>
+    <div class="row">
+      <div class="bin" data-bin="a" style="border-color:var(--orange)"><h3 class="c-or">🔪 Alat <span class="small" style="font-family:var(--body);color:var(--ink2)">· untuk membuat / menghasilkan sesuatu</span></h3></div>
+      <div class="bin" data-bin="p" style="border-color:var(--teal)"><h3 class="c-te">⚙️ Perkakasan <span class="small" style="font-family:var(--body);color:var(--ink2)">· memudahkan kerja</span></h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:100px;gap:20px;align-items:center"><span class="pill" data-score>0 / 8 ✅</span><button class="btn ghost" data-reset>↺ Cuba lagi</button></div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Takrif DSKP: <b>Alat</b> ialah barang yang digunakan untuk membuat atau menghasilkan sesuatu. <b>Perkakasan</b> ialah peralatan yang digunakan untuk memudahkan sesuatu kerja.<br>Pengelasan 8 item ialah cadangan guru. Bincang dengan murid jika ada pendapat berbeza dan minta mereka justifikasi.</div></aside>
+</section>
+
+<!-- ============ SLAID 9: TEKNIK MEMOTONG, MEMBENTUK, MENGUKIR ============ -->
+<section class="slide" data-sec="B · Alat & Perkakasan">
+  <span class="tag in">Teknik reka bentuk</span>
+  <h2 class="in">Tiga teknik asas: klik kad untuk lihat</h2>
+  <div class="row in" style="height:440px">
+    <div class="flip" style="flex:1"><div class="inner">
+      <div class="face" style="background:var(--orange);color:#fff;align-items:center;text-align:center"><div style="font-size:120px">🔪</div><h3 style="font-size:66px;color:#fff">Memotong</h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 class="c-or" style="margin-bottom:14px">Memotong</h3><p class="small"><b>Alat:</b> pisau, papan pemotong, acuan pemotong<br><b>Contoh:</b> roti sandwic dipotong bentuk bintang dengan acuan</p></div>
+    </div></div>
+    <div class="flip" style="flex:1"><div class="inner">
+      <div class="face" style="background:var(--teal);color:#fff;align-items:center;text-align:center"><div style="font-size:120px">🍙</div><h3 style="font-size:66px;color:#fff">Membentuk</h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 class="c-te" style="margin-bottom:14px">Membentuk</h3><p class="small"><b>Alat:</b> acuan, mangkuk, tangan bersarung<br><b>Contoh:</b> nasi dibentuk kubah atau bentuk haiwan untuk bekal</p></div>
+    </div></div>
+    <div class="flip" style="flex:1"><div class="inner">
+      <div class="face" style="background:var(--yellow);color:var(--ink);align-items:center;text-align:center"><div style="font-size:120px">🍉</div><h3 style="font-size:66px">Mengukir</h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 style="margin-bottom:14px">Mengukir</h3><p class="small"><b>Alat:</b> pisau pengukir buah<br><b>Contoh:</b> tembikai diukir menjadi bakul buah, lobak diukir bunga</p></div>
+    </div></div>
+  </div>
+  <div class="card in" style="margin-top:28px;padding:20px 34px;background:#FFF4D6;border-color:var(--red)"><p class="small">⚠️ <b>Keselamatan:</b> potong menjauhi badan, guna papan pemotong, letak pisau di tempat selamat selepas guna.</p></div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Teknik memotong, membentuk dan mengukir disebut dalam Cadangan Aktiviti DSKP 2.6. Alat dan contoh di belakang kad ialah contoh guru.<br>Tunjuk demonstrasi ringkas atau tayang klip video jika ada.</div></aside>
+</section>
+
+<!-- ============ SLAID 10: PEMBAHAGI C ============ -->
+<section class="slide divider" data-sec="C · Lakar & Hasilkan">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">C</div>
+    <div class="col">
+      <h2 class="in">Lakar &amp; hasilkan</h2>
+      <p class="in">SP 2.6.4 Melakar serta menjustifikasikan reka bentuk makanan<br>SP 2.6.5 Menghasilkan reka bentuk makanan</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian C. Cadangan masa: 4 jam (termasuk amali).</div></aside>
+</section>
+
+<!-- ============ SLAID 11: ELEMEN (HOTSPOT) ============ -->
+<section class="slide" data-sec="C · Lakar & Hasilkan">
+  <span class="tag in">SP 2.6.4 · Elemen</span>
+  <h2 class="in">Cari elemen reka bentuk pada hidangan ini</h2>
+  <div class="row" style="align-items:center;gap:60px">
+    <div class="in" style="position:relative;width:640px;height:640px;flex:none">
+      <svg viewBox="0 0 640 640" width="640" height="640">
+        <circle cx="320" cy="320" r="305" fill="#fff" stroke="#3A1F1A" stroke-width="8"/>
+        <circle cx="320" cy="320" r="255" fill="none" stroke="#F4EDE6" stroke-width="18"/>
+        <path d="M200 350a120 120 0 0 1 240 0z" fill="#FFFDF7" stroke="#3A1F1A" stroke-width="7"/>
+        <g fill="#4C9A2A" stroke="#3A1F1A" stroke-width="5"><ellipse cx="150" cy="250" rx="38" ry="16" transform="rotate(-50 150 250)"/><ellipse cx="128" cy="320" rx="38" ry="16" transform="rotate(-5 128 320)"/><ellipse cx="148" cy="392" rx="38" ry="16" transform="rotate(45 148 392)"/></g>
+        <circle cx="490" cy="300" r="58" fill="#fff" stroke="#3A1F1A" stroke-width="6"/><circle cx="490" cy="300" r="28" fill="#F4B400"/>
+        <path d="M250 450q70 34 140 0q-70-36-140 0z" fill="#E8452C" stroke="#3A1F1A" stroke-width="6"/>
+        <g fill="#8A5A3C" stroke="#3A1F1A" stroke-width="3"><circle cx="460" cy="430" r="11"/><circle cx="484" cy="414" r="11"/><circle cx="508" cy="430" r="11"/><circle cx="484" cy="446" r="11"/></g>
+        <path d="M288 216q32-44 64 0q-32 20-64 0z" fill="#4C9A2A" stroke="#3A1F1A" stroke-width="5"/>
+      </svg>
+      <div class="hot" data-hot="0" style="left:284px;top:414px">1</div>
+      <div class="hot" data-hot="1" style="left:284px;top:256px">2</div>
+      <div class="hot" data-hot="2" style="left:448px;top:394px">3</div>
+      <div class="hot" data-hot="3" style="left:60px;top:284px">4</div>
+      <div class="hot" data-hot="4" style="left:520px;top:84px">5</div>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card" data-hotinfo style="min-height:380px"><h3 style="margin-bottom:16px">🍽️ Nasi lemak hiasan</h3><p>Klik bulatan oren untuk kenal pasti <b>elemen</b> reka bentuk dan kenapa ia dipilih.</p></div>
+      <p class="pill" data-hotcount>0 / 5 elemen dikenal pasti</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>DSKP menyebut murid menjustifikasikan pemilihan <b>elemen dan prinsip</b> tetapi tidak menyenaraikannya. Elemen di sini (warna, bentuk, tekstur, garisan, ruang) ialah elemen reka bentuk umum, dipilih oleh guru.<br><b>Soalan:</b> "Kenapa sambal diletak di depan?"</div></aside>
+</section>
+
+<!-- ============ SLAID 12: SUSUN PINGGAN (BAHARU) ============ -->
+<section class="slide" data-sec="C · Lakar & Hasilkan">
+  <span class="tag in">SP 2.6.4 · Prinsip · Aktiviti</span>
+  <h2 class="in" style="margin-bottom:20px;font-size:66px">Susun hidangan kamu! Seret makanan ke pinggan.</h2>
+  <div class="row" data-plate style="gap:44px;align-items:flex-start">
+    <div class="col in" style="width:430px;flex:none;gap:16px">
+      <div class="pal" data-pal></div>
+      <button class="btn ghost" data-plateclear style="font-size:28px;padding:12px 20px">↺ Kosongkan pinggan</button>
+    </div>
+    <div class="plateWrap in" data-platearea><div class="plate"></div></div>
+    <div class="col in" style="flex:1;gap:16px">
+      <div><p class="small" style="font-weight:800">🎨 Kontras warna</p><div class="meter"><i data-m="w"></i></div></div>
+      <div><p class="small" style="font-weight:800">⚖️ Keseimbangan</p><div class="meter"><i data-m="k"></i></div></div>
+      <div><p class="small" style="font-weight:800">⬜ Ruang (tidak sesak)</p><div class="meter"><i data-m="r"></i></div></div>
+      <div class="card" data-platefb style="padding:20px 26px;min-height:200px"><p class="small">Seret sekurang-kurangnya 3 makanan ke dalam pinggan.</p></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Interaktif ini menunjukkan tiga <b>prinsip</b> reka bentuk umum: kontras (warna berbeza), keseimbangan (susunan tidak berat sebelah) dan ruang. Prinsip ini contoh guru.<br>Panggil 2–3 murid menyusun. Seret makanan keluar dari pinggan untuk membuangnya.<br>Minta kelas <b>menjustifikasikan</b>: "Kenapa susunan ini lebih baik?"</div></aside>
+</section>
+
+<!-- ============ SLAID 13: LAKAR & JUSTIFIKASI ============ -->
+<section class="slide" data-sec="C · Lakar & Hasilkan">
+  <span class="tag in">SP 2.6.4 · Aktiviti lakaran</span>
+  <h2 class="in" style="margin-bottom:26px">Lakar reka bentuk makanan &amp; justifikasikan pilihan kamu</h2>
+  <div class="row" style="gap:44px">
+    <div class="col in" style="flex:1.6">
+      <div class="card" style="padding:0;overflow:hidden">
+        <table style="width:100%;border-collapse:collapse;font-size:30px">
+          <tr style="background:var(--ink);color:#fff"><th style="padding:14px 20px;text-align:left">Elemen / prinsip</th><th style="padding:14px 20px;text-align:left">Pilihan saya</th><th style="padding:14px 20px;text-align:left">Justifikasi</th></tr>
+          <tr><td style="padding:14px 20px;border-top:3px solid var(--paper2)"><b>Warna</b></td><td style="padding:14px 20px;border-top:3px solid var(--paper2)">…</td><td style="padding:14px 20px;border-top:3px solid var(--paper2)">…</td></tr>
+          <tr><td style="padding:14px 20px;border-top:3px solid var(--paper2)"><b>Bentuk</b></td><td style="padding:14px 20px;border-top:3px solid var(--paper2)">…</td><td style="padding:14px 20px;border-top:3px solid var(--paper2)">…</td></tr>
+          <tr><td style="padding:14px 20px;border-top:3px solid var(--paper2)"><b>Keseimbangan</b></td><td style="padding:14px 20px;border-top:3px solid var(--paper2)">…</td><td style="padding:14px 20px;border-top:3px solid var(--paper2)">…</td></tr>
+        </table>
+      </div>
+      <div class="reveal" data-reveal style="min-height:110px;padding:20px 30px"><div class="cover">💡 Klik untuk contoh jawapan</div><div class="ans"><p class="small"><b>Warna</b> · timun hijau &amp; sambal merah · <i>kontras membuat hidangan menonjol dan menyelerakan</i></p></div></div>
+    </div>
+    <div class="card in" style="flex:.85;text-align:center">
+      <div class="timer" data-timer>15:00</div>
+      <div class="row" style="justify-content:center;gap:14px;margin-top:18px;flex-wrap:wrap">
+        <button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="900">15 min</button><button class="btn ghost" data-t="1200">20 min</button><button class="btn dark" data-tgo>▶ / ❚❚</button>
+      </div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 30 minit</h4><div>SP 2.6.4 &amp; Cadangan Aktiviti DSKP: <b>menjustifikasikan pemilihan elemen dan prinsip</b> dalam reka bentuk makanan.<br>Murid lakar di kertas A4 dan isi jadual. TP3: melakar · TP4: menganalisis kesesuaian · TP5: menjustifikasikan.</div></aside>
+</section>
+
+<!-- ============ SLAID 14: HASILKAN (LANGKAH + RODA) ============ -->
+<section class="slide" data-sec="C · Lakar & Hasilkan">
+  <span class="tag in">SP 2.6.5 · Amali</span>
+  <h2 class="in" style="margin-bottom:24px">Dari lakaran ke meja jualan</h2>
+  <div class="row" style="gap:44px;align-items:flex-start">
+    <div class="col in" style="flex:1">
+      <div class="row" data-steps style="flex-wrap:wrap;gap:14px;align-items:center">
+        <div class="pill step">① Potong · bentuk · ukir</div><span class="step big">→</span>
+        <div class="pill step">② Hias &amp; hidang</div><span class="step big">→</span>
+        <div class="pill step">③ Bungkus</div><span class="step big">→</span>
+        <div class="pill step">④ Label</div><span class="step big">→</span>
+        <div class="pill step">⑤ Pamer</div><span class="step big">→</span>
+        <div class="pill step" style="background:#E3F3D8">⑥ Jual 💰</div>
+      </div>
+      <button class="btn" data-stepbtn style="align-self:flex-start">Langkah seterusnya ▶</button>
+      <div class="card" style="background:#FFF4D6;border-color:var(--teal);padding:22px 30px"><p class="small">🤝 <b>Nilai murni:</b> reka bentuk <b>tidak melanggar tatasusila</b>. Bentuk, nama dan hiasan mestilah sopan dan menghormati semua.</p></div>
+    </div>
+    <div class="col in" style="align-items:center;flex:none;gap:18px">
+      <div id="wheelWrap"><canvas id="wheel" width="420" height="420"></canvas></div>
+      <div class="row" style="gap:14px"><button class="btn" data-spin>🎯 Putar!</button><button class="btn ghost" data-editnames>✏️ Nama</button></div>
+      <div class="pill" data-winner style="min-width:360px;justify-content:center">Siapa bentang dulu?</div>
+    </div>
+  </div>
+  <div class="panel" id="namesPanel" style="right:120px;top:150px;width:620px;padding:28px">
+    <h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3>
+    <textarea rows="8" data-names></textarea>
+    <button class="btn" style="margin-top:16px" data-savenames>Simpan</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 2 jam (amali)</h4><div>Cadangan Aktiviti DSKP: mereka bentuk makanan dengan memotong, membentuk dan mengukir; menghias dan menghidang; membungkus, melabel, mempamerkan dan menjual; lawatan pembelajaran; pertandingan reka bentuk makanan.<br>Nilai murni DSKP: reka bentuk tidak melanggar tatasusila.<br>TP6: menghasilkan reka bentuk makanan.</div></aside>
+</section>
+
+<!-- ============ SLAID 15: PEMBAHAGI D ============ -->
+<section class="slide divider" data-sec="D · Menilai">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">D</div>
+    <div class="col">
+      <h2 class="in">Menilai reka bentuk</h2>
+      <p class="in">SP 2.6.6 Menilai reka bentuk makanan yang dihasilkan</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian D. Cadangan masa: 1 jam.</div></aside>
+</section>
+
+<!-- ============ SLAID 16: PENILAI BINTANG (BAHARU) ============ -->
+<section class="slide" data-sec="D · Menilai">
+  <span class="tag in">SP 2.6.6 · Juri cilik</span>
+  <h2 class="in" style="margin-bottom:20px;font-size:66px">Jadi juri! Beri bintang ikut 5 kriteria DSKP</h2>
+  <div class="row" style="gap:44px;align-items:flex-start" data-judge>
+    <div class="card in" style="width:460px;flex:none;text-align:center;padding:24px">
+      <svg viewBox="0 0 400 360" width="400" height="360">
+        <ellipse cx="200" cy="320" rx="170" ry="26" fill="#F4EDE6" stroke="#3A1F1A" stroke-width="5"/>
+        <path d="M110 200h180l-22 110h-136z" fill="#E8452C" stroke="#3A1F1A" stroke-width="6"/>
+        <g stroke="#3A1F1A" stroke-width="4" opacity=".5"><path d="M140 205l10 100M170 205l5 100M200 205v100M230 205l-5 100M260 205l-10 100"/></g>
+        <path d="M95 205c-10-60 40-100 105-100s115 40 105 100z" fill="#FFFDF7" stroke="#3A1F1A" stroke-width="6"/>
+        <path d="M150 150q50-40 100 0" fill="none" stroke="#2C6FB7" stroke-width="14" stroke-linecap="round"/>
+        <path d="M200 60l10 24 26 2-20 16 7 25-23-14-23 14 7-25-20-16 26-2z" fill="#F4B400" stroke="#3A1F1A" stroke-width="4"/>
+        <rect x="196" y="100" width="8" height="34" fill="#3A1F1A"/>
+      </svg>
+      <p class="small" style="font-weight:800">Kek cawan tema Hari Malaysia</p>
+      <p style="font-size:24px;color:var(--ink2)">(contoh hasil murid)</p>
+    </div>
+    <div class="col in" style="flex:1;gap:0">
+      <div data-crit></div>
+      <div class="row" style="align-items:center;gap:24px;margin-top:20px">
+        <div class="pill" data-jtotal style="font-size:36px">Jumlah: 0 / 25</div>
+        <p class="fb" data-jfb style="margin:0;flex:1"></p>
+        <button class="btn ghost" data-jreset style="font-size:28px;padding:10px 24px">↺</button>
+      </div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 20 minit</h4><div>Lima kriteria penilaian diambil terus daripada nota DSKP 2.6.6.<br>Guna slaid ini untuk menilai hasil setiap kumpulan: tekan ↺ selepas setiap kumpulan.<br>Kek cawan di gambar ialah contoh guru.</div></aside>
+</section>
+
+<!-- ============ SLAID 17: KUIZ ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Kuiz akhir</span>
+  <div data-quiz class="in">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1 / 5</span><span class="pill" data-qscore>Markah: 0</span></div>
+    <h2 data-qtext style="font-size:62px;min-height:150px"></h2>
+    <div class="opts" data-qopts></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Murid jawab dengan isyarat jari A/B/C/D. Butang "Ulang kuiz" muncul di akhir.</div></aside>
+</section>
+
+<!-- ============ SLAID 18: RUMUSAN ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Rumusan</span>
+  <h2 class="in" style="margin-bottom:10px">Peta konsep 2.6</h2>
+  <div class="cm in" data-cm><svg width="1680" height="700" style="position:absolute;inset:0" data-cmlines></svg></div>
+  <button class="btn" data-cmbtn style="position:absolute;right:120px;top:100px">Tambah ▶</button>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tekan "Tambah ▶" dan minta murid teka nod seterusnya.</div></aside>
+</section>
+
+<!-- ============ SLAID 19: REFLEKSI ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Refleksi</span>
+  <h2 class="in">Hari ini saya belajar…</h2>
+  <div class="card in" style="margin-bottom:40px"><p class="big" style="color:var(--ink2)">"…makanan yang direka dengan kreatif lebih menarik, dan saya boleh menilainya dengan kriteria yang betul."</p></div>
+  <p class="in" style="font-weight:800;margin-bottom:20px">Sejauh mana kamu faham 2.6?</p>
+  <div class="row in" data-rate style="gap:30px">
+    <button class="btn ghost" style="font-size:80px;padding:10px 40px">😕</button>
+    <button class="btn ghost" style="font-size:80px;padding:10px 40px">🙂</button>
+    <button class="btn ghost" style="font-size:80px;padding:10px 40px">😃</button>
+    <button class="btn ghost" style="font-size:80px;padding:10px 40px">🤩</button>
+  </div>
+  <p class="fb in" data-ratefb></p>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div><b>Standard Prestasi 2.6:</b><ol><li>TP1 Menyatakan maksud dan kepentingan reka bentuk makanan</li><li>TP2 Menerangkan kategori alat dan perkakasan dalam proses reka bentuk makanan</li><li>TP3 Melakar reka bentuk makanan</li><li>TP4 Menganalisis kesesuaian elemen dan prinsip dalam lakaran reka bentuk makanan</li><li>TP5 Menjustifikasikan pemilihan elemen dan prinsip dalam reka bentuk makanan</li><li>TP6 Menghasilkan reka bentuk makanan</li></ol></div></aside>
+</section>
+
+<!-- ============ BAR KAWALAN ============ -->
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid">☰</button>
+  <button class="ctl main" id="bPrev" title="Sebelum">◀</button>
+  <span id="count">1/19</span>
+  <button class="ctl main" id="bNext" title="Seterusnya">▶</button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)">📝</button>
+  <button class="ctl" id="bSound" title="Bunyi">🔊</button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini">↺</button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)">⛶</button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+
+</div></div>
+
+<script>
+{
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();
+stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+
+/* === BUNYI === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊'};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||s.querySelector('.tag').textContent;const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+window.go=go;
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}catch(e){}}
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.hot,input,textarea,.ba,canvas,.panel,.opt,.food,.plateWrap,.word,.stars';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=original[cur];initSlide(slides[cur])};
+
+/* === KLIK DEDAH & KAD IMBAS === */
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}})}
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'))}
+
+/* === SERET & LEPAS === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{const n=dd.querySelectorAll('.chip.ok').length;if(score)score.textContent=n===total?`${total} / ${total} 🎉 Hebat!`:`${n} / ${total} ✅`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);ch.style.transformOrigin='0 0';
+    const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}upd()};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click()})}
+
+/* === LANGKAH BERPERINGKAT === */
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach(s=>{s.style.opacity=.15;s.style.transition='opacity .35s'});let k=0;
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;if(items[k+1]&&items[k+1].tagName==='SPAN'){k++;items[k].style.opacity=1}k++;beep(true)}if(k>=items.length)btn.textContent='Selesai ✅'}}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;let left=parseInt(el.textContent)*60,run=null;
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,W=c.width,R=W/2,cols=['#E8452C','#4C9A2A','#F4B400','#2C6FB7','#C62E1B','#3E8A22'];x.clearRect(0,0,W,W);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(R,R);x.arc(R,R,R-10,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length];x.fill();x.lineWidth=6;x.strokeStyle='#3A1F1A';x.stroke();
+    x.save();x.translate(R,R);x.rotate((a0+a1)/2);x.fillStyle=(i%cols.length===2)?'#3A1F1A':'#fff';x.font='800 '+(n>10?18:24)+'px Nunito, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),R-26,8);x.restore()}
+  x.beginPath();x.arc(R,R,30,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n),seg=360/n;
+    rot=rot-(rot%360)+360*6+(360-(pick*seg+seg/2));c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent='🎉 '+names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === HOTSPOT === */
+const hotData=[['🎨 Warna','Sambal merah, timun hijau dan telur kuning memberi <b>kontras</b> warna supaya hidangan nampak segar.'],['🔵 Bentuk','Nasi dibentuk <b>kubah</b> dengan acuan supaya kemas dan menjadi titik fokus.'],['✋ Tekstur','Kacang yang <b>rangup</b> berbeza dengan nasi yang <b>lembut</b>, menarik untuk dirasa.'],['〰️ Garisan','Hirisan timun disusun <b>melengkung</b> mengikut bentuk pinggan, membawa mata ke tengah.'],['⬜ Ruang','Ruang kosong pada bibir pinggan menjadikan hidangan <b>tidak sesak</b> dan mudah dilihat.']];
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]'),seen=new Set(),tot=hotData.length;
+  root.querySelectorAll('[data-hot]').forEach(h=>h.onclick=()=>{const d=hotData[h.dataset.hot];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">Elemen ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${d[0]}</h3><p>${d[1]}</p>`;
+    cnt.textContent=`${seen.size} / ${tot} elemen dikenal pasti`+(seen.size===tot?' 🎉':'')})}
+
+/* === LENGKAPKAN TAKRIF === */
+function initFill(root){const box=root.querySelector('[data-fill]');if(!box)return;const fb=root.querySelector('[data-fillfb]'),blanks=[...box.querySelectorAll('.blank')];
+  root.querySelectorAll('[data-words] .word').forEach(w=>w.onclick=()=>{const v=w.textContent.trim();const b=blanks.find(b=>!b.classList.contains('filled')&&b.dataset.acc.split('|').includes(v));
+    if(b){b.textContent=v;b.classList.add('filled');w.classList.add('used');beep(true);fb.textContent=blanks.every(x=>x.classList.contains('filled'))?'🎉 Lengkap! Baca takrif ini bersama-sama.':'✅ Betul!'}
+    else{w.classList.add('shake');beep(false);setTimeout(()=>w.classList.remove('shake'),450);fb.textContent='❌ Perkataan ini tiada dalam takrif DSKP.'}})}
+
+/* === PENGARUH (KAD IMBAS) === */
+const infl=[['📈','Permintaan','Ramai mahu makanan sihat, jadi salad disusun berwarna-warni dalam bekas lutsinar.'],['🕌','Budaya','Ketupat dianyam dan kuih tradisional dibentuk untuk sambutan perayaan.'],['🎉','Sosial','Kek hari jadi dihias mengikut tema kesukaan orang yang diraikan.'],['🏫','Tempat','Makanan di kantin sekolah dibungkus kecil supaya mudah dibawa dan dimakan.'],['⛺','Situasi','Bekal perkhemahan dibungkus kalis air dan tahan lama.'],['🔥','Trend','Minuman berlapis warna popular kerana sesuai untuk dikongsi di media sosial.']];
+function initInfl(root){const g=root.querySelector('[data-infl]');if(!g)return;const cols=['var(--orange)','var(--teal)','var(--blue)','var(--yellow)','var(--red)','var(--green)'];
+  g.innerHTML=infl.map((p,i)=>`<div class="flip"><div class="inner"><div class="face" style="background:${cols[i]};color:${i===3?'var(--ink)':'#fff'};align-items:center;text-align:center"><div style="font-size:84px;line-height:1">${p[0]}</div><div style="font:700 54px var(--head);margin-top:8px">${p[1]}</div><span class="hint">klik ↻</span></div><div class="face back"><div style="font:700 36px var(--head);margin-bottom:10px">${p[0]} ${p[1]}</div><div style="font-size:30px;line-height:1.35">${p[2]}</div></div></div></div>`).join('');
+  initFlip(g)}
+
+/* === CABARAN PANTAS (FAKTOR PENGARUH) === */
+const mini=[{q:'Kuih bulan dibentuk dan dihias khas untuk Pesta Tanglung.',o:['Budaya','Tempat','Trend'],a:0},{q:'Kedai minuman mencipta air berlapis warna kerana ramai berkongsi gambarnya di media sosial.',o:['Situasi','Trend','Budaya'],a:1},{q:'Makanan untuk pendaki gunung dibungkus kecil, ringan dan tahan lama.',o:['Sosial','Budaya','Situasi'],a:2},{q:'Kafe menjual lebih banyak menu rendah gula kerana pelanggan memintanya.',o:['Permintaan','Tempat','Trend'],a:0}];
+function initMini(root){const z=root.querySelector('[data-mini]');if(!z)return;let i=0,sc=0;const T=z.querySelector('[data-mtext]'),O=z.querySelector('[data-mopts]'),F=z.querySelector('[data-mf]'),N=z.querySelector('[data-mnext]'),num=z.querySelector('[data-mnum]'),S=z.querySelector('[data-mscore]');
+  const show=()=>{const q=mini[i];num.textContent=`${i+1} / ${mini.length}`;S.textContent='⭐ '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${'ABC'[k]}</b>${t}</button>`).join('');let done=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(done)return;done=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.textContent=ok?'✅ Tepat!':'❌ Jawapan: '+q.o[q.a];S.textContent='⭐ '+sc;N.style.visibility='visible';N.textContent=i<mini.length-1?'Seterusnya ▶':'Ulang ↺'})};
+  N.onclick=()=>{if(i<mini.length-1){i++;show()}else{i=0;sc=0;show()}};show()}
+
+/* === SUSUN PINGGAN (BAHARU) === */
+const foods=[['🍚','Nasi','putih'],['🥒','Timun','hijau'],['🍅','Tomato','merah'],['🥚','Telur','kuning'],['🌶️','Cili','merah'],['🥕','Lobak','oren'],['🥬','Salad','hijau'],['🥜','Kacang','coklat'],['🍤','Udang','oren']];
+function initPlate(root){const area=root.querySelector('[data-platearea]');if(!area)return;const pal=root.querySelector('[data-pal]'),fb=root.querySelector('[data-platefb]');
+  pal.innerHTML=foods.map((f,i)=>`<button data-f="${i}"><span>${f[0]}</span>${f[1]}</button>`).join('');
+  const C=320,RAD=290;
+  const evaluate=()=>{const items=[...area.querySelectorAll('.food')],n=items.length;const set=(k,v,col)=>{const m=root.querySelector(`[data-m="${k}"]`);m.style.width=v+'%';m.style.background=col};
+    if(n<3){['w','k','r'].forEach(k=>set(k,0,'#ccc'));fb.innerHTML='<p class="small">Seret sekurang-kurangnya <b>3</b> makanan ke dalam pinggan.</p>';return}
+    const cols=new Set(items.map(e=>foods[e.dataset.f][2])).size;const w=Math.min(100,cols/4*100);
+    let sx=0,sy=0;items.forEach(e=>{sx+=parseFloat(e.style.left)-C;sy+=parseFloat(e.style.top)-C});const off=Math.hypot(sx/n,sy/n);const k=Math.max(0,100-off/1.4);
+    const r=n<=6?100:Math.max(10,100-(n-6)*25);
+    set('w',w,w>=75?'var(--green)':w>=50?'var(--yellow)':'var(--red)');set('k',k,k>=70?'var(--green)':k>=45?'var(--yellow)':'var(--red)');set('r',r,r>=75?'var(--green)':r>=50?'var(--yellow)':'var(--red)');
+    const tips=[];if(w<75)tips.push('Tambah warna lain untuk <b>kontras</b>.');if(k<70)tips.push('Susunan berat sebelah. Alihkan makanan supaya <b>seimbang</b>.');if(r<75)tips.push('Terlalu sesak! Kurangkan makanan, beri <b>ruang</b>.');
+    fb.innerHTML=tips.length?'<p class="small">'+tips.join('<br>')+'</p>':'<p class="small">🎉 <b>Cantik!</b> Warna berkontras, seimbang dan ada ruang. Sekarang justifikasikan susunan kamu.</p>';if(!tips.length)beep(true)};
+  const dragFood=(el,e,fresh)=>{e.preventDefault();const s=stage._s;el.classList.add('drag');document.body.appendChild(el);el.style.width=96*s+'px';el.style.height=96*s+'px';el.style.fontSize=76*s+'px';el.style.lineHeight=96*s+'px';
+    const place=ev=>{el.style.left=ev.clientX-48*s+'px';el.style.top=ev.clientY-48*s+'px'};place(e);
+    const mv=ev=>place(ev);const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);const q=area.getBoundingClientRect();const x=(ev.clientX-q.left)/s,y=(ev.clientY-q.top)/s;
+      el.classList.remove('drag');el.style.cssText='';if(Math.hypot(x-C,y-C)<RAD-40){el.style.left=x+'px';el.style.top=y+'px';area.appendChild(el);if(fresh)beep(true)}else el.remove();evaluate()};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+  const bindFood=el=>el.onpointerdown=e=>dragFood(el,e,false);
+  pal.querySelectorAll('button').forEach(b=>b.onpointerdown=e=>{const el=document.createElement('div');el.className='food';el.dataset.f=b.dataset.f;el.textContent=foods[b.dataset.f][0];bindFood(el);dragFood(el,e,true)});
+  root.querySelector('[data-plateclear]').onclick=()=>{area.querySelectorAll('.food').forEach(e=>e.remove());evaluate()};evaluate()}
+
+/* === JURI CILIK: PENILAIAN BINTANG (BAHARU) === */
+const crit=['Inovasi, kreativiti dan keaslian','Unsur simbolik, emosi, estetik dan penampilan','Fungsi dan praktikal','Kualiti dan kebolehpasaran','Ergonomik'];
+function initJudge(root){const box=root.querySelector('[data-crit]');if(!box)return;const tot=root.querySelector('[data-jtotal]'),fb=root.querySelector('[data-jfb]');const val=crit.map(()=>0);
+  box.innerHTML=crit.map((c,i)=>`<div class="rateRow"><span class="lbl">${i+1}. ${c}</span><span class="stars" data-i="${i}">${[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n} bintang">★</button>`).join('')}</span></div>`).join('');
+  const upd=()=>{const s=val.reduce((a,b)=>a+b,0);tot.textContent=`Jumlah: ${s} / 25`;const all=val.every(v=>v>0);
+    fb.textContent=!all?'Beri bintang untuk semua kriteria.':s>=21?'🏆 Cemerlang! Sedia untuk dijual.':s>=15?'👍 Baik! Perbaiki kriteria yang paling rendah.':'💪 Perlu penambahbaikan. Bincang apa yang boleh diubah.'};
+  box.querySelectorAll('.stars').forEach(st=>st.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+st.dataset.i,n=+b.dataset.n;val[i]=n;st.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.n<=n));beep(true);upd()}));
+  root.querySelector('[data-jreset]').onclick=()=>{val.fill(0);box.querySelectorAll('.stars button').forEach(x=>x.classList.remove('on'));upd()};upd()}
+
+/* === SEBELUM/SELEPAS === */
+function initBA(root){const ba=root.querySelector('[data-ba]');if(!ba)return;const after=ba.querySelector('.after'),h=ba.querySelector('.handle');
+  const set=e=>{const r=ba.getBoundingClientRect();let p=(e.clientX-r.left)/r.width*100;p=Math.max(2,Math.min(98,p));after.style.clipPath=`inset(0 0 0 ${p}%)`;h.style.left=p+'%'};
+  ba.onpointerdown=e=>{ba.setPointerCapture(e.pointerId);set(e);ba.onpointermove=set};ba.onpointerup=()=>ba.onpointermove=null}
+
+/* === KUIZ AKHIR === */
+const quiz=[
+ {q:'Reka bentuk makanan ialah proses merealisasikan idea kepada bentuk makanan yang melibatkan…',o:['harga dan untung','inovasi dan kreativiti','resipi dan sukatan','masa dan tenaga'],a:1,w:'Takrif DSKP: melibatkan inovasi dan kreativiti.'},
+ {q:'"Peralatan yang digunakan untuk memudahkan sesuatu kerja" ialah takrif bagi…',o:['Alat','Bahan','Perkakasan','Acuan'],a:2,w:'Perkakasan memudahkan kerja; alat untuk membuat atau menghasilkan sesuatu.'},
+ {q:'Manakah BUKAN faktor yang mempengaruhi reka bentuk makanan menurut DSKP?',o:['Budaya','Trend','Cuaca bulan depan','Permintaan'],a:2,w:'Faktor DSKP: permintaan, budaya, sosial, tempat, situasi dan trend.'},
+ {q:'Kriteria "kekuatan kualiti dan kebolehpasaran" menilai sama ada makanan itu…',o:['boleh dijual dan bermutu','berwarna terang','paling murah','paling besar'],a:0,w:'Kebolehpasaran = boleh dipasarkan / dijual.'},
+ {q:'Nilai murni yang perlu diterapkan dalam reka bentuk makanan ialah…',o:['reka bentuk paling mahal','reka bentuk tidak melanggar tatasusila','reka bentuk meniru jenama lain','reka bentuk paling cepat'],a:1,w:'DSKP: reka bentuk tidak melanggar tatasusila.'}];
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${'ABCD'[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.textContent=(ok?'✅ ':'❌ ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-or">${sc} / ${quiz.length}</span> ${sc===5?'🏆':sc>=3?'👍':'💪'}`;O.innerHTML='';F.textContent=sc===5?'Cemerlang! Kamu kuasai 2.6.':sc>=3?'Bagus! Ulang kaji bahagian yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='↺ Ulang kuiz';N.onclick=()=>{initQuiz(root)}}};show()}
+
+/* === PETA KONSEP === */
+const cmNodes=[[620,10,440,'Reka Bentuk Makanan',null,'var(--yellow)'],[20,210,380,'A · Takrif &amp; kepentingan',0],[440,210,380,'B · Alat &amp; perkakasan',0],[860,210,380,'C · Lakar &amp; hasilkan',0],[1280,210,380,'D · Menilai',0],
+ [20,420,380,'Idea → bentuk makanan · 6 faktor pengaruh',1],[440,420,380,'Alat membuat · perkakasan memudahkan · potong, bentuk, ukir',2],[860,420,380,'Elemen &amp; prinsip · justifikasi · hias, bungkus, jual',3],[1280,420,380,'5 kriteria DSKP · tidak melanggar tatasusila',4]];
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');cm.querySelectorAll('.node').forEach(n=>n.remove());svg.innerHTML='';
+  const els=cmNodes.map(([x,y,w,t,p,bg])=>{const d=document.createElement('div');d.className='node';d.style.cssText=`left:${x}px;top:${y}px;width:${w}px`+(bg?`;background:${bg};font-size:40px`:'');d.innerHTML=t;cm.appendChild(d);return d});
+  els[0].classList.add('on');let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=cmNodes[k][4];el.classList.add('on');const a=els[p];
+    const x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+    svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3A1F1A" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>`);
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✅'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa! Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba ajar kawan kamu.','Luar biasa! Kamu sedia jadi pereka makanan. 🚀'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background='var(--yellow)';fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN === */
+function initSlide(s){[initReveal,initFlip,initDD,initSteps,initTimer,initWheel,initHot,initFill,initInfl,initMini,initPlate,initJudge,initBA,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h0=parseInt(location.hash.slice(1));go(h0>0?h0-1:0);
+}
+</script>
+</body>
+</html>

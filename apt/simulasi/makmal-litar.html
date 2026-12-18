@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script src="../../teras/kunci.js"></script><meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Makmal Litar · Bab 2</title>
+<script>(function(){try{var m=localStorage.getItem('mathmotion-mode');if(m==='cerah'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}})();</script>
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url('../../teras/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url('../../teras/fonts/inter-latin-700-normal.woff2') format('woff2')}
+:root{--bg:#0B1220;--sf:#131C2E;--sf2:#1A2540;--sf3:#0E1626;--bd:#22304A;--bd2:#2E3E5C;--tx:#E6EDF7;--mu:#94A3B8;--dim:#334155;--te:#2DD4BF;--pa:#FB923C;--tr:#38BDF8;--am:#FBBF24;--pu:#A78BFA;--ok:#34D399;--bad:#F87171;--on:#0B1220;--grid:#ffffff07;
+ font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--tx);background:var(--bg)}
+html.light{--bg:#F4F6FB;--sf:#FFFFFF;--sf2:#EEF2F8;--sf3:#FAFBFE;--bd:#D5DCE8;--bd2:#C3CBDA;--tx:#14152B;--mu:#55607A;--dim:#C3CBDA;--te:#0D9488;--pa:#EA580C;--tr:#0284C7;--am:#B45309;--pu:#7C3AED;--ok:#059669;--bad:#DC2626;--on:#FFFFFF;--grid:#14152B08;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-width:1200px;width:100%;margin:0 auto}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.top .ttl{font-weight:800;font-size:15px;color:var(--mu);letter-spacing:.04em}
+.top .snd-btn{height:auto;min-height:44px;border-radius:16px}
+.stage{min-height:0;background:var(--sf3);border:1px solid var(--bd);border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.info{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;min-height:74px;line-height:1.5;font-size:15px}
+.info b.t{display:block;font-size:19px;color:var(--am);margin-bottom:2px}
+.info .tip{color:var(--mu);font-size:13px;margin-top:4px}
+.info .ok{color:var(--ok);font-weight:800}.info .no{color:var(--bad);font-weight:800}
+.info .eq{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--sf2);border:1px solid var(--bd2);font-weight:700}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{background:var(--sf);border:2px solid var(--bd2);border-radius:13px;padding:12px 6px;font-weight:800;font-size:15px;line-height:1.25}
+.chip.on{background:var(--am);border-color:var(--am);color:#2a1d03}
+.chip.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.chip.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.chip:disabled{cursor:default}
+.big{background:var(--tr);border:0;color:var(--on);border-radius:13px;padding:13px 6px;font-weight:900;font-size:15px;grid-column:1/-1}
+.big.alt{background:var(--sf);border:2px solid var(--bd2);color:var(--tx)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.step{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:6px 10px}
+.step input{flex:1;accent-color:var(--am);height:30px}
+.step b{min-width:96px;text-align:center;font-size:16px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:6px;background:var(--dim)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--am)}
+.full{grid-column:1/-1}
+@media(min-width:900px) and (min-aspect-ratio:4/3){
+ .wrap{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"m m" "s i" "s c"}
+ .top{grid-area:m}.stage{grid-area:s}.info{grid-area:i;align-self:start;font-size:16px;padding:18px}.ctrl{grid-area:c;align-self:end}
+ .info b.t{font-size:23px}.info .eq{font-size:16px}
+}
+@media(max-height:620px){.wrap{gap:7px;padding-top:8px}.chip{padding:9px 4px;font-size:14px}.info{padding:8px 11px;min-height:62px;font-size:14px}.info b.t{font-size:17px}.big{padding:10px 4px}}
+@media(max-width:420px){.chip,.big{font-size:13.5px}}
+.hp-i{display:none}
+@media(max-width:600px) and (orientation:portrait){.top .ttl{display:none}.ctrl .chip.full,.ctrl .dots.full{flex:1 1 100%}.ctrl .step .sb{min-width:44px;height:38px;border-radius:10px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px}}
+.step .sb{width:44px;height:40px;border-radius:11px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px;flex:none}
+</style>
+<link rel="stylesheet" href="../../teras/hp.css">
+<style id="nozoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+</head>
+<body>
+<div id="backAL" style="padding:calc(14px + env(safe-area-inset-top)) 12px 0;position:relative;z-index:50;max-width:1200px;width:100%;margin:0 auto"><a href="../#/teroka" style="display:inline-flex;align-items:center;gap:10px;background:#FBBF24;color:#2a1d03;border-radius:14px;padding:12px 22px;font:900 17px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 22px #fbbf2444">&#8592; Kembali</a></div><script>if(window.top!==window.self)document.getElementById("backAL").style.display="none"</script>
+<div class="wrap">
+ <div class="top"><span class="ttl">2.3 MAKMAL LITAR</span><span id="sndslot" style="display:flex"></span></div>
+ <div class="stage" id="stage"><svg id="svg" data-hp-txt="1.3" viewBox="0 0 480 400" aria-label="Makmal Litar"></svg></div>
+ <div class="info" id="info" aria-live="polite"></div>
+ <div class="ctrl" id="ctrl"></div>
+</div>
+<script>
+'use strict';
+const svg=document.getElementById('svg'),info=document.getElementById('info'),ctrl=document.getElementById('ctrl');
+const snd=n=>{if(window.FX)FX.play(n)};
+const T=(x,y,t,c='tx',z=18,a='middle',w=800)=>`<text x="${x}" y="${y}" style="fill:var(--${c})" font-size="${z}" font-weight="${w}" text-anchor="${a}" dominant-baseline="central" font-family="Inter,Arial,sans-serif">${t}</text>`;
+const BX=(x,y,w,h,c,f=14,rx=14,sw=2.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="fill:color-mix(in srgb,var(--${c}) ${f}%,transparent);stroke:var(--${c})" stroke-width="${sw}"/>`;
+const LN=(x1,y1,x2,y2,c='mu',w=3,ex='')=>`<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" style="stroke:var(--${c})" stroke-width="${w}" stroke-linecap="round"${ex}/>`;
+function HD(x2,y2,a,c,s=16,fill=true){const p1=[x2+s*Math.cos(a+Math.PI-.45),y2+s*Math.sin(a+Math.PI-.45)],p2=[x2+s*Math.cos(a+Math.PI+.45),y2+s*Math.sin(a+Math.PI+.45)],d=`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+ return fill?`<path d="${d} Z" style="fill:var(--${c});stroke:var(--${c})" stroke-width="2" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" style="stroke:var(--${c})" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`}
+const AR=(x1,y1,x2,y2,c='mu',w=3)=>{const a=Math.atan2(y2-y1,x2-x1);return LN(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,w)+HD(x2,y2,a,c,13)};
+function wrapT(s,n){const w=String(s).split(' '),o=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){o.push(c);c=x}else c=(c+' '+x).trim()});if(c)o.push(c);return o}
+const TL=(x,y,s,n,c='tx',z=17,w=800)=>{const L=wrapT(s,n);return L.map((t,i)=>T(x,y+(i-(L.length-1)/2)*z*1.25,t,c,z,'middle',w)).join('')};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= 2.3 Makmal Litar: siri, selari, siri-selari (SP 2.3.2, 2.3.6) =================
+   Model ringkas dek guru: mentol sama, bateri ideal. Kecerahan relatif = P / P0 dengan P = I²R. */
+const MODE=[['siri','Siri'],['selari','Selari'],['sirisel','Siri-selari']];
+const OBS=[['siri','Siri: cabut satu mentol'],['selari','Selari: cabut satu mentol'],['sirisel1','Siri-selari: cabut mentol 1'],['sirisel2','Siri-selari: cabut mentol 2 atau 3']];
+let S={m:'siri',sw:true,out:[false,false,false],seen:{}};
+function kuasa(){const o=S.out;if(!S.sw)return[0,0,0];
+ if(S.m==='siri')return o.some(Boolean)?[0,0,0]:[1/9,1/9,1/9];
+ if(S.m==='selari')return o.map(x=>x?0:1);
+ if(o[0])return[0,0,0];
+ if(!o[1]&&!o[2])return[4/9,1/9,1/9];
+ if(o[1]&&o[2])return[0,0,0];
+ return[0.25,o[1]?0:0.25,o[2]?0:0.25]}
+const lab=p=>p>0.9?'terang':p>0.2?'sederhana':p>0?'malap':'padam';
+function bulb(x,y,i,p){const out=S.out[i];
+ if(out)return `<g data-b="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="24" fill="none" style="stroke:var(--mu)" stroke-width="2.5" stroke-dasharray="6 5"/>${T(x,y,'+','mu',22)}${T(x,y+40,`M${i+1} dicabut`,'mu',12,'middle',700)}</g>`;
+ const gl=p>0?`<circle cx="${x}" cy="${y}" r="${(26+30*Math.sqrt(p)).toFixed(1)}" style="fill:var(--am)" opacity="${(0.15+0.5*p).toFixed(2)}"/>`:'';
+ return `<g data-b="${i}" style="cursor:pointer">${gl}<circle cx="${x}" cy="${y}" r="22" style="fill:${p>0?'var(--am)':'var(--sf2)'};stroke:var(--am)" stroke-width="3"/>${LN(x-14,y-14,x+14,y+14,p>0?'on':'am',2.5)}${LN(x+14,y-14,x-14,y+14,p>0?'on':'am',2.5)}${T(x,y+40,`M${i+1}: ${lab(p)}`,p>0?'tx':'mu',12,'middle',700)}</g>`}
+function stageSVG(){const P=kuasa();let g='';
+ const L=(a,b,c,d)=>LN(a,b,c,d,S.sw?'tr':'mu',4);
+ // bateri + suis pada wayar kiri
+ g+=L(50,60,50,170)+L(50,250,50,340)+LN(32,190,68,190,'tx',4)+LN(40,206,60,206,'tx',7)+LN(32,222,68,222,'tx',4)+LN(40,238,60,238,'tx',7)+T(86,214,'bateri','mu',12,'start',700);
+ g+=`<g id="swg" style="cursor:pointer">${L(50,340,120,340)}<circle cx="120" cy="340" r="6" style="fill:var(--tx)"/><circle cx="180" cy="340" r="6" style="fill:var(--tx)"/>${S.sw?LN(120,340,180,340,'tr',4):LN(120,340,172,312,'tx',4)}${T(150,366,S.sw?'suis: HIDUP':'suis: MATI','mu',12,'middle',700)}<rect x="104" y="300" width="92" height="74" fill="transparent"/></g>`;
+ if(S.m==='siri'){g+=L(50,60,440,60)+L(440,60,440,340)+L(180,340,440,340);[150,270,390].forEach((x,i)=>g+=bulb(x,60,i,P[i]))}
+ else if(S.m==='selari'){g+=L(50,60,440,60)+L(180,340,440,340);[210,320,430].forEach((x,i)=>{g+=L(x,60,x,340)+bulb(x,200,i,P[i])})}
+ else{g+=L(50,60,260,60)+bulb(150,60,0,P[0])+L(260,60,260,340)+L(260,60,420,60)+L(420,60,420,340)+L(180,340,420,340)+bulb(260,200,1,P[1])+bulb(420,200,2,P[2])}
+ return g}
+function infoHTML(){const P=kuasa(),n=OBS.filter(o=>S.seen[o[0]]).length;
+ let tip='';if(S.m==='siri')tip='Siri: satu laluan sahaja. Satu mentol dicabut, laluan terputus.';else if(S.m==='selari')tip='Selari: setiap mentol ada laluan sendiri dan mendapat voltan penuh.';else tip='Siri-selari: mentol 1 bersiri dengan gabungan selari mentol 2 dan 3.';
+ return `<b class="t">Litar ${MODE.find(x=>x[0]===S.m)[1].toLowerCase()}</b>Tekan suis. Ketik mentol untuk mencabut atau memasangnya semula.<div class="eq">${P.map((p,i)=>`M${i+1}: ${S.out[i]?'dicabut':lab(p)}`).join(' · ')}</div><div class="tip">${tip} Pemerhatian: ${n} / ${OBS.length}. Model ringkas: mentol sama, bateri ideal.</div>`}
+function catat(i){if(!S.sw)return;if(S.m==='siri')S.seen.siri=1;else if(S.m==='selari')S.seen.selari=1;else S.seen[i===0?'sirisel1':'sirisel2']=1}
+function setCtrl(){
+ ctrl.innerHTML=MODE.map(([k,n])=>`<button class="chip${S.m===k?' on':''}" data-m="${k}">${n}</button>`).join('')+`<button class="chip" id="rs">Pasang semua</button>`+
+  `<div class="full" style="display:grid;gap:6px">${OBS.map(([k,t])=>`<div class="chip${S.seen[k]?' ok':''}" style="text-align:left;padding:8px 12px;font-size:13px">${S.seen[k]?'✓':'○'} ${t}</div>`).join('')}</div>`;
+ ctrl.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.m=b.dataset.m;S.out=[false,false,false];snd('ketik');render()});
+ document.getElementById('rs').onclick=()=>{S.out=[false,false,false];snd('ketik');render()};
+}
+function bind(){svg.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{const i=+e.dataset.b,was=S.out[i];S.out[i]=!was;if(!was)catat(i);snd('ketik');render();
+  if(Object.keys(S.seen).length===OBS.length&&!S.fin){S.fin=1;snd('menang');if(window.FX)FX.stars(document.getElementById('stage'),14)}});
+ const sw=document.getElementById('swg');if(sw)sw.onclick=()=>{S.sw=!S.sw;snd('ketik');render()}}
+function render(){svg.innerHTML=stageSVG();info.innerHTML=infoHTML();setCtrl();bind()}
+render();
+</script>
+<script src="../../teras/fx.js"></script>
+<script src="../../teras/hp.js"></script>
+<script>if(window.FX){document.getElementById('sndslot').innerHTML=FX.button()}</script>
+<script id="nozoomjs">(function(){var p=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0','_'].indexOf(e.key)>=0)e.preventDefault()});})();</script>
+</body>
+</html>

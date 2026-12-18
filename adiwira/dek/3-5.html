@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TnD T1 3.5: Penilaian Permainan Digital Interaktif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* === TOKEN REKA BENTUK: "Papan skor juara" === */
+:root{
+  --paper:#FFFBF0; --paper2:#F5EACB; --ink:#2A1B4A; --ink2:#4E4170;
+  --violet:#6A4C93; --gold:#F2B705; --up:#1B998B;
+  /* alias nama enjin */
+  --orange:#6A4C93; --teal:#1B998B; --yellow:#F2B705; --red:#C0264E; --green:#1B998B; --blue:#6A4C93;
+  --head:'Chakra Petch','Segoe UI',system-ui,sans-serif;
+  --body:'Nunito','Segoe UI',system-ui,sans-serif;
+  --r:26px; --shadow:0 10px 0 rgba(42,27,74,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1a1030;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;color:var(--ink)}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden;
+  background-image:radial-gradient(circle at 1px 1px, rgba(106,76,147,.10) 2px, transparent 0),repeating-linear-gradient(135deg,transparent 0 46px,rgba(242,183,5,.07) 46px 48px);background-size:48px 48px,auto}
+/* motif: jalur papan skor di atas */
+#stage:before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,var(--violet) 0 120px,var(--gold) 120px 140px,var(--up) 140px 160px);z-index:1}
+.slide{position:absolute;inset:0;padding:90px 120px 130px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease, transform .45s ease;transform:translateX(40px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .6s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+/* tag berbentuk lencana (reben) */
+.tag{display:inline-block;font:800 28px var(--body);letter-spacing:.08em;text-transform:uppercase;background:var(--violet);color:#fff;padding:8px 40px 8px 26px;margin-bottom:22px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 50%,100% 100%,0 100%);border-left:10px solid var(--gold)}
+h1{font:700 112px/1.0 var(--head);letter-spacing:-.01em}
+h2{font:700 72px/1.08 var(--head);letter-spacing:-.005em;margin-bottom:34px;max-width:1600px}
+h3{font:700 42px/1.15 var(--head)}
+p,li{font-size:36px;line-height:1.4}
+.big{font-size:44px}.small{font-size:32px}
+.hl{background:linear-gradient(transparent 58%,rgba(242,183,5,.75) 58%);padding:0 6px}
+.c-or,.c-vi{color:var(--violet)}.c-te,.c-gr,.c-up{color:var(--up)}.c-red{color:var(--red)}.c-go{color:#A87C00}
+.rekaan{font:700 24px var(--body);color:var(--ink2);background:#fff;border:2px dashed var(--ink2);border-radius:999px;padding:4px 16px;white-space:nowrap}
+
+/* === KOMPONEN ASAS === */
+.card{background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:34px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:28px}
+.btn{font:800 32px var(--body);border:4px solid var(--ink);background:var(--gold);color:var(--ink);border-radius:999px;padding:14px 38px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 30px var(--body);padding:10px 26px;border-radius:999px;border:3px solid var(--ink);background:#fff}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:28px 36px;background:rgba(255,255,255,.6);cursor:pointer;min-height:120px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 34px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(-45deg,#fff,#fff 18px,#F3EDFA 18px,#F3EDFA 36px)}
+.reveal.open{border-style:solid;background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:28px 34px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+.flip .hint{position:absolute;right:24px;bottom:14px;font-size:24px;opacity:.75}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:20px;min-height:110px}
+.chip{font:700 31px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:20px;padding:14px 24px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:560px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.chip.ok{background:#DDF3EF;border-color:var(--up);box-shadow:0 5px 0 var(--up);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:22px;min-height:300px;display:flex;flex-direction:column;gap:14px;transition:background .2s;background:rgba(255,255,255,.55)}
+.bin.over{background:rgba(242,183,5,.35)}
+.bin h3{display:flex;align-items:center;gap:14px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === PADANAN === */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:26px 160px;position:relative}
+.m-item{font:700 34px var(--body);background:#fff;border:4px solid var(--ink);border-radius:22px;padding:22px 30px;box-shadow:var(--shadow);display:flex;align-items:center;gap:18px;cursor:pointer;position:relative;z-index:2}
+.m-item.sel{background:var(--gold)}
+.m-item.done{background:#DDF3EF;border-color:var(--up);cursor:default}
+.m-item .emo{font-size:50px}
+#matchSvg{position:absolute;inset:0;pointer-events:none;z-index:1}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:70px;height:70px;border-radius:50%;background:var(--violet);border:5px solid #fff;box-shadow:0 0 0 4px var(--ink);font:700 34px var(--head);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--up);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(106,76,147,.6)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 26px rgba(106,76,147,0)}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(106,76,147,0)}}
+
+/* === PILIHAN JAWAPAN (KUIZ) === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{font:700 33px/1.3 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:20px 28px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.opt.right{background:#DDF3EF;border-color:var(--up);box-shadow:0 6px 0 var(--up)}
+.opt.wrong{background:#FBE3EA;border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 33px var(--body);min-height:50px;margin-top:20px}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:18px;padding:0 40px;z-index:50}
+#bar .ctl{width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink)}
+#bar .ctl.main{width:84px;height:84px;background:var(--ink);color:#fff;font-size:38px}
+#prog{flex:1;height:16px;background:rgba(42,27,74,.12);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--gold));border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--head);min-width:110px;text-align:center}
+.secLabel{font:700 26px var(--body);color:var(--ink2);min-width:330px}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:760px;max-height:820px;overflow:auto;padding:28px}
+#menu button{display:block;width:100%;text-align:left;font:600 28px var(--body);border:none;background:none;padding:12px 16px;border-radius:14px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:760px;padding:32px 36px;background:#FFF8E1}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:28px;line-height:1.45}
+#notes li{font-size:28px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA === */
+.timer{font:700 160px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+
+/* === RODA PUTAR === */
+#wheelWrap{position:relative;width:440px;height:440px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--ink)}
+#wheel{width:440px;height:440px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:700px}
+.node{position:absolute;padding:18px 26px;border:4px solid var(--ink);border-radius:24px;background:#fff;font:700 32px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.on{opacity:1;transform:none}
+
+/* === PEMBAHAGI BAHAGIAN (bar tahap) === */
+.divider{background:var(--ink);color:#fff;background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.08) 2px, transparent 0);background-size:48px 48px}
+.divider .num{font:700 300px/0.8 var(--head);color:var(--gold)}
+.divider h2{color:#fff;font-size:96px}
+.divider p{color:#D9CFF0}
+.lvl{display:flex;gap:12px;margin-top:30px}
+.lvl i{width:90px;height:26px;border-radius:8px;border:3px solid #fff;background:transparent}
+.lvl i.f{background:var(--gold);border-color:var(--gold)}
+
+/* bar kawalan di atas slaid pembahagi gelap */
+.slide.divider.active~#bar #count,.slide.divider.active~#bar .secLabel{color:#fff}
+.slide.divider.active~#bar .ctl.main{background:var(--gold);color:var(--ink)}
+/* === KHUSUS 3.5 === */
+.lvstep{display:flex;align-items:center;gap:24px;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:18px 28px;box-shadow:var(--shadow)}
+.lvstep .lv{flex:none;font:700 30px var(--head);background:var(--violet);color:#fff;border-radius:14px;padding:8px 18px}
+/* carta soal selidik */
+.qtab{font:800 30px var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:16px 22px;box-shadow:0 5px 0 var(--ink);display:flex;gap:14px;align-items:center;width:100%}
+.qtab.cur{background:#EFE7FA;border-color:var(--violet);box-shadow:0 5px 0 var(--violet)}
+.qtab .st{margin-left:auto;font-size:30px}
+.verdict{display:flex;gap:18px;margin-top:16px}
+/* bin naik taraf */
+.upbin{flex:1;min-height:250px;align-items:center;text-align:center;padding:18px 14px}
+.upbin h3{flex-direction:column;gap:4px;font-size:34px}
+.upbin .ic{font-size:56px;line-height:1}
+.upbin .chip.ok{display:none}
+.meterbar{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.meterbar i{width:34px;height:40px;border-radius:7px;border:3px solid var(--ink);background:#fff}
+.meterbar i.f{background:var(--violet)}
+.upcount{font:700 30px var(--head)}
+/* simulasi versi 2 */
+.upg{font:800 27px/1.2 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:12px 18px;box-shadow:0 5px 0 var(--ink);display:flex;gap:14px;align-items:center;width:100%}
+.upg small{display:block;font:700 22px var(--body);color:var(--ink2)}
+.upg.on{background:#DDF3EF;border-color:var(--up);box-shadow:0 5px 0 var(--up)}
+.upg .ic{font-size:40px}
+.meter{display:flex;align-items:center;gap:16px;font:800 30px var(--body)}
+.meter .track{flex:1;height:34px;border:4px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.meter .track i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--violet),var(--up));transition:width .6s}
+.meter b{font:700 32px var(--head);min-width:90px;text-align:right}
+.gscreen .fall{animation:fall 2.6s linear infinite}
+.gscreen.slow .fall{animation-duration:4.4s}
+@keyframes fall{from{transform:translateY(-120px)}to{transform:translateY(420px)}}
+/* senarai semak praktis */
+.chk{display:flex;align-items:center;gap:22px;font:800 34px var(--body);background:#fff;border:4px solid var(--ink);border-radius:22px;padding:16px 24px;box-shadow:0 5px 0 var(--ink);text-align:left;width:100%}
+.chk .bx{flex:none;width:56px;height:56px;border-radius:14px;border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:36px;background:#fff}
+.chk.on{background:#FFF4CC;border-color:#A87C00}
+.chk.on .bx{background:var(--up);color:#fff;border-color:var(--up)}
+.chk small{display:block;font:600 26px var(--body);color:var(--ink2)}
+@media print{#printArea #wheelWrap:after{display:none!important}#printArea .rekaan{border:1px dashed #555!important}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ============ SLAID 1: TAJUK ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <div class="row" style="height:100%;align-items:center">
+    <div class="col" style="flex:1.2">
+      <span class="tag in">TnD · Tingkatan 1 · Projek 3.0 Adiwira Digital</span>
+      <h1 class="in"><span class="hl">Penilaian</span> Permainan Digital Interaktif</h1>
+      <div class="card in" style="margin-top:6px;padding:26px 36px">
+        <p class="small" style="font-weight:800;margin-bottom:8px">Hari ini saya akan dapat:</p>
+        <p class="small">① <b>mengumpul</b> maklum balas pemain (3.5.1)<br>② <b>menganalisis</b> maklum balas (3.5.2)<br>③ <b>mencadangkan</b> penambahbaikan permainan</p>
+      </div>
+    </div>
+    <div style="flex:.8;display:flex;justify-content:center">
+      <svg viewBox="0 0 600 660" width="640" class="in" aria-hidden="true" data-noprint>
+        <!-- papan skor -->
+        <rect x="40" y="20" width="520" height="150" rx="24" fill="#2A1B4A"/>
+        <rect x="60" y="40" width="480" height="110" rx="14" fill="#1a1030" stroke="#F2B705" stroke-width="4"/>
+        <text x="300" y="80" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="30" fill="#F2B705">KEPUASAN PEMAIN</text>
+        <g fill="#1B998B"><rect x="95" y="100" width="56" height="30" rx="5"/><rect x="161" y="100" width="56" height="30" rx="5"/><rect x="227" y="100" width="56" height="30" rx="5"/><rect x="293" y="100" width="56" height="30" rx="5"/></g>
+        <rect x="359" y="100" width="56" height="30" rx="5" fill="none" stroke="#1B998B" stroke-width="4"/><rect x="425" y="100" width="56" height="30" rx="5" fill="none" stroke="#1B998B" stroke-width="4"/>
+        <!-- trofi -->
+        <path d="M190 220h220v80c0 80-50 130-110 130s-110-50-110-130z" fill="#F2B705" stroke="#2A1B4A" stroke-width="10"/>
+        <path d="M190 245h-50c0 70 30 100 70 105M410 245h50c0 70-30 100-70 105" fill="none" stroke="#2A1B4A" stroke-width="10"/>
+        <rect x="270" y="430" width="60" height="60" fill="#F2B705" stroke="#2A1B4A" stroke-width="10"/>
+        <rect x="200" y="490" width="200" height="56" rx="10" fill="#6A4C93" stroke="#2A1B4A" stroke-width="10"/>
+        <text x="300" y="530" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="34" fill="#fff">VERSI 2</text>
+        <path d="M300 265l16 34 37 4-28 25 8 37-33-19-33 19 8-37-28-25 37-4z" fill="#fff" stroke="#2A1B4A" stroke-width="6"/>
+        <!-- lencana naik taraf -->
+        <g transform="translate(470 470)"><circle r="62" fill="#1B998B" stroke="#2A1B4A" stroke-width="8"/><path d="M0-34l30 30h-18v34h-24v-34h-18z" fill="#fff"/></g>
+        <g fill="#F2B705"><circle cx="100" cy="300" r="10"/><circle cx="520" cy="260" r="8"/><circle cx="80" cy="460" r="7"/></g>
+      </svg>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 2 minit</h4><div>Ini subtopik terakhir Projek 3.0 Adiwira Digital (Fasa 3: Penilaian). Dek ini juga menutup projek: Praktis, Refleksi dan Rumusan Infografik.<br><b>SP:</b> 3.5.1 Mengumpul maklum balas pengguna · 3.5.2 Menganalisis maklum balas.<br><b>Buku teks:</b> hlm. 154–161.</div></aside>
+</section>
+
+<!-- ============ SLAID 2: SET INDUKSI ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <span class="tag in">Jom fikir!</span>
+  <h2 class="in">Permainan kumpulan kamu sudah dimainkan rakan. Macam mana nak tahu mereka suka?</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="card in" style="flex:.8;display:flex;justify-content:center;align-items:center;padding:20px">
+      <svg viewBox="0 0 420 460" width="420" aria-label="Lakaran borang maklum balas" data-noprint>
+        <rect x="20" y="10" width="380" height="440" rx="22" fill="#fff" stroke="#2A1B4A" stroke-width="7"/>
+        <rect x="20" y="10" width="380" height="64" rx="22" fill="#6A4C93"/><rect x="20" y="50" width="380" height="24" fill="#6A4C93"/>
+        <text x="210" y="52" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="28" fill="#fff">MAKLUM BALAS</text>
+        <g fill="#E4DCF0"><rect x="50" y="100" width="280" height="18" rx="9"/><rect x="50" y="200" width="250" height="18" rx="9"/><rect x="50" y="300" width="290" height="18" rx="9"/></g>
+        <g fill="#fff" stroke="#2A1B4A" stroke-width="4">
+          <circle cx="70" cy="150" r="16"/><circle cx="135" cy="150" r="16"/><circle cx="200" cy="150" r="16"/><circle cx="265" cy="150" r="16"/><circle cx="330" cy="150" r="16"/>
+          <circle cx="70" cy="250" r="16"/><circle cx="135" cy="250" r="16"/><circle cx="200" cy="250" r="16"/><circle cx="265" cy="250" r="16"/><circle cx="330" cy="250" r="16"/>
+        </g>
+        <circle cx="330" cy="150" r="9" fill="#1B998B"/><circle cx="265" cy="250" r="9" fill="#1B998B"/>
+        <rect x="50" y="335" width="320" height="50" rx="10" fill="#FFFBF0" stroke="#2A1B4A" stroke-width="4"/>
+        <rect x="120" y="400" width="180" height="38" rx="19" fill="#F2B705" stroke="#2A1B4A" stroke-width="4"/>
+        <text x="210" y="427" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="22" fill="#2A1B4A">HANTAR</text>
+      </svg>
+    </div>
+    <div class="col in" style="flex:1.4;gap:24px">
+      <div class="reveal" data-reveal>
+        <div class="cover">👆 Klik: Pernah lihat borang begini?</div>
+        <div class="ans"><p>Ini <b>borang maklum balas</b> (soal selidik) untuk pemain.</p></div>
+      </div>
+      <div class="reveal" data-reveal>
+        <div class="cover">👆 Klik: Apa kegunaannya?</div>
+        <div class="ans"><p>Mengetahui <b>pengalaman pemain</b> dan jadi <span class="hl">panduan menambah baik</span> permainan.</p></div>
+      </div>
+      <div class="reveal" data-reveal>
+        <div class="cover">👆 Klik: Kita di fasa mana?</div>
+        <div class="ans"><p>Fasa 3: <b class="c-vi">Penilaian</b> 🏆 (selepas Perancangan dan Pelaksanaan)</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tanya dahulu sebelum klik: "Bagaimana kamu tahu rakan seronok bermain permainan kamu?"<br><b>Jangkaan jawapan:</b> tanya terus, tengok muka mereka, buat borang / Google Form.<br>Buku teks hlm. 154: "Pernahkah anda melihat borang seperti ini? Apakah kegunaannya?"<br><b>SP:</b> 3.5.1</div></aside>
+</section>
+
+<!-- ============ SLAID 3: PEMBAHAGI 3.5.1 ============ -->
+<section class="slide divider" data-sec="3.5.1 Mengumpul Maklum Balas">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">3.5.1</div>
+    <div class="col">
+      <h2 class="in">Mengumpul Maklum Balas Pemain</h2>
+      <p class="in">SP 3.5.1 Mengumpul maklum balas pengguna mengenai permainan digital interaktif.</p>
+      <div class="lvl in"><i class="f"></i><i></i></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian 3.5.1. Buku teks hlm. 154–155 ("Apa Kata Mereka? Suara Pemain, Raikan Bersama").</div></aside>
+</section>
+
+<!-- ============ SLAID 4: FUNGSI MAKLUM BALAS (KAD IMBAS) ============ -->
+<section class="slide" data-sec="3.5.1 Mengumpul Maklum Balas">
+  <span class="tag in">SP 3.5.1 · Fungsi</span>
+  <h2 class="in">Fungsi maklum balas pemain: klik setiap kad</h2>
+  <div class="in" style="display:grid;grid-template-columns:1fr 1fr;gap:28px;height:620px">
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:var(--violet);color:#fff;flex-direction:row;align-items:center;gap:30px"><div style="font-size:110px">🎮</div><h3 style="color:#fff;font-size:52px">Pengalaman sebenar</h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><p>Menilai <b>pengalaman sebenar</b> pemain ketika bermain permainan.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:var(--up);color:#fff;flex-direction:row;align-items:center;gap:30px"><div style="font-size:110px">⭐</div><h3 style="color:#fff;font-size:52px">Apa yang berjaya</h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><p>Mengenal pasti bahagian permainan yang <b>berfungsi dengan baik</b>.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:var(--gold);color:var(--ink);flex-direction:row;align-items:center;gap:30px"><div style="font-size:110px">🐞</div><h3 style="font-size:52px">Ralat &amp; kekeliruan</h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><p>Mengesan <b>ralat</b>, masalah teknikal atau bahagian yang <b>mengelirukan</b> pemain.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:var(--ink);color:#fff;flex-direction:row;align-items:center;gap:30px"><div style="font-size:110px">🧭</div><h3 style="color:#fff;font-size:52px">Petunjuk pembangun</h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><p>Memberi petunjuk kepada pembangun tentang aspek yang perlu <b>ditambah baik</b> atau <b>diubah suai</b>.</p></div>
+    </div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Minta murid teka fungsi setiap kad berdasarkan ikon sebelum klik.<br><b>Soalan:</b> "Kenapa pembangun sendiri sukar nampak kelemahan permainannya?"<br><b>Jangkaan:</b> pembangun sudah biasa dengan permainan; pemain baharu nampak perkara yang mengelirukan.<br><b>SP:</b> 3.5.1 · <b>Buku teks:</b> hlm. 155 (Fungsi Maklum Balas Pemain).</div></aside>
+</section>
+
+<!-- ============ SLAID 5: KEPENTINGAN (BAR TAHAP) ============ -->
+<section class="slide" data-sec="3.5.1 Mengumpul Maklum Balas">
+  <span class="tag in">SP 3.5.1 · Kepentingan</span>
+  <h2 class="in">Kenapa penting mengumpul maklum balas? Naik tahap satu demi satu!</h2>
+  <div class="col in" style="gap:22px;max-width:1500px">
+    <div class="lvstep step" style="margin-left:0"><span class="lv">TAHAP 1</span><p>Meningkatkan <b>kualiti</b>: lebih menarik dan mudah dimainkan</p></div>
+    <div class="lvstep step" style="margin-left:80px"><span class="lv">TAHAP 2</span><p>Memastikan permainan <b>mencapai objektif</b></p></div>
+    <div class="lvstep step" style="margin-left:160px"><span class="lv">TAHAP 3</span><p>Membina permainan yang lebih <b>mesra pemain</b></p></div>
+    <div class="lvstep step" style="margin-left:240px;background:#FFF4CC"><span class="lv" style="background:var(--up)">TAHAP 4</span><p>Mengurangkan <b>kesilapan</b> dalam situasi sebenar 🏆</p></div>
+  </div>
+  <button class="btn in" data-stepbtn style="position:absolute;right:120px;bottom:150px">Naik tahap ▲</button>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tekan "Naik tahap ▲" untuk munculkan setiap kepentingan.<br><b>Soalan:</b> "Kalau tiada maklum balas, apa boleh jadi apabila permainan dikongsi kepada ramai orang?"<br><b>Jangkaan:</b> ralat tidak dikesan, pemain keliru dan berhenti bermain.<br><b>SP:</b> 3.5.1 · <b>Buku teks:</b> hlm. 155 (Kepentingan Mengumpul Maklum Balas).</div></aside>
+</section>
+
+<!-- ============ SLAID 6: KAEDAH (PADANAN) ============ -->
+<section class="slide" data-sec="3.5.1 Mengumpul Maklum Balas">
+  <span class="tag in">SP 3.5.1 · Kaedah · Padankan</span>
+  <h2 class="in" style="margin-bottom:28px">Klik kaedah, kemudian klik situasi yang sepadan.</h2>
+  <div class="match in" data-match style="gap:30px 140px">
+    <svg id="matchSvg"></svg>
+    <div class="m-item" data-l="1"><span class="emo">🕹️</span>Cuba main, terus beri pendapat</div>
+    <div class="m-item" data-r="2" data-say="Borang soal selidik dalam talian"><span class="emo">📲</span>Pautan borang dihantar ke kumpulan WhatsApp kelas</div>
+    <div class="m-item" data-l="2"><span class="emo">📝</span>Borang soal selidik dalam talian</div>
+    <div class="m-item" data-r="3" data-say="Sesi soal jawab berkumpulan"><span class="emo">🗣️</span>Duduk dalam bulatan, jawab "bahagian mana paling seronok?"</div>
+    <div class="m-item" data-l="3"><span class="emo">👥</span>Sesi soal jawab berkumpulan</div>
+    <div class="m-item" data-r="1" data-say="Cuba main, kemudian beri maklum balas"><span class="emo">💻</span>Rakan main di makmal, selepas tamat terus komen</div>
+  </div>
+  <p class="fb" data-matchfb style="text-align:center"></p>
+  <div class="row" style="position:absolute;right:120px;top:90px;gap:20px"><button class="btn ghost" data-matchreset>↺ Cuba lagi</button></div>
+  <div class="skema">Cuba main → rakan main di makmal lalu komen · Borang dalam talian → pautan WhatsApp · Soal jawab berkumpulan → duduk dalam bulatan</div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Tiga kaedah daripada buku teks: (1) pemain mencuba dan memberi maklum balas selepas bermain, (2) borang soal selidik dalam talian, (3) sesi soal jawab berkumpulan.<br>DSKP: maklum balas boleh dikongsi <b>bersemuka</b> atau <b>dalam talian</b>. Tanya: "Kaedah mana bersemuka? Mana dalam talian?"<br><b>SP:</b> 3.5.1 · <b>Buku teks:</b> hlm. 155.</div></aside>
+</section>
+
+<!-- ============ SLAID 7: BORANG SOAL SELIDIK (HOTSPOT) ============ -->
+<section class="slide" data-sec="3.5.1 Mengumpul Maklum Balas">
+  <span class="tag in">SP 3.5.1 · Borang</span>
+  <h2 class="in" style="margin-bottom:24px">Bahagian borang maklum balas: klik nombor</h2>
+  <div class="row" style="align-items:flex-start;gap:50px">
+    <div class="in" style="position:relative;width:800px;height:700px">
+      <svg viewBox="0 0 800 700" width="800" height="700" data-noprint>
+        <rect x="4" y="4" width="792" height="692" rx="26" fill="#fff" stroke="#2A1B4A" stroke-width="6"/>
+        <g font-family="Nunito, sans-serif" font-weight="800" font-size="26" fill="#2A1B4A">
+          <rect x="40" y="36" width="720" height="150" rx="16" fill="#F3EDFA"/><text x="64" y="76">MAKLUMAT PEMAIN</text>
+          <rect x="64" y="96" width="320" height="36" rx="8" fill="#fff" stroke="#4E4170" stroke-width="3"/><rect x="400" y="96" width="330" height="36" rx="8" fill="#fff" stroke="#4E4170" stroke-width="3"/>
+          <text x="74" y="164" font-size="20" font-weight="600" fill="#4E4170">Nama · Kelas</text>
+          <rect x="40" y="206" width="720" height="250" rx="16" fill="#E7F5F3"/><text x="64" y="246">PENILAIAN PERMAINAN</text>
+          <rect x="64" y="266" width="560" height="16" rx="8" fill="#BFE3DE"/>
+          <g fill="#fff" stroke="#2A1B4A" stroke-width="4"><circle cx="100" cy="320" r="18"/><circle cx="230" cy="320" r="18"/><circle cx="360" cy="320" r="18"/><circle cx="490" cy="320" r="18"/><circle cx="620" cy="320" r="18"/></g>
+          <circle cx="620" cy="320" r="10" fill="#1B998B"/>
+          <g font-size="17" font-weight="700" fill="#4E4170" text-anchor="middle"><text x="100" y="362">Sangat tidak setuju</text><text x="230" y="384">Tidak setuju</text><text x="360" y="362">Neutral</text><text x="490" y="384">Setuju</text><text x="620" y="362">Sangat setuju</text></g>
+          <rect x="64" y="410" width="500" height="16" rx="8" fill="#BFE3DE"/>
+          <rect x="40" y="476" width="720" height="110" rx="16" fill="#FFF4CC"/><text x="64" y="514">CADANGAN PENAMBAHBAIKAN</text>
+          <rect x="64" y="530" width="666" height="40" rx="8" fill="#fff" stroke="#4E4170" stroke-width="3"/>
+          <text x="40" y="630">Syorkan kepada orang lain?</text>
+          <g font-size="22"><rect x="420" y="604" width="80" height="38" rx="19" fill="#fff" stroke="#2A1B4A" stroke-width="3"/><text x="440" y="631">Ya</text><rect x="510" y="604" width="100" height="38" rx="19" fill="#fff" stroke="#2A1B4A" stroke-width="3"/><text x="524" y="631">Tidak</text><rect x="620" y="604" width="130" height="38" rx="19" fill="#fff" stroke="#2A1B4A" stroke-width="3"/><text x="634" y="631">Mungkin</text></g>
+        </g>
+      </svg>
+      <div class="hot" data-hot="0" style="left:700px;top:30px">1</div>
+      <div class="hot" data-hot="1" style="left:700px;top:200px">2</div>
+      <div class="hot" data-hot="2" style="left:700px;top:470px">3</div>
+      <div class="hot" data-hot="3" style="left:340px;top:590px">4</div>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card" data-hotinfo style="min-height:420px">
+        <h3 style="margin-bottom:16px">📝 Borang soal selidik</h3>
+        <p>Klik bulatan ungu untuk kenali setiap bahagian borang.</p>
+      </div>
+      <p class="pill" data-hotcount>0 / 4 bahagian dikenal pasti</p>
+    </div>
+  </div>
+  <div class="print-only"><p>1 Maklumat pemain · 2 Penilaian permainan (skala 5 tahap: sangat tidak setuju hingga sangat setuju) · 3 Cadangan penambahbaikan (soalan terbuka) · 4 Soalan syor: Ya / Tidak / Mungkin</p></div>
+  <aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Borang diadaptasi daripada contoh buku teks hlm. 154. Kenyataan penilaian dalam buku menilai: keseronokan, kawalan &amp; navigasi menu, kelancaran (tidak tersekat), grafik &amp; antara muka.<br><b>Soalan:</b> "Kenapa ada soalan terbuka selain skala?" <b>Jangkaan:</b> pemain boleh beri cadangan sendiri.<br><b>Peringatan etika:</b> kumpul maklumat peribadi yang perlu sahaja.<br><b>SP:</b> 3.5.1</div></aside>
+</section>
+
+<!-- ============ SLAID 8: ISTILAH ============ -->
+<section class="slide" data-sec="3.5.1 Mengumpul Maklum Balas">
+  <span class="tag in">Istilah</span>
+  <h2 class="in" style="margin-bottom:26px">Kad istilah: klik untuk lihat maksud</h2>
+  <div class="in" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;height:640px">
+    <div class="flip"><div class="inner"><div class="face" style="background:var(--violet);color:#fff;text-align:center;align-items:center"><div style="font-size:72px">💬</div><h3 style="color:#fff">Maklum balas</h3><div style="font-size:28px;font-style:italic">feedback</div></div><div class="face back"><p class="small">Pendapat pemain tentang pengalaman mereka semasa bermain.</p></div></div></div>
+    <div class="flip"><div class="inner"><div class="face" style="background:var(--up);color:#fff;text-align:center;align-items:center"><div style="font-size:72px">📋</div><h3 style="color:#fff">Soal selidik</h3><div style="font-size:28px;font-style:italic">questionnaire</div></div><div class="face back"><p class="small">Borang berisi soalan untuk mengumpul maklum balas ramai pemain.</p></div></div></div>
+    <div class="flip"><div class="inner"><div class="face" style="background:var(--gold);color:var(--ink);text-align:center;align-items:center"><div style="font-size:72px">😊</div><h3>Pengalaman pengguna</h3><div style="font-size:28px;font-style:italic">User experience (UX)</div></div><div class="face back"><p class="small">Pengalaman keseluruhan pemain semasa bermain.</p></div></div></div>
+    <div class="flip"><div class="inner"><div class="face" style="background:var(--ink);color:#fff;text-align:center;align-items:center"><div style="font-size:72px">🖲️</div><h3 style="color:#fff">Antara muka pengguna</h3><div style="font-size:28px;font-style:italic">User interface (UI)</div></div><div class="face back"><p class="small">Reka bentuk visual seperti menu, ikon dan butang yang digunakan.</p></div></div></div>
+    <div class="flip"><div class="inner"><div class="face" style="background:#fff;color:var(--ink);text-align:center;align-items:center"><div style="font-size:72px">🐞</div><h3>Ralat masa larian</h3><div style="font-size:28px;font-style:italic">runtime error</div></div><div class="face back"><p class="small">Ralat semasa atur cara dilaksanakan: tidak dapat dimulakan, sangat perlahan atau tidak responsif.</p></div></div></div>
+    <div class="flip"><div class="inner"><div class="face" style="background:#EFE7FA;color:var(--ink);text-align:center;align-items:center"><div style="font-size:72px">⬆️</div><h3>Penambahbaikan</h3><div style="font-size:28px;font-style:italic">improvement</div></div><div class="face back"><p class="small">Perubahan pada permainan berdasarkan maklum balas dan hasil analisis.</p></div></div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Maksud UX, UI dan ralat masa larian diambil daripada glosari DSKP. Maklum balas, soal selidik dan penambahbaikan diringkaskan daripada buku teks hlm. 154–157.<br><b>Aktiviti:</b> murid tulis satu ayat contoh bagi setiap istilah.<br><b>SP:</b> 3.5.1–3.5.2</div></aside>
+</section>
+
+<!-- ============ SLAID 9: PEMBAHAGI 3.5.2 ============ -->
+<section class="slide divider" data-sec="3.5.2 Menganalisis Maklum Balas">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">3.5.2</div>
+    <div class="col">
+      <h2 class="in">Menganalisis Maklum Balas</h2>
+      <p class="in">SP 3.5.2 Menganalisis maklum balas yang dikumpul: sejauh mana permainan membantu pemain mencapai objektif?</p>
+      <div class="lvl in"><i class="f"></i><i class="f"></i></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian 3.5.2. Buku teks hlm. 156–158 ("Di Sebalik Suara: Kupasan dan Tindakan" dan "Rentak Baharu: Lebih Padu, Aura Baru").</div></aside>
+</section>
+
+<!-- ============ SLAID 10: LANGKAH ANALISIS ============ -->
+<section class="slide" data-sec="3.5.2 Menganalisis Maklum Balas">
+  <span class="tag in">SP 3.5.2 · Langkah</span>
+  <h2 class="in">5 langkah menganalisis maklum balas</h2>
+  <div class="row in" style="gap:18px;align-items:flex-end;height:560px">
+    <div class="card step" style="flex:1;height:300px;text-align:center;padding:24px 18px"><div class="lv" style="font:700 56px var(--head);color:var(--violet)">1</div><p class="small"><b>Kumpul</b> semua maklum balas</p></div>
+    <div class="card step" style="flex:1;height:360px;text-align:center;padding:24px 18px"><div style="font:700 56px var(--head);color:var(--violet)">2</div><p class="small"><b>Kelaskan</b> maklum balas</p></div>
+    <div class="card step" style="flex:1;height:420px;text-align:center;padding:24px 18px"><div style="font:700 56px var(--head);color:var(--violet)">3</div><p class="small">Nilai tahap <b>kepuasan</b> pemain</p></div>
+    <div class="card step" style="flex:1;height:480px;text-align:center;padding:24px 18px"><div style="font:700 56px var(--head);color:var(--violet)">4</div><p class="small">Kenal pasti <b>cadangan</b> pemain</p></div>
+    <div class="card step" style="flex:1;height:540px;text-align:center;padding:24px 18px;background:#FFF4CC"><div style="font:700 56px var(--head);color:var(--up)">5 🏆</div><p class="small">Buat <b>kesimpulan</b> dan tindakan</p></div>
+  </div>
+  <button class="btn in" data-stepbtn style="position:absolute;right:120px;top:90px">Langkah ▶</button>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tekan "Langkah ▶" untuk munculkan setiap langkah seperti tangga naik tahap.<br><b>Soalan:</b> "Kenapa perlu kelaskan dahulu sebelum buat kesimpulan?" <b>Jangkaan:</b> supaya nampak masalah mana paling banyak dilaporkan.<br>Slaid seterusnya mempraktikkan langkah 2 (kelaskan) dan 3 (tahap kepuasan).<br><b>SP:</b> 3.5.2 · <b>Buku teks:</b> hlm. 156.</div></aside>
+</section>
+
+<!-- ============ SLAID 11: KEKUATAN / KELEMAHAN / CADANGAN (SERET) ============ -->
+<section class="slide" data-sec="3.5.2 Menganalisis Maklum Balas">
+  <span class="tag in">SP 3.5.2 · Seret &amp; lepas</span>
+  <h2 class="in" style="margin-bottom:20px;max-width:1250px">Tujuan analisis: seret komen pemain ke kotak betul</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:24px">
+      <div class="chip" data-ans="k">🪙 "Grafik syiling berkilat, cantik!"</div>
+      <div class="chip" data-ans="l">😖 "Skor tak bertambah bila ambil syiling."</div>
+      <div class="chip" data-ans="c">🔔 "Tambah bunyi bila dapat syiling."</div>
+      <div class="chip" data-ans="k">⬅️ "Kawalan anak panah mudah difahami."</div>
+      <div class="chip" data-ans="l">🌧️ "Tahap 1 terlalu sukar, objek jatuh laju."</div>
+      <div class="chip" data-ans="c">🎁 "Buatlah tahap bonus selepas 20 mata."</div>
+    </div>
+    <div class="row" style="gap:28px">
+      <div class="bin" data-bin="k" style="border-color:var(--up);min-height:280px"><h3 class="c-up">💪 Kekuatan</h3></div>
+      <div class="bin" data-bin="l" style="border-color:var(--red);min-height:280px"><h3 class="c-red">⚠️ Kelemahan</h3></div>
+      <div class="bin" data-bin="c" style="border-color:var(--violet);min-height:280px"><h3 class="c-vi">💡 Cadangan</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:90px;gap:20px;align-items:center">
+    <span class="rekaan">contoh rekaan</span><span class="pill" data-score>0 / 6 ✅</span><button class="btn ghost" data-reset>↺</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Komen ialah <b>contoh rekaan</b> untuk permainan "elak objek jatuh dan kumpul syiling" (manual pengguna, buku teks hlm. 153).<br>Tiga tujuan analisis (hlm. 156): kenal pasti <b>kekuatan</b> (cth. grafik menarik, kawalan mudah), kesan <b>kelemahan</b> (cth. skor tidak berfungsi, tahap terlalu sukar), <b>menambah baik</b> pengalaman pemain berdasarkan cadangan.<br><b>SP:</b> 3.5.2</div></aside>
+</section>
+
+<!-- ============ SLAID 12: ANALISIS DATA SOAL SELIDIK (CARTA, BAHARU) ============ -->
+<section class="slide" data-sec="3.5.2 Menganalisis Maklum Balas">
+  <span class="tag in">SP 3.5.2 · Analisis data</span>
+  <h2 class="in" style="margin-bottom:20px;font-size:64px">20 pemain jawab soal selidik. Kekuatan atau kelemahan?</h2>
+  <div class="row" data-survey style="gap:40px;align-items:flex-start">
+    <div class="col in" style="width:620px;gap:16px">
+      <button class="qtab" data-sq="0" data-d="1,2,4,8,5"><b>S1</b> Seronok &amp; puas hati <span class="st"></span></button>
+      <button class="qtab" data-sq="1" data-d="0,1,3,9,7"><b>S2</b> Kawalan mudah <span class="st"></span></button>
+      <button class="qtab" data-sq="2" data-d="5,7,4,3,1"><b>S3</b> Lancar, tidak tersekat <span class="st"></span></button>
+      <button class="qtab" data-sq="3" data-d="0,1,2,7,10"><b>S4</b> Grafik menarik <span class="st"></span></button>
+      <div class="card" style="padding:18px 24px;background:#FFF4CC"><p class="small" style="font-size:30px">Peraturan kelas: <b>≥ 60% setuju</b> = kekuatan 💪</p></div>
+    </div>
+    <div class="card in" style="flex:1;padding:20px 30px">
+      <svg viewBox="0 0 1000 440" width="100%" height="380" data-chart role="img" aria-label="Carta bar jawapan soal selidik"></svg>
+      <div class="row" style="align-items:center;justify-content:space-between;gap:20px">
+        <p class="small" data-pct style="font-weight:800">Pilih soalan di kiri.</p>
+        <div class="verdict"><button class="btn ghost" data-v="k" style="white-space:nowrap;font-size:30px;padding:12px 26px">💪 Kekuatan</button><button class="btn ghost" data-v="l" style="white-space:nowrap;font-size:30px;padding:12px 26px">⚠️ Kelemahan</button></div>
+      </div>
+      <p class="fb" data-sfb style="margin-top:8px;font-size:28px;min-height:80px"></p>
+    </div>
+  </div>
+  <span class="rekaan" style="position:absolute;right:120px;top:96px">data contoh rekaan</span>
+  <div class="print-only"><p>Data (contoh rekaan, 20 pemain; STS/TS/N/S/SS): S1 Seronok 1/2/4/8/5 · S2 Kawalan 0/1/3/9/7 · S3 Lancar 5/7/4/3/1 · S4 Grafik 0/1/2/7/10. Hitung % setuju (S + SS) dan tentukan kekuatan atau kelemahan.</p></div>
+  <div class="skema">S1 65% kekuatan · S2 80% kekuatan · S3 20% kelemahan · S4 85% kekuatan. Kesimpulan: utamakan pembaikan ralat supaya permainan lancar.</div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Simulasi data <b>(contoh rekaan)</b>. Klik soalan → carta muncul → murid kira % setuju (Setuju + Sangat setuju ÷ 20) → pilih Kekuatan/Kelemahan.<br><b>Jawapan:</b> S1 65% · S2 80% · S3 20% (kelemahan) · S4 85%.<br>Ini langkah 3: <b>menilai tahap kepuasan pemain</b>. Peraturan 60% hanyalah contoh; kelas boleh tetapkan sendiri.<br><b>SP:</b> 3.5.2 · <b>Buku teks:</b> hlm. 154 (kenyataan borang), 156.</div></aside>
+</section>
+
+<!-- ============ SLAID 13: NAIK TARAF 1: KELASKAN (BAHARU) ============ -->
+<section class="slide" data-sec="3.5.2 Menganalisis Maklum Balas">
+  <span class="tag in">Simulasi · Naik taraf permainan ①</span>
+  <h2 class="in" style="margin-bottom:18px;font-size:64px">Kelaskan maklum balas ikut aspek penambahbaikan</h2>
+  <div class="dd in" data-dd data-upcount>
+    <div class="chips" style="margin-bottom:20px;gap:16px">
+      <div class="chip" data-ans="r">"Skor tak bertambah."</div>
+      <div class="chip" data-ans="k">"Susah tekan anak panah di telefon."</div>
+      <div class="chip" data-ans="s">"Tahap 1 terlalu laju!"</div>
+      <div class="chip" data-ans="g">"Latar gelap, objek susah nampak."</div>
+      <div class="chip" data-ans="r">"Tersekat selepas kalah."</div>
+      <div class="chip" data-ans="b">"Senyap, tiada muzik."</div>
+      <div class="chip" data-ans="s">"Kalah dalam 10 saat."</div>
+      <div class="chip" data-ans="k">"Watak lambat bergerak."</div>
+      <div class="chip" data-ans="r">"Nyawa tak berkurang bila terkena."</div>
+    </div>
+    <div class="row" style="gap:18px">
+      <div class="bin upbin" data-bin="k"><h3><span class="ic">🎮</span>Kawalan</h3><div class="meterbar"><i></i><i></i><i></i></div></div>
+      <div class="bin upbin" data-bin="s"><h3><span class="ic">📈</span>Kesukaran</h3><div class="meterbar"><i></i><i></i><i></i></div></div>
+      <div class="bin upbin" data-bin="g"><h3><span class="ic">🎨</span>Grafik</h3><div class="meterbar"><i></i><i></i><i></i></div></div>
+      <div class="bin upbin" data-bin="b"><h3><span class="ic">🔊</span>Bunyi</h3><div class="meterbar"><i></i><i></i><i></i></div></div>
+      <div class="bin upbin" data-bin="r"><h3><span class="ic">🐞</span>Ralat <small style="font-size:24px">(pepijat)</small></h3><div class="meterbar"><i></i><i></i><i></i></div></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:90px;gap:16px;align-items:center">
+    <span class="rekaan">contoh rekaan</span><span class="pill" data-score>0 / 9 ✅</span><button class="btn ghost" data-reset>↺</button>
+  </div>
+  <p class="fb" data-upfb style="position:absolute;left:120px;bottom:120px;margin:0"></p>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Simulasi baharu bahagian ①. Kad maklum balas ialah <b>contoh rekaan</b> untuk permainan elak objek jatuh (buku teks hlm. 153). Bar bawah setiap kotak menunjukkan berapa kali aspek itu dilaporkan.<br><b>Jangkaan:</b> Ralat 3, Kawalan 2, Kesukaran 2, Grafik 1, Bunyi 1 → ralat paling ketara.<br>"Pepijat" (<i>bug</i>) ialah panggilan biasa untuk ralat dalam atur cara.<br><b>SP:</b> 3.5.2 (langkah 2: mengelaskan maklum balas) · <b>Buku teks:</b> hlm. 156.</div></aside>
+</section>
+
+<!-- ============ SLAID 14: NAIK TARAF 2: VERSI 2 (BAHARU) ============ -->
+<section class="slide" data-sec="3.5.2 Menganalisis Maklum Balas">
+  <span class="tag in">Simulasi · Naik taraf permainan ②</span>
+  <h2 class="in" style="margin-bottom:18px;font-size:62px">Masa terhad! Pilih 3 penambahbaikan, kemudian uji semula</h2>
+  <div class="row" data-upgrade style="gap:36px;align-items:flex-start">
+    <div class="col in" style="width:760px;gap:14px">
+      <svg class="gscreen" viewBox="0 0 760 430" width="760" height="430" data-game data-noprint>
+        <rect width="760" height="430" rx="22" data-gbg fill="#3B2F5C"/>
+        <clipPath id="gclip"><rect width="760" height="430" rx="22"/></clipPath>
+        <g clip-path="url(#gclip)">
+          <g class="fall"><circle cx="160" cy="40" r="22" fill="#F2B705" stroke="#2A1B4A" stroke-width="4"/><rect x="430" y="-20" width="46" height="46" rx="8" fill="#9A8FB5" stroke="#2A1B4A" stroke-width="4" data-rock/><circle cx="600" cy="10" r="22" fill="#F2B705" stroke="#2A1B4A" stroke-width="4"/></g>
+          <g class="fall" style="animation-delay:-1.3s"><rect x="250" y="-10" width="46" height="46" rx="8" fill="#9A8FB5" stroke="#2A1B4A" stroke-width="4"/><circle cx="520" cy="30" r="22" fill="#F2B705" stroke="#2A1B4A" stroke-width="4"/><rect x="80" y="0" width="46" height="46" rx="8" fill="#9A8FB5" stroke="#2A1B4A" stroke-width="4" data-rock/></g>
+        </g>
+        <!-- pemain -->
+        <g transform="translate(360 340)"><rect x="-50" y="0" width="100" height="44" rx="14" fill="#1B998B" stroke="#2A1B4A" stroke-width="5"/><circle cx="0" cy="-18" r="24" fill="#FFD9A8" stroke="#2A1B4A" stroke-width="5"/></g>
+        <rect x="0" y="0" width="760" height="56" fill="rgba(0,0,0,.35)"/>
+        <g font-family="Chakra Petch, sans-serif" font-weight="700" font-size="30" fill="#fff"><text x="24" y="39" data-score-t>SKOR 0 🐞</text><text x="300" y="39" data-life>NYAWA ♥♥♥</text><text x="640" y="39" fill="#F2B705" data-ver>v1</text></g>
+        <g data-ctrl style="display:none"><circle cx="70" cy="370" r="44" fill="rgba(255,255,255,.85)" stroke="#2A1B4A" stroke-width="5"/><text x="70" y="384" text-anchor="middle" font-size="40">◀</text><circle cx="690" cy="370" r="44" fill="rgba(255,255,255,.85)" stroke="#2A1B4A" stroke-width="5"/><text x="690" y="384" text-anchor="middle" font-size="40">▶</text></g>
+        <g data-snd style="display:none" font-size="40" fill="#F2B705"><text x="660" y="120">♪</text><text x="700" y="160">♫</text></g>
+      </svg>
+      <div class="meter"><span style="width:250px">😄 Keseronokan</span><div class="track"><i data-m="fun"></i></div><b data-mv="fun">40%</b></div>
+      <div class="meter"><span style="width:250px">⭐ Kepuasan</span><div class="track"><i data-m="sat"></i></div><b data-mv="sat">35%</b></div>
+    </div>
+    <div class="in" style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <button class="upg" data-u="r"><span class="ic">🐞</span><span>Baiki skor &amp; nyawa<small>Kurangkan ralat · 3 laporan</small></span></button>
+      <button class="upg" data-u="s"><span class="ic">📈</span><span>Perlahankan objek tahap 1<small>Seimbangkan kesukaran · 2 laporan</small></span></button>
+      <button class="upg" data-u="k"><span class="ic">🎮</span><span>Butang sentuh besar<small>Mudahkan kawalan · 2 laporan</small></span></button>
+      <button class="upg" data-u="g"><span class="ic">🎨</span><span>Latar lebih cerah<small>Lebih menarik · 1 laporan</small></span></button>
+      <button class="upg" data-u="b"><span class="ic">🔊</span><span>Bunyi syiling &amp; muzik<small>Ciri baharu kreatif · 1 laporan</small></span></button>
+      <button class="upg" data-u="n"><span class="ic">✏️</span><span>Tukar nama permainan<small>Tiada pemain minta</small></span></button>
+      <div class="row" style="grid-column:1/3;gap:16px;align-items:center;margin-top:6px"><button class="btn" data-test>🧪 Uji semula</button><span class="pill" data-pick>0 / 3 dipilih</span></div>
+    </div>
+  </div>
+  <p class="fb" data-ufb style="position:absolute;left:120px;right:120px;bottom:112px;margin:0;font-size:30px"></p>
+  <span class="rekaan" style="position:absolute;right:120px;top:96px">contoh rekaan</span>
+  <div class="print-only"><p>Simulasi: pilih 3 daripada 6 penambahbaikan (baiki skor &amp; nyawa, perlahankan objek tahap 1, butang sentuh besar, latar lebih cerah, bunyi &amp; muzik, tukar nama). Pilih ikut masalah yang paling banyak dilaporkan, kemudian uji semula.</p></div>
+  <div class="skema">Pilihan terbaik: baiki skor &amp; nyawa (ralat, 3 laporan), perlahankan objek tahap 1 (2), butang sentuh besar (2). Tukar nama tidak diminta pemain.</div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Simulasi baharu bahagian ②: <b>contoh rekaan</b>. Murid hanya boleh pilih 3 (masa pembangunan terhad) → mesti ikut <b>keutamaan</b>, bermula daripada masalah paling ketara (buku teks hlm. 157, langkah 3). Meter naik ikut berapa ramai pemain melaporkan masalah itu.<br>"Uji semula" = langkah 5: jika ralat skor tidak dibaiki, ujian gagal.<br>Label kecil pada butang ialah 5 <b>tujuan penambahbaikan</b> (hlm. 158).<br><b>Soalan:</b> "Kenapa tukar nama tidak menaikkan meter?"<br><b>SP:</b> 3.5.2</div></aside>
+</section>
+
+<!-- ============ SLAID 15: LANGKAH PENAMBAHBAIKAN + SOALAN ============ -->
+<section class="slide" data-sec="3.5.2 Menganalisis Maklum Balas">
+  <span class="tag in">SP 3.5.2 · Penambahbaikan</span>
+  <h2 class="in" style="margin-bottom:26px">5 langkah melakukan penambahbaikan</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="col in" style="width:700px;gap:14px">
+      <div class="lvstep"><span class="lv">1</span><p class="small">Kenal pasti kelemahan</p></div>
+      <div class="lvstep"><span class="lv">2</span><p class="small">Dapatkan maklum balas</p></div>
+      <div class="lvstep"><span class="lv">3</span><p class="small">Rancang ikut keutamaan</p></div>
+      <div class="lvstep"><span class="lv">4</span><p class="small">Laksanakan perubahan</p></div>
+      <div class="lvstep" style="background:#FFF4CC"><span class="lv" style="background:var(--up)">5</span><p class="small"><b>Uji semula</b> permainan</p></div>
+    </div>
+    <div class="col in" style="flex:1;gap:18px">
+      <p style="font-weight:800">Aiman sudah membaiki ralat skor. Apa perlu dibuat seterusnya?</p>
+      <div class="opts" data-q='{"a":1}' style="grid-template-columns:1fr;gap:16px">
+        <button class="opt" data-why="❌ Belum. Pastikan dahulu masalah asal benar-benar selesai."><b>A</b>Terus kongsi kepada semua pemain</button>
+        <button class="opt" data-why="✅ Tepat! Uji semula supaya permainan berfungsi dan perubahan tidak merosakkan ciri lain."><b>B</b>Uji semula permainan</button>
+        <button class="opt" data-why="❌ Perubahan besar tanpa maklum balas boleh menimbulkan masalah baharu."><b>C</b>Tukar semua grafik</button>
+      </div>
+      <p class="fb" data-qfb style="font-size:30px"></p>
+    </div>
+  </div>
+  <div class="skema">Jawapan: B, uji semula permainan (langkah 5).</div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Lima langkah penambahbaikan (buku teks hlm. 157): kenal pasti kelemahan → dapatkan maklum balas → rancang ikut keutamaan → laksanakan (tanpa menjejaskan ciri lain) → uji semula. "Aiman" ialah watak <b>contoh rekaan</b>.<br><b>Soalan:</b> "Apa boleh jadi jika kita tidak uji semula?" <b>Jangkaan:</b> ralat baharu tidak dikesan.<br><b>SP:</b> 3.5.2</div></aside>
+</section>
+
+<!-- ============ SLAID 16: MISI PASUKAN ============ -->
+<section class="slide" data-sec="Misi Pasukan">
+  <span class="tag in">Misi Pasukan · Evolusi Keunggulan</span>
+  <h2 class="in" style="margin-bottom:26px">Nilai permainan kumpulan anda!</h2>
+  <div class="row" style="align-items:flex-start;gap:50px">
+    <div class="col in" style="flex:1;gap:22px">
+      <div class="card" style="padding:26px 34px"><p class="small">1. Bina <b>borang digital</b> maklum balas<br>2. Kongsi kepada pemain, kumpul jawapan<br>3. Analisis: <b>kekuatan · kelemahan · cadangan</b><br>4. Buat <b>kesimpulan</b><br>5. Muat naik ke <b>storan awan</b></p></div>
+      <div class="card" style="text-align:center;padding:22px">
+        <div class="timer" data-timer>20:00</div>
+        <div class="row" style="justify-content:center;gap:14px;margin-top:14px">
+          <button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="1200">20 min</button><button class="btn ghost" data-t="1800">30 min</button><button class="btn dark" data-tgo>▶ / ❚❚</button>
+        </div>
+      </div>
+    </div>
+    <div class="col in" style="align-items:center;flex:none">
+      <div id="wheelWrap"><canvas id="wheel" width="560" height="560"></canvas></div>
+      <div class="row" style="gap:16px;align-items:center"><button class="btn" data-spin>🎯 Putar!</button><button class="btn ghost" data-editnames>✏️ Nama</button></div>
+      <div class="pill" data-winner style="min-width:380px;justify-content:center">Siapa bentang dulu?</div>
+    </div>
+  </div>
+  <div class="panel" id="namesPanel" style="right:120px;top:150px;width:620px;padding:28px">
+    <h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3>
+    <textarea rows="8" data-names>Kumpulan 1&#10;Kumpulan 2&#10;Kumpulan 3&#10;Kumpulan 4&#10;Kumpulan 5&#10;Kumpulan 6</textarea>
+    <button class="btn" style="margin-top:16px" data-savenames>Simpan</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 40 minit (boleh dua sesi)</h4><div>Misi Pasukan "Evolusi Keunggulan" (buku teks hlm. 158). Permainan yang dinilai ialah permainan yang dikongsi dalam Misi hlm. 153.<br>Objektif: kumpul maklum balas, analisis, cadang penambahbaikan.<br>Cadangan DSKP 3.5.1: kongsi dan terima maklum balas <b>secara bersemuka atau dalam talian</b>.<br>Putar roda untuk pilih kumpulan yang membentang kesimpulan. Klik ✏️ Nama untuk nama sebenar.<br><b>SP:</b> 3.5.1–3.5.2</div></aside>
+</section>
+
+<!-- ============ SLAID 17: PRAKTIS (SENARAI SEMAK) ============ -->
+<section class="slide" data-sec="Penutup Projek 3">
+  <span class="tag in">Praktis · Projek 3.0</span>
+  <h2 class="in" style="margin-bottom:24px">Apa yang saya pelajari? Tandakan setiap tahap</h2>
+  <div class="row" style="gap:44px;align-items:flex-start">
+    <div class="col in" data-check style="flex:1.35;gap:16px">
+      <button class="chk"><span class="bx"></span><span>1. Pengenalan permainan<small>jenis, etika, input–proses–output</small></span></button>
+      <button class="chk"><span class="bx"></span><span>2. Reka bentuk permainan<small>dokumen, UI &amp; UX, algoritma, enjin</small></span></button>
+      <button class="chk"><span class="bx"></span><span>3. Pembangunan permainan<small>kod arahan, baiki ralat</small></span></button>
+      <button class="chk"><span class="bx"></span><span>4. Pelancaran &amp; penilaian<small>uji, kumpul &amp; analisis maklum balas</small></span></button>
+      <div class="meter"><span style="width:190px">Tahap projek</span><div class="track"><i data-chkbar style="width:0"></i></div><b data-chkv>0/4</b></div>
+    </div>
+    <div class="col in" style="flex:1;gap:18px">
+      <div class="card" style="background:#EFE7FA;padding:26px 30px"><h3 style="margin-bottom:10px">🧩 Teka-teki</h3><p class="small">Aku terima, aku fikir di sebalik skrin, aku tunjuk hasilnya. Siapa tiga sekawan itu?</p></div>
+      <div class="reveal" data-reveal>
+        <div class="cover">👆 Klik untuk jawapan</div>
+        <div class="ans"><p class="big" style="text-align:center"><b class="c-vi">Input</b> → <b class="c-up">Proses</b> → <b class="c-go">Output</b></p></div>
+      </div>
+      <p class="fb" data-chkfb style="font-size:30px"></p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Praktis &amp; Refleksi Projek 3 (buku teks hlm. 159): senarai apa yang dipelajari dalam 4 bahagian. Minta murid tanda bahagian yang mereka yakin sahaja dan nyatakan yang masih kurang.<br>Teka-teki diringkaskan daripada buku teks; jawapan: input, proses, output (topik 3.1).</div></aside>
+</section>
+
+<!-- ============ SLAID 18: KUIZ ============ -->
+<section class="slide" data-sec="Penutup Projek 3">
+  <span class="tag in">Kuiz akhir</span>
+  <ol class="qdata">
+    <li data-a="0"><b>Antara berikut, yang manakah fungsi maklum balas pemain?</b><i>Mengesan ralat dan bahagian yang mengelirukan</i><i>Menambah bilangan baris kod</i><i>Menukar enjin permainan</i><i>Mempercepat sambungan Internet</i><em>Maklum balas membantu mengesan ralat, masalah teknikal dan bahagian yang mengelirukan.</em></li>
+    <li data-a="2"><b>Pautan borang dihantar kepada pemain melalui aplikasi mesej. Ini kaedah…</b><i>Sesi soal jawab berkumpulan</i><i>Pemerhatian di makmal</i><i>Borang soal selidik dalam talian</i><i>Manual pengguna</i><em>Borang yang diedarkan secara dalam talian ialah soal selidik dalam talian.</em></li>
+    <li data-a="1"><b>"Skor tidak bertambah apabila kumpul syiling." Komen ini ialah…</b><i>Kekuatan permainan</i><i>Kelemahan permainan</i><i>Objektif permainan</i><i>Syarat menang</i><em>Skor yang tidak berfungsi ialah kelemahan (masalah) permainan.</em></li>
+    <li data-a="3"><b>Langkah PERTAMA menganalisis maklum balas ialah…</b><i>Membuat kesimpulan</i><i>Menilai tahap kepuasan</i><i>Mengelaskan maklum balas</i><i>Mengumpulkan semua maklum balas</i><em>Kumpul semua maklum balas dahulu, kemudian kelaskan, nilai, kenal pasti cadangan dan buat kesimpulan.</em></li>
+    <li data-a="0"><b>Selepas melaksanakan penambahbaikan, kita perlu…</b><i>Menguji semula permainan</i><i>Memadam borang maklum balas</i><i>Berhenti mengumpul maklum balas</i><i>Membina permainan baharu</i><em>Uji semula untuk pastikan masalah asal selesai dan ciri lain tidak terjejas.</em></li>
+  </ol>
+  <div data-quiz class="in">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1 / 5</span><span class="pill" data-qscore>Markah: 0</span></div>
+    <h2 data-qtext style="font-size:60px;min-height:150px"></h2>
+    <div class="opts" data-qopts></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Boleh dijawab secara kelas (angkat kad A/B/C/D) atau individu. Soalan merangkumi SP 3.5.1 (S1–S2) dan SP 3.5.2 (S3–S5).<br><b>Buku teks:</b> hlm. 155–157. Butang "Ulang kuiz" muncul di akhir.</div></aside>
+</section>
+
+<!-- ============ SLAID 19: RUMUSAN INFOGRAFIK (PETA KONSEP) ============ -->
+<section class="slide" data-sec="Penutup Projek 3">
+  <span class="tag in">Rumusan infografik</span>
+  <h2 class="in" style="margin-bottom:10px">Projek 3.0 Adiwira Digital dalam 3 fasa</h2>
+  <div class="cm in" data-cm>
+    <svg width="1680" height="700" style="position:absolute;inset:0" data-cmlines></svg>
+  </div>
+  <button class="btn" data-cmbtn style="position:absolute;right:120px;top:90px">Tambah ▶</button>
+  <div class="print-only"><p>Adiwira Digital → Fasa Perancangan (konsep, dokumen reka bentuk, algoritma &amp; UI) · Fasa Pelaksanaan (kod arahan, baiki ralat, pasang &amp; kongsi, manual pengguna) · Fasa Penilaian (kumpul &amp; analisis maklum balas, cadang penambahbaikan)</p></div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Rumusan Infografik buku teks hlm. 160–161. Tekan "Tambah ▶" dan minta murid teka isi setiap fasa sebelum nod muncul.<br><b>Fokus utama projek:</b> menganalisis, mereka bentuk, membangunkan, melancarkan dan menilai permainan digital interaktif.</div></aside>
+</section>
+
+<!-- ============ SLAID 20: REFLEKSI ============ -->
+<section class="slide" data-sec="Penutup Projek 3">
+  <span class="tag in">Refleksi diri</span>
+  <h2 class="in" style="margin-bottom:24px">Projek saya: cabaran dan penyelesaian</h2>
+  <div class="card in" style="margin-bottom:30px;padding:26px 36px"><p class="small">① Apa masalah yang saya hadapi? ② Apa puncanya?<br>③ Apa langkah saya untuk mengatasinya? ④ Apa hasilnya?</p></div>
+  <p class="in" style="font-weight:800;margin-bottom:18px">Penyelesaian saya…</p>
+  <div class="row in" data-rate style="gap:30px">
+    <button class="btn ghost" style="font-size:40px;padding:18px 40px">🏆 Berjaya</button>
+    <button class="btn ghost" style="font-size:40px;padding:18px 40px">🥈 Kurang berjaya</button>
+    <button class="btn ghost" style="font-size:40px;padding:18px 40px">🔁 Tidak berjaya</button>
+  </div>
+  <p class="fb in" data-ratefb></p>
+  <svg class="in" data-noprint viewBox="0 0 520 300" width="520" style="position:absolute;right:120px;bottom:130px" aria-hidden="true">
+    <g stroke="#2A1B4A" stroke-width="8"><rect x="20" y="200" width="140" height="90" rx="10" fill="#6A4C93"/><rect x="190" y="120" width="140" height="170" rx="10" fill="#F2B705"/><rect x="360" y="170" width="140" height="120" rx="10" fill="#1B998B"/></g>
+    <g font-family="Chakra Petch, sans-serif" font-weight="700" font-size="56" text-anchor="middle" fill="#fff"><text x="90" y="262">3</text><text x="260" y="222" fill="#2A1B4A">1</text><text x="430" y="248">2</text></g>
+    <path d="M260 20l14 30 33 4-25 22 7 33-29-17-29 17 7-33-25-22 33-4z" fill="#F2B705" stroke="#2A1B4A" stroke-width="6"/>
+  </svg>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Soalan Refleksi Diri daripada buku teks hlm. 159. Murid tulis jawapan di buku latihan.<br><b>Pentaksiran (DSKP):</b> TnD ditaksir sepenuhnya melalui <b>PBD Projek</b> menggunakan rubrik pelaksanaan projek (Buku Panduan Pengurusan Projek TnD T1). TP umum: <b>TP1 Tahu</b> (menyatakan) · <b>TP2 Faham</b> (menerangkan) · <b>TP3 Buat</b> (membuat) · <b>TP4 Amal</b> (mengamalkan secara kreatif dan inovatif).<br><b>Kompetensi Projek 3.0:</b> Fasih Digital · Tanggungjawab · Kemahiran Berfikir.<br>Fasa Penilaian: refleksi kendiri, penilaian rakan sebaya, penilaian pengguna dan penilaian guru.</div></aside>
+</section>
+
+<!-- ============ BAR KAWALAN ============ -->
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid">☰</button>
+  <button class="ctl main" id="bPrev" title="Sebelum">◀</button>
+  <span id="count">1/20</span>
+  <button class="ctl main" id="bNext" title="Seterusnya">▶</button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)">📝</button>
+  <button class="ctl" id="bSound" title="Bunyi">🔊</button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini">↺</button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)">⛶</button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+
+</div></div>
+
+<script>
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+const sx=e=>{const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/stage._s,y:(e.clientY-r.top)/stage._s}};
+
+/* === BUNYI (WEB AUDIO) === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊'};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+/* swipe: hanya jika bermula di kawasan bukan interaktif */
+let sw=null;const INTER='button,.chip,.flip,.reveal,.m-item,.hot,input,textarea,.ba,.fl,canvas,.panel,.opt';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA (simpan HTML asal setiap slaid) === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=original[cur];initSlide(slides[cur])};
+
+/* === KLIK UNTUK DEDAH === */
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}})}
+/* === KAD IMBAS === */
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'))}
+
+/* === SERET & LEPAS (Pointer Events: tetikus + sentuhan) === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} ✅`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} 🎉 Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === LANGKAH BERPERINGKAT === */
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach(s=>{s.style.opacity=.12;s.style.transition='opacity .35s'});let k=0;
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;if(items[k+1]&&items[k+1].tagName==='SPAN'){k++;items[k].style.opacity=1}k++;beep(true)}if(k>=items.length)btn.textContent='Selesai ✅'}}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;let left=parseInt(el.textContent)*60,run=null;
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cols=['#6A4C93','#1B998B','#F2B705','#2A1B4A','#9B3D63','#3E7CB1'];x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length];x.fill();x.lineWidth=6;x.strokeStyle='#2A1B4A';x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=(i%cols.length===2)?'#2A1B4A':'#fff';x.font='700 '+(n>10?20:28)+'px Nunito, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n);const seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;c.style.transition='';void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent='🎉 '+names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === PADANAN === */
+
+
+/* === PADANAN (teks maklum balas daripada data-say) === */
+function initMatch(root){const m=root.querySelector('[data-match]');if(!m)return;const svg=m.querySelector('#matchSvg'),fb=root.querySelector('[data-matchfb]');let sel=null,done=0;const total=m.querySelectorAll('[data-l]').length;
+  m.querySelectorAll('[data-l]').forEach(l=>l.onclick=()=>{if(l.classList.contains('done'))return;m.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel'));l.classList.add('sel');sel=l});
+  m.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{if(!sel||r.classList.contains('done'))return;
+    if(sel.dataset.l===r.dataset.r){sel.classList.remove('sel');sel.classList.add('done');r.classList.add('done');beep(true);done++;
+      const mr=m.getBoundingClientRect(),a=sel.getBoundingClientRect(),b=r.getBoundingClientRect(),s=stage._s;
+      const ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',(a.right-mr.left)/s);ln.setAttribute('y1',(a.top+a.height/2-mr.top)/s);ln.setAttribute('x2',(b.left-mr.left)/s);ln.setAttribute('y2',(b.top+b.height/2-mr.top)/s);ln.setAttribute('stroke','#1B998B');ln.setAttribute('stroke-width','8');ln.setAttribute('stroke-linecap','round');svg.appendChild(ln);
+      fb.innerHTML='✅ <b>'+(r.dataset.say||'')+'</b>'+(done===total?' · 🎉 Semua betul!':'');sel=null}
+    else{r.classList.add('shake');beep(false);setTimeout(()=>r.classList.remove('shake'),450);fb.innerHTML='❌ Cuba lagi. Kaedah ini bersemuka atau dalam talian?'}});
+  svg.setAttribute('width','100%');svg.setAttribute('height','100%');
+  const rs=root.querySelector('[data-matchreset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click()}
+
+/* === HOTSPOT: bahagian borang maklum balas === */
+const hotData=[['Maklumat pemain','Nama dan kelas pemain. Kumpul maklumat yang perlu sahaja.'],['Penilaian permainan','Kenyataan dengan skala 5 tahap: sangat tidak setuju hingga sangat setuju.'],['Cadangan penambahbaikan','Soalan terbuka: pemain tulis komen dan cadangan sendiri.'],['Soalan syor','Adakah pemain akan syorkan permainan ini? Ya / Tidak / Mungkin.']];
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();
+  root.querySelectorAll('[data-hot]').forEach(h=>h.onclick=()=>{const d=hotData[h.dataset.hot];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">Bahagian ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${d[0]}</h3><p>${d[1]}</p>`;
+    cnt.textContent=`${seen.size} / ${hotData.length} bahagian dikenal pasti`+(seen.size===hotData.length?' 🎉':'')})}
+
+/* === SOALAN PILIHAN TUNGGAL (penerangan daripada data-why) === */
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const a=JSON.parse(q.dataset.q).a,fb=root.querySelector('[data-qfb]');
+  q.querySelectorAll('.opt').forEach((o,i)=>o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(i===a?'right':'wrong');beep(i===a);fb.textContent=o.dataset.why||''})})}
+
+/* === BAHARU: ANALISIS DATA SOAL SELIDIK (carta bar) === */
+function initSurvey(root){const sv=root.querySelector('[data-survey]');if(!sv)return;
+  const svg=sv.querySelector('[data-chart]'),pct=sv.querySelector('[data-pct]'),fb=sv.querySelector('[data-sfb]'),tabs=[...sv.querySelectorAll('[data-sq]')];
+  const lab=['Sangat tidak setuju','Tidak setuju','Neutral','Setuju','Sangat setuju'],sh=['STS','TS','N','S','SS'],col=['#9B3D63','#D9A2BA','#BDB7CB','#7CCBC1','#1B998B'];
+  const done={};let q=null,p=0;tabs.forEach(t=>{t.classList.remove('cur');t.querySelector('.st').textContent=''});fb.textContent='';pct.textContent='Pilih soalan di kiri.';
+  const NS='http://www.w3.org/2000/svg',el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;return e};
+  const base=350,top=40,max=12,X=i=>110+i*175,W=120,Y=v=>base-(base-top)*v/max;
+  const axes=()=>{svg.innerHTML='';[0,4,8,12].forEach(v=>{svg.appendChild(el('line',{x1:60,x2:990,y1:Y(v),y2:Y(v),stroke:v?'#E4DCF0':'#2A1B4A','stroke-width':v?2:3}));svg.appendChild(el('text',{x:44,y:Y(v)+8,'text-anchor':'end','font-size':24,'font-family':'Nunito,sans-serif','font-weight':700,fill:'#4E4170'},v))});
+    sh.forEach((s,i)=>{svg.appendChild(el('text',{x:X(i)+W/2,y:base+36,'text-anchor':'middle','font-size':28,'font-weight':800,'font-family':'Nunito,sans-serif',fill:'#2A1B4A'},s));svg.appendChild(el('text',{x:X(i)+W/2,y:base+66,'text-anchor':'middle','font-size':20,'font-family':'Nunito,sans-serif',fill:'#4E4170'},lab[i]))});
+    svg.appendChild(el('text',{x:60,y:24,'font-size':22,'font-weight':700,'font-family':'Nunito,sans-serif',fill:'#4E4170'},'Bilangan pemain'))};
+  axes();
+  tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.classList.remove('cur'));t.classList.add('cur');q=+t.dataset.sq;const d=t.dataset.d.split(',').map(Number);axes();
+    d.forEach((v,i)=>{const r=el('rect',{x:X(i),y:Y(v),width:W,height:Math.max(base-Y(v),0),rx:6,fill:col[i]});r.style.cssText='transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .6s';
+      r.appendChild(el('title',{},lab[i]+': '+v+' pemain'));svg.appendChild(r);requestAnimationFrame(()=>requestAnimationFrame(()=>r.style.transform='scaleY(1)'));
+      svg.appendChild(el('text',{x:X(i)+W/2,y:Y(v)-12,'text-anchor':'middle','font-size':30,'font-weight':700,'font-family':'Chakra Petch,sans-serif',fill:'#2A1B4A'},v))});
+    const ag=d[3]+d[4],n=d.reduce((a,b)=>a+b,0);p=Math.round(ag/n*100);pct.innerHTML=`Setuju + Sangat setuju = ${ag} / ${n} = <span class="hl">${p}%</span>`;fb.textContent='';beep(true)});
+  sv.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(q===null){fb.textContent='👈 Pilih soalan dahulu.';return}const ans=p>=60?'k':'l';
+    if(b.dataset.v===ans){done[q]=ans;tabs[q].querySelector('.st').textContent=ans==='k'?'💪':'⚠️';beep(true);
+      fb.innerHTML=Object.keys(done).length===tabs.length?'🏆 <b>Kesimpulan:</b> kelemahan utama ialah permainan <b>tidak lancar</b>. Utamakan baiki ralat!':(ans==='k'?'✅ Betul: '+p+'% setuju, ini kekuatan.':'✅ Betul: hanya '+p+'% setuju, ini kelemahan.')}
+    else{beep(false);fb.textContent='❌ Semak semula: '+p+'% setuju. Bandingkan dengan 60%.'}})}
+
+/* === BAHARU: NAIK TARAF ① (bar kiraan aspek) === */
+function initUpCount(root){const dd=root.querySelector('[data-upcount]');if(!dd)return;const fb=root.querySelector('[data-upfb]');fb.textContent='';
+  const upd=()=>{let all=0;dd.querySelectorAll('.bin').forEach(b=>{const n=b.querySelectorAll('.chip.ok').length;all+=n;b.querySelectorAll('.meterbar i').forEach((x,i)=>x.classList.toggle('f',i<n))});
+    if(all===dd.querySelectorAll('.chip').length)fb.innerHTML='🐞 <b>Ralat</b> paling banyak dilaporkan (3). Inilah keutamaan untuk versi 2!'};
+  if(dd._mo)dd._mo.disconnect();dd._mo=new MutationObserver(upd);dd._mo.observe(dd,{childList:true,subtree:true});upd()}
+
+/* === BAHARU: NAIK TARAF ② (permainan versi 2) === */
+const UPG={r:[15,25],s:[15,12],k:[10,12],g:[8,6],b:[10,5],n:[0,0]};
+function initUpgrade(root){const u=root.querySelector('[data-upgrade]');if(!u)return;const sel=new Set(),fb=root.querySelector('[data-ufb]'),g=u.querySelector('[data-game]');fb.textContent='';
+  const q=s=>g.querySelector(s);
+  const render=()=>{let f=40,s=35;sel.forEach(k=>{f+=UPG[k][0];s+=UPG[k][1]});
+    u.querySelector('[data-m="fun"]').style.width=f+'%';u.querySelector('[data-m="sat"]').style.width=s+'%';u.querySelector('[data-mv="fun"]').textContent=f+'%';u.querySelector('[data-mv="sat"]').textContent=s+'%';
+    q('[data-score-t]').textContent=sel.has('r')?'SKOR 12':'SKOR 0 🐞';q('[data-life]').textContent=sel.has('r')?'NYAWA ♥♥♡':'NYAWA ♥♥♥';
+    g.classList.toggle('slow',sel.has('s'));g.querySelectorAll('[data-rock]').forEach(x=>x.style.display=sel.has('s')?'none':'');
+    q('[data-ctrl]').style.display=sel.has('k')?'':'none';q('[data-snd]').style.display=sel.has('b')?'':'none';q('[data-gbg]').setAttribute('fill',sel.has('g')?'#8FD3E8':'#3B2F5C');
+    q('[data-ver]').textContent=sel.size?'v2':'v1';u.querySelector('[data-pick]').textContent=sel.size+' / 3 dipilih';
+    u.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',sel.has(b.dataset.u)))};
+  u.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u;if(sel.has(k))sel.delete(k);else if(sel.size>=3){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),450);beep(false);fb.textContent='⏳ Masa terhad: hanya 3. Nyahpilih satu dahulu.';return}else{sel.add(k);beep(true)}fb.textContent='';render()});
+  u.querySelector('[data-test]').onclick=()=>{if(sel.size<3){fb.textContent='Pilih 3 penambahbaikan dahulu.';return}
+    if(!sel.has('r')){beep(false);fb.innerHTML='⚠️ <b>Ujian semula gagal:</b> skor masih tidak bertambah! Masalah paling ketara (3 laporan) belum dibaiki.'}
+    else if(sel.has('r')&&sel.has('s')&&sel.has('k')){beep(true);fb.innerHTML='🏆 <b>Versi 2 lulus ujian!</b> Pilihan ikut keutamaan, meter paling tinggi.'}
+    else if(sel.has('n')){beep(true);fb.innerHTML='✅ Lulus, tetapi "tukar nama" tidak diminta pemain, jadi meter kurang naik.'}
+    else{beep(true);fb.innerHTML='✅ Lulus ujian. Fikir: adakah pilihan kamu ikut bilangan laporan terbanyak?'}};
+  render()}
+
+/* === SENARAI SEMAK PRAKTIS === */
+function initCheck(root){const c=root.querySelector('[data-check]');if(!c)return;const items=[...c.querySelectorAll('.chk')],bar=c.querySelector('[data-chkbar]'),v=c.querySelector('[data-chkv]'),fb=root.querySelector('[data-chkfb]');
+  const upd=()=>{const n=items.filter(x=>x.classList.contains('on')).length;bar.style.width=n/items.length*100+'%';v.textContent=n+'/'+items.length;fb.textContent=n===items.length?'🏆 Tahniah, Adiwira Digital! Semua tahap lengkap.':''};
+  items.forEach(it=>{it.onclick=()=>{it.classList.toggle('on');it.querySelector('.bx').textContent=it.classList.contains('on')?'✔':'';if(it.classList.contains('on'))beep(true);upd()}});upd()}
+
+/* === GELANGSAR SEBELUM/SELEPAS === */
+/* === GELANGSAR SEBELUM/SELEPAS === */
+function initBA(root){const ba=root.querySelector('[data-ba]');if(!ba)return;const after=ba.querySelector('.after'),h=ba.querySelector('.handle');
+  const set=e=>{const r=ba.getBoundingClientRect();let p=(e.clientX-r.left)/r.width*100;p=Math.max(2,Math.min(98,p));after.style.clipPath=`inset(0 0 0 ${p}%)`;h.style.left=p+'%'};
+  ba.onpointerdown=e=>{ba.setPointerCapture(e.pointerId);set(e);ba.onpointermove=set};ba.onpointerup=()=>ba.onpointermove=null}
+
+
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const qd=root.querySelector('.qdata');const quiz=qd?[...qd.children].map(li=>({q:(li.querySelector('b')||{}).textContent||'',o:[...li.querySelectorAll('i')].map(x=>x.textContent),a:+li.dataset.a,w:(li.querySelector('em')||{}).textContent||''})):[];const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.innerHTML=(ok?'✅ ':'❌ ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-or">${sc} / ${quiz.length}</span> ${sc===5?'🏆':sc>=3?'👍':'💪'}`;O.innerHTML='';F.textContent=sc===5?'Cemerlang! Kamu kuasai subtopik 3.5.':sc>=3?'Bagus! Ulang kaji bahagian yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='↺ Ulang kuiz';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+
+/* === PETA KONSEP === */
+const cmNodes=[[640,20,400,'Adiwira Digital',null,'var(--gold)'],[60,230,460,'Fasa Perancangan',0,'#EFE7FA'],[610,230,460,'Fasa Pelaksanaan',0,'#EFE7FA'],[1160,230,460,'Fasa Penilaian',0,'#DDF3EF'],
+ [60,430,460,'Konsep · dokumen reka bentuk · algoritma & UI',1],[610,430,460,'Kod arahan · baiki ralat · pasang & kongsi · manual pengguna',2],[1160,430,460,'Kumpul & analisis maklum balas · cadang penambahbaikan',3]];
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');cm.querySelectorAll('.node').forEach(n=>n.remove());svg.innerHTML='';
+  const els=cmNodes.map(([x,y,w,t,p,bg])=>{const d=document.createElement('div');d.className='node';d.style.cssText=`left:${x}px;top:${y}px;width:${w}px`+(bg?`;background:${bg};font-size:36px`:'');d.textContent=t;cm.appendChild(d);return d});
+  els[0].classList.add('on');let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=cmNodes[k][4];el.classList.add('on');
+    if(p!==null){const a=els[p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2A1B4A" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✅'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['🏆 Hebat! Kongsi langkah penyelesaian kamu dengan rakan.','🥈 Bagus. Apa satu perkara yang boleh kamu perbaiki?','🔁 Tak apa: setiap pembangun belajar daripada kegagalan. Cuba lagi!'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background='var(--gold)';fb.textContent=msg[i];beep(true)})}
+/* === MULAKAN SETIAP SLAID === */
+function initSlide(s){[initReveal,initFlip,initDD,initUpCount,initSteps,initTimer,initWheel,initMatch,initHot,initQ,initBA,initSurvey,initUpgrade,initCheck,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h=parseInt(location.hash.slice(1));go(h>0?h-1:0);
+</script>
+<!-- ============ ADDON: EDIT / PADAM / SIMPAN / CETAK (slidebljr) ============ -->
+<style>
+/* === ADDON: skrin === */
+.print-only,.skema{display:none!important}
+#toast{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 30px var(--body);padding:14px 30px;border-radius:999px;z-index:120;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#editBar{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:none;gap:14px;z-index:110;background:#fff;border:4px solid var(--ink);border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);align-items:center}
+body.editing #editBar{display:flex}
+#editBar button{font:700 26px var(--body);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;background:#fff}
+#editBar button.pri{background:var(--yellow)}
+#editBar span{font:700 24px var(--body);color:var(--ink2)}
+body.editing [contenteditable=true]{outline:3px dashed rgba(47,111,222,.55);outline-offset:4px;cursor:text}
+body.editing [contenteditable=true]:focus{outline:4px solid var(--blue);background:rgba(47,111,222,.06)}
+body.editing .sel-del{outline:5px solid var(--red)!important;background:rgba(214,40,57,.08)!important}
+body.editing .reveal .ans{opacity:1}body.editing .reveal .cover{display:none}
+body.editing .flip .inner{transform:none!important}
+body.editing .flip .face{position:relative;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;height:auto;margin-bottom:10px}
+body.editing .flip{overflow:auto}
+#printPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:900px;overflow:auto;padding:36px 42px;z-index:130}
+#printPanel label{display:flex;align-items:center;gap:16px;font:600 30px var(--body);padding:8px 0;cursor:pointer}
+#printPanel input[type=checkbox]{width:34px;height:34px;accent-color:var(--orange)}
+#printArea{display:none}
+.qdata{display:none}
+body.editing .slide .qdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:#FFFBE6;border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .qdata li{font-size:24px;margin-bottom:12px}body.editing .qdata b,body.editing .qdata i,body.editing .qdata em{display:block}
+body.editing .qdata:before{content:"Soalan kuiz (edit di sini; data-a = nombor jawapan betul, 0 = A)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+/* === ADDON: cetak === */
+@media print{
+  #printArea .qdata{display:block!important;padding-left:6mm}#printArea .qdata li{margin-bottom:3mm}#printArea .qdata b{display:block}#printArea .qdata i{display:block;font-style:normal;margin-left:4mm}#printArea .qdata em{display:none}#printArea.with-skema .qdata em.skema{display:block!important}
+  @page{size:A4;margin:14mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #viewport{display:none!important}
+  #printArea{display:block!important;font-family:var(--body);color:#000}
+  #printArea .ph{border-bottom:3px solid #000;margin-bottom:10mm;padding-bottom:4mm}
+  #printArea .ph h1{font:800 22pt/1.1 var(--head)}#printArea .ph p{font-size:11pt}
+  #printArea .pslide{break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px dashed #999}
+  #printArea .pslide *:not(svg *){position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;animation:none!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;height:auto!important;width:auto!important}
+  #printArea .seclabel{font:700 9pt var(--body);text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #printArea h1,#printArea .divider .num{font:800 20pt/1.15 var(--head)!important;color:#000!important}
+  #printArea h2{font:800 16pt/1.2 var(--head)!important;margin:2mm 0 3mm!important;color:#000!important}
+  #printArea h3{font:800 12.5pt/1.25 var(--head)!important;color:#000!important}
+  #printArea p,#printArea li,#printArea .chip,#printArea .pill,#printArea .opt,#printArea .m-item,#printArea .node,#printArea td,#printArea th,#printArea div{font-size:11pt!important;line-height:1.4!important}
+  #printArea .tag{font-size:8pt!important;padding:1mm 3mm!important;margin-bottom:2mm!important}
+  #printArea .card,#printArea .reveal,#printArea .flip .face,#printArea .bin,#printArea .chip,#printArea .opt,#printArea .m-item{border:1px solid #444!important;border-radius:3mm!important;padding:2.5mm 4mm!important;margin:1.5mm 0!important;background:#fff!important;color:#000!important}
+  #printArea .row,#printArea .opts,#printArea .chips,#printArea .match{display:flex!important;flex-wrap:wrap!important;gap:3mm!important}
+  #printArea .row>*,#printArea .opts>*{flex:1 1 45%!important}
+  #printArea svg{max-height:70mm!important;width:auto!important;max-width:100%!important}
+  #printArea .flip .inner{display:block!important}
+  #printArea .flip .back{border-style:dashed!important}
+  #printArea .flip .face{color:#000!important}#printArea .flip .face *{color:#000!important}
+  #printArea .reveal .cover,#printArea button,#printArea input,#printArea textarea,#printArea canvas,#printArea .hot,#printArea .timer,#printArea .ba .handle,#printArea .nota,#printArea .stopno,#printArea .hint,#printArea [data-noprint]{display:none!important}
+  #printArea .ans-line{display:block!important;border-bottom:1px solid #000;height:9mm;margin:1mm 0}
+  #printArea .print-only{display:block!important}
+  #printArea.with-skema .skema{display:block!important;border:1.5px solid #0a7;background:#effaf4!important;padding:2mm 4mm!important;margin-top:2mm!important;border-radius:2mm}
+  #printArea.with-skema .skema::before{content:"Skema: ";font-weight:800}
+}
+</style>
+<div id="addonUI">
+  <div id="toast"></div>
+  <div id="editBar"><span>Mod Edit: klik teks untuk ubah</span><button data-ed="del">🗑️ Padam dipilih</button><button data-ed="slide">🗑️ Padam slaid</button><button class="pri" data-ed="save">💾 Simpan</button><button data-ed="done">✔ Selesai</button></div>
+  <div class="panel" id="printPanel">
+    <h3 style="margin-bottom:14px">🖨️ Cetak nota</h3>
+    <p class="small" style="margin-bottom:10px">Pilih bahagian:</p>
+    <div data-secs></div>
+    <hr style="margin:16px 0;border:none;border-top:3px dashed var(--ink2)">
+    <label><input type="checkbox" data-skema> Sertakan skema jawapan</label>
+    <div class="row" style="gap:16px;margin-top:20px"><button class="btn" data-doprint>🖨️ Cetak</button><button class="btn ghost" data-closeprint>Tutup</button></div>
+    <p class="small" style="margin-top:14px;color:var(--ink2);font-size:24px">Jika tetingkap cetak tidak muncul, buka fail HTML ini terus dalam Chrome.</p>
+  </div>
+</div>
+<div id="printArea"></div>
+<script>
+/* === ADDON: EDIT / PADAM / SIMPAN / CETAK === */
+{
+const KEY='slaid-edit:'+document.title;
+const stageEl=document.getElementById('stage'),bar=document.getElementById('bar'),ui=document.getElementById('addonUI');
+stageEl.appendChild(ui);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+/* butang tambahan dalam bar */
+const mk=(ic,title,fn)=>{const b=document.createElement('button');b.className='ctl';b.textContent=ic;b.title=title;b.onclick=fn;bar.insertBefore(b,document.getElementById('bFull'));return b};
+const EDITABLE='h1,h2,h3,h4,p,li,td,th,.qdata b,.qdata i,.qdata em,.chip,.pill:not([data-score]):not([data-hotcount]),.m-item,.node,.tag,.opt,.sit span,.face>div,.ans,.card>div:not(:has(*))';
+let editing=false,selected=null;
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);
+  slides.forEach(s=>s.querySelectorAll(EDITABLE).forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')}));
+  if(!on&&selected){selected.classList.remove('sel-del');selected=null}}
+/* pilih elemen untuk dipadam */
+stageEl.addEventListener('click',e=>{if(!editing)return;const t=e.target.closest('.slide.active *');if(!t||t.closest('#editBar,#bar'))return;
+  const blk=t.closest('.card,.chip,.reveal,.flip,.opt,.m-item,.sit,.pill,li,p,h2,h3,.node,svg')||t;if(selected)selected.classList.remove('sel-del');selected=blk;blk.classList.add('sel-del')},true);
+/* sekat interaksi biasa semasa edit (kecuali menaip) */
+['pointerdown'].forEach(ev=>stageEl.addEventListener(ev,e=>{if(editing&&e.target.closest('.flip,.chip,[data-reveal]')&&!e.target.isContentEditable){e.stopPropagation()}},true));
+const clean=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));d.querySelectorAll('.sel-del').forEach(x=>x.classList.remove('sel-del'));return d.innerHTML};
+function save(){const wasEdit=editing;if(wasEdit)setEdit(false);
+  const data={v:1,slides:slides.map(s=>s.dataset.deleted?null:(s.dataset.editedHtml||null)),deleted:slides.map(s=>!!s.dataset.deleted)};
+  if(ls.set(data))toast('Disimpan ✓');else toast('Tidak dapat simpan dalam pelayar ini');if(wasEdit)setEdit(true)}
+/* simpan HTML yang diedit: ambil semasa edit selesai supaya keadaan interaktif tak tersimpan */
+function snapshot(){slides.forEach((s,i)=>{s.dataset.editedHtml=clean(s.innerHTML)})}
+document.querySelector('[data-ed="del"]').onclick=()=>{if(!selected){toast('Klik dahulu elemen yang hendak dipadam');return}selected.remove();selected=null;toast('Dipadam. Tekan 💾 untuk simpan')};
+document.querySelector('[data-ed="slide"]').onclick=()=>{if(slides.filter(s=>!s.dataset.deleted).length<=1)return;const s=slides[cur];s.dataset.deleted='1';s.style.display='none';toast('Slaid dipadam. Tekan 💾 untuk simpan');nextAlive(1)};
+document.querySelector('[data-ed="save"]').onclick=()=>{snapshot();save()};
+document.querySelector('[data-ed="done"]').onclick=()=>{snapshot();setEdit(false);slides.forEach(initSlide);go(cur)};
+function nextAlive(d){let i=cur;for(let k=0;k<slides.length;k++){i+=d;if(i<0||i>=slides.length)break;if(!slides[i].dataset.deleted){go(i);return}}for(let j=0;j<slides.length;j++)if(!slides[j].dataset.deleted){go(j);return}}
+/* langkau slaid dipadam semasa navigasi */
+const _go=go;window.go=go=function(i){if(slides[i]&&slides[i].dataset.deleted){const d=i>=cur?1:-1;let j=i;while(slides[j]&&slides[j].dataset.deleted)j+=d;if(!slides[j])return;i=j}_go(i)};
+mk('✏️','Edit isi (E)',()=>{if(editing){snapshot();setEdit(false);slides.forEach(initSlide);go(cur)}else{slides.forEach((s,i)=>{s.innerHTML=s.dataset.editedHtml||original[i]});setEdit(true);toast('Mod Edit aktif')}});
+mk('💾','Simpan',()=>{snapshot();save()});
+mk('↩️','Pulih isi asal',()=>{ls.del();slides.forEach((s,i)=>{s.innerHTML=original[i];delete s.dataset.editedHtml;delete s.dataset.deleted;s.style.display='';initSlide(s)});setEdit(false);go(0);toast('Isi asal dipulihkan')});
+mk('🖨️','Cetak (P)',()=>{document.getElementById('printPanel').classList.toggle('show')});
+/* muat suntingan tersimpan */
+const saved=ls.get();
+if(saved&&saved.slides&&saved.slides.length===slides.length){slides.forEach((s,i)=>{if(saved.deleted&&saved.deleted[i]){s.dataset.deleted='1';s.style.display='none'}else if(saved.slides[i]){s.innerHTML=saved.slides[i];s.dataset.editedHtml=saved.slides[i];initSlide(s)}});
+  const hh=parseInt(location.hash.slice(1));go(hh>0?hh-1:0);if(slides[cur].dataset.deleted)nextAlive(1);toast('Suntingan tersimpan dimuatkan')}
+/* === CETAK === */
+const secs=[...new Set(slides.map(s=>s.dataset.sec||'Umum'))],box=document.querySelector('[data-secs]');
+box.innerHTML=secs.map((s,i)=>`<label><input type="checkbox" checked data-sec-i="${i}"> ${s.replace(/</g,'&lt;')}</label>`).join('');
+document.querySelector('[data-closeprint]').onclick=()=>document.getElementById('printPanel').classList.remove('show');
+document.querySelector('[data-doprint]').onclick=()=>{const pick=new Set([...box.querySelectorAll('input:checked')].map(c=>secs[+c.dataset.secI]));const sk=document.querySelector('[data-skema]').checked;
+  const pa=document.getElementById('printArea');pa.className=sk?'with-skema':'';
+  const h1=slides[0].querySelector('h1'),title=h1?h1.innerText.replace(/\s+/g,' ').trim():document.title;
+  let html=`<div class="ph"><h1>${title.replace(/</g,'&lt;')}</h1><p>${document.title.replace(/</g,'&lt;')}${sk?' · dengan skema jawapan':''}</p><p>Nama: ______________________ &nbsp; Kelas: __________ &nbsp; Tarikh: __________</p></div>`;
+  slides.forEach((s,i)=>{if(s.dataset.deleted||!pick.has(s.dataset.sec||'Umum'))return;const c=document.createElement('div');c.innerHTML=s.dataset.editedHtml||original[i];
+    c.querySelectorAll('.reveal').forEach(r=>{const a=r.querySelector('.ans');if(a){a.classList.add('skema');r.insertAdjacentHTML('beforeend','<span class="ans-line"></span><span class="ans-line"></span>')}});
+    c.querySelectorAll('[data-qtext],[data-qopts],[data-qf],[data-qnext],[data-qnum],[data-qscore]').forEach(x=>x.remove());
+    c.querySelectorAll('.qdata li').forEach(li=>{const is=[...li.querySelectorAll('i')];is.forEach((x,k)=>x.textContent='ABCDEFG'[k]+'. '+x.textContent);const a=+li.dataset.a,ex=li.querySelector('em');const t=(is[a]?is[a].textContent:'')+(ex?' — '+ex.textContent:'');if(ex)ex.remove();li.insertAdjacentHTML('beforeend',`<em class="skema">${t.replace(/</g,'&lt;')}</em>`)});
+    c.querySelectorAll('.chip').forEach(ch=>{const b=ch.closest('[data-dd]');if(b&&ch.dataset.ans){const bin=b.querySelector(`[data-bin="${ch.dataset.ans}"] h3`);if(bin)ch.insertAdjacentHTML('beforeend',` <span class="skema">${bin.textContent.trim()}</span>`)}});
+    html+=`<div class="pslide ${s.classList.contains('divider')?'divider':''}"><div class="seclabel">${(s.dataset.sec||'').replace(/</g,'&lt;')}</div>${c.innerHTML}</div>`});
+  pa.innerHTML=html;document.getElementById('printPanel').classList.remove('show');toast('Membuka tetingkap cetak…');setTimeout(()=>{try{window.print()}catch(e){toast('Buka fail dalam Chrome untuk cetak')}},400)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable){e.stopImmediatePropagation();return}if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if(e.key==='e'||e.key==='E')bar.querySelector('[title^="Edit"]').click();if(e.key==='p'||e.key==='P')document.getElementById('printPanel').classList.toggle('show')},true);
+}
+</script>
+<!-- ============ TAMAT ADDON ============ -->
+
+</body>
+</html>

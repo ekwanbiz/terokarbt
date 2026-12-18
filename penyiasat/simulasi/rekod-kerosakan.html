@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script src="../../teras/kunci.js"></script><meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Rekod Kerosakan · Projek 1</title>
+<script>(function(){try{var m=localStorage.getItem('mathmotion-mode');if(m==='cerah'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}})();</script>
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url('../../teras/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url('../../teras/fonts/inter-latin-700-normal.woff2') format('woff2')}
+:root{--bg:#0B1220;--sf:#131C2E;--sf2:#1A2540;--sf3:#0E1626;--bd:#22304A;--bd2:#2E3E5C;--tx:#E6EDF7;--mu:#94A3B8;--dim:#334155;--te:#2DD4BF;--pa:#FB923C;--tr:#38BDF8;--am:#FBBF24;--pu:#A78BFA;--ok:#34D399;--bad:#F87171;--on:#0B1220;--grid:#ffffff07;
+ font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--tx);background:var(--bg)}
+html.light{--bg:#F4F6FB;--sf:#FFFFFF;--sf2:#EEF2F8;--sf3:#FAFBFE;--bd:#D5DCE8;--bd2:#C3CBDA;--tx:#14152B;--mu:#55607A;--dim:#C3CBDA;--te:#0D9488;--pa:#EA580C;--tr:#0284C7;--am:#B45309;--pu:#7C3AED;--ok:#059669;--bad:#DC2626;--on:#FFFFFF;--grid:#14152B08;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-width:1200px;width:100%;margin:0 auto}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.top .ttl{font-weight:800;font-size:15px;color:var(--mu);letter-spacing:.04em}
+.top .snd-btn{height:auto;min-height:44px;border-radius:16px}
+.stage{min-height:0;background:var(--sf3);border:1px solid var(--bd);border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.info{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;min-height:74px;line-height:1.5;font-size:15px}
+.info b.t{display:block;font-size:19px;color:var(--am);margin-bottom:2px}
+.info .tip{color:var(--mu);font-size:13px;margin-top:4px}
+.info .ok{color:var(--ok);font-weight:800}.info .no{color:var(--bad);font-weight:800}
+.info .eq{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--sf2);border:1px solid var(--bd2);font-weight:700}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{background:var(--sf);border:2px solid var(--bd2);border-radius:13px;padding:12px 6px;font-weight:800;font-size:15px;line-height:1.25}
+.chip.on{background:var(--am);border-color:var(--am);color:#2a1d03}
+.chip.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.chip.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.chip:disabled{cursor:default;color:var(--tx);opacity:1}
+.big{background:var(--tr);border:0;color:var(--on);border-radius:13px;padding:13px 6px;font-weight:900;font-size:15px;grid-column:1/-1}
+.big.alt{background:var(--sf);border:2px solid var(--bd2);color:var(--tx)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.step{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:6px 10px}
+.step input{flex:1;accent-color:var(--am);height:30px}
+.step b{min-width:96px;text-align:center;font-size:16px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:6px;background:var(--dim)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--am)}
+.full{grid-column:1/-1}
+@media(min-width:900px) and (min-aspect-ratio:4/3){
+ .wrap{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"m m" "s i" "s c"}
+ .top{grid-area:m}.stage{grid-area:s}.info{grid-area:i;align-self:start;font-size:16px;padding:18px}.ctrl{grid-area:c;align-self:end}
+ .info b.t{font-size:23px}.info .eq{font-size:16px}
+}
+@media(max-height:620px){.wrap{gap:7px;padding-top:8px}.chip{padding:9px 4px;font-size:14px}.info{padding:8px 11px;min-height:62px;font-size:14px}.info b.t{font-size:17px}.big{padding:10px 4px}}
+@media(max-width:420px){.chip,.big{font-size:13.5px}}
+.hp-i{display:none}
+@media(max-width:600px) and (orientation:portrait){.top .ttl{display:none}.ctrl .chip.full,.ctrl .dots.full{flex:1 1 100%}.ctrl .step .sb{min-width:44px;height:38px;border-radius:10px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px}}
+.step .sb{width:44px;height:40px;border-radius:11px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px;flex:none}
+</style>
+<link rel="stylesheet" href="../../teras/hp.css">
+<style id="nozoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+</head>
+<body>
+<div id="backAL" style="padding:calc(14px + env(safe-area-inset-top)) 12px 0;position:relative;z-index:50;max-width:1200px;width:100%;margin:0 auto"><a href="../#/teroka" style="display:inline-flex;align-items:center;gap:10px;background:#FBBF24;color:#2a1d03;border-radius:14px;padding:12px 22px;font:900 17px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 22px #fbbf2444">&#8592; Kembali</a></div><script>if(window.top!==window.self)document.getElementById("backAL").style.display="none"</script>
+<div class="wrap">
+ <div class="top"><span class="ttl">1.1 REKOD DAN ANALISIS KEROSAKAN</span><span id="sndslot" style="display:flex"></span></div>
+ <div class="stage" id="stage"><svg id="svg" data-hp-txt="1.3" viewBox="0 0 480 400" aria-label="Rekod Kerosakan"></svg></div>
+ <div class="info" id="info" aria-live="polite"></div>
+ <div class="ctrl" id="ctrl"></div>
+</div>
+<script>
+'use strict';
+const svg=document.getElementById('svg'),info=document.getElementById('info'),ctrl=document.getElementById('ctrl');
+const snd=n=>{if(window.FX)FX.play(n)};
+const T=(x,y,t,c='tx',z=18,a='middle',w=800)=>`<text x="${x}" y="${y}" style="fill:var(--${c})" font-size="${z}" font-weight="${w}" text-anchor="${a}" dominant-baseline="central" font-family="Inter,Arial,sans-serif">${t}</text>`;
+const BX=(x,y,w,h,c,f=14,rx=14,sw=2.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="fill:color-mix(in srgb,var(--${c}) ${f}%,transparent);stroke:var(--${c})" stroke-width="${sw}"/>`;
+const LN=(x1,y1,x2,y2,c='mu',w=3,ex='')=>`<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" style="stroke:var(--${c})" stroke-width="${w}" stroke-linecap="round"${ex}/>`;
+function HD(x2,y2,a,c,s=16,fill=true){const p1=[x2+s*Math.cos(a+Math.PI-.45),y2+s*Math.sin(a+Math.PI-.45)],p2=[x2+s*Math.cos(a+Math.PI+.45),y2+s*Math.sin(a+Math.PI+.45)],d=`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+ return fill?`<path d="${d} Z" style="fill:var(--${c});stroke:var(--${c})" stroke-width="2" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" style="stroke:var(--${c})" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`}
+const AR=(x1,y1,x2,y2,c='mu',w=3)=>{const a=Math.atan2(y2-y1,x2-x1);return LN(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,w)+HD(x2,y2,a,c,13)};
+function wrapT(s,n){const w=String(s).split(' '),o=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){o.push(c);c=x}else c=(c+' '+x).trim()});if(c)o.push(c);return o}
+const TL=(x,y,s,n,c='tx',z=17,w=800)=>{const L=wrapT(s,n);return L.map((t,i)=>T(x,y+(i-(L.length-1)/2)*z*1.25,t,c,z,'middle',w)).join('')};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= 1.1 Rekod Kerosakan: kategori → graf → keutamaan (SP 1.1.3–1.1.5 · BT ms 9–17) ================= */
+const KER=[['Kabel terkoyak dan wayar terdedah',0],['Kesan hangit pada plag 3 pin',0],['Suis longgar, tidak berfungsi',0],['Air menitis daripada pili',1],['Singki tersumbat',1],['Kerusi bergoyang',2],['Kaki meja patah',2],['Engsel pintu rosak',2]];
+const KAT=['Elektrik','Perpaipan','Perabot'],KC=['tr','te','pa'];
+const PRI=[['Kabel terkoyak, wayar terdedah',1],['Meja bercalar sedikit',0],['Engsel pintu almari longgar',0]];
+let S;
+function baru(){S={deck:shuf(KER),i:0,pick:null,res:[],cnt:[0,0,0],ph:'kat',pp:null};render()}
+function chart(x0,y0,w,h){let g=LN(x0,y0+h,x0+w,y0+h,'mu',2)+LN(x0,y0,x0,y0+h,'mu',2);const mx=4;
+ for(let k=0;k<=mx;k++){const y=y0+h-k*h/mx;g+=T(x0-10,y,k,'mu',11,'end',600)}
+ KAT.forEach((n,j)=>{const bw=w/3-24,x=x0+12+j*w/3,v=S.cnt[j],bh=v*h/mx;g+=`<rect x="${x}" y="${y0+h-bh}" width="${bw}" height="${bh}" rx="5" style="fill:color-mix(in srgb,var(--${KC[j]}) 40%,transparent);stroke:var(--${KC[j]})" stroke-width="2"/>`+T(x+bw/2,y0+h+14,n,'mu',12,'middle',700)+(v?T(x+bw/2,y0+h-bh-12,v,'tx',14):'')});
+ return g}
+function stageSVG(){
+ let g=T(240,22,'Graf bilangan kerosakan','mu',13)+chart(60,40,390,120);
+ if(S.ph==='kat'){const k=S.deck[S.i],ans=S.pick!==null;
+  g+=T(240,214,`Laporan ${S.i+1} / 8 · Lihat → Nilai → Lapor`,'mu',13);
+  g+=BX(50,232,380,90,ans?(S.res[S.i]?'ok':'bad'):'am',ans?16:10)+TL(240,277,k[0],30,'tx',19);
+  if(ans)g+=T(240,350,'Kategori: '+KAT[k[1]],KC[k[1]],18);
+  return g}
+ g+=T(240,214,'Mana perlu dibaiki dahulu?','am',17);
+ PRI.forEach((p,j)=>{const on=S.pp===j,c=S.pp===null?'mu':(p[1]?'ok':(on?'bad':'mu'));g+=BX(50,232+j*54,380,44,c,on||(S.pp!==null&&p[1])?18:8)+T(240,254+j*54,p[0],'tx',15)});
+ return g}
+function infoHTML(){
+ if(S.ph==='kat'){if(S.pick===null)return `<b class="t">Kategorikan kerosakan</b>Baca laporan kerosakan. Pilih bidangnya. Graf akan dikemas kini seperti dalam hamparan elektronik.<div class="tip">Elektrik: kabel, plag, suis. Perpaipan: pili, paip, singki. Perabot: kerusi, meja, pintu.</div>`;
+  const k=S.deck[S.i];return `<b class="t">${S.res[S.i]?'<span class="ok">Betul!</span>':'<span class="no">Belum tepat.</span>'}</b><i>${k[0]}</i> ialah kerosakan <b>${KAT[k[1]].toLowerCase()}</b>.`}
+ if(S.ph==='pri'&&S.pp===null){const sc=S.res.filter(Boolean).length;return `<b class="t">Analisis data</b>Kamu mengkategorikan <b>${sc}</b> / 8 dengan betul. Graf menunjukkan perabot (3) dan elektrik (3) paling banyak rosak.<div class="eq">Hasil analisis membantu memilih kerosakan yang perlu dibaiki dahulu: ikut risiko, keselamatan dan kekerapan.</div>`}
+ return `<b class="t">${PRI[S.pp][1]?'<span class="ok">Tepat!</span>':'<span class="no">Fikir semula.</span>'}</b>Kabel terkoyak dan wayar terdedah paling berisiko: boleh menyebabkan renjatan elektrik. Utamakan <b>keselamatan</b>.<div class="tip">Rujukan: buku teks ms 16–17.</div>`}
+function dots(){return `<div class="dots full" aria-hidden="true">${S.deck.map((_,j)=>`<i class="${j<S.res.length?(S.res[j]?'ok':'no'):''}${j===S.i&&S.ph==='kat'?' cur':''}"></i>`).join('')}</div>`}
+function setCtrl(){
+ if(S.ph==='kat'){const ans=S.pick!==null,k=S.deck[S.i];
+  ctrl.innerHTML=dots()+KAT.map((n,j)=>`<button class="chip${ans?(j===k[1]?' ok':(S.pick===j?' no':'')):''}${j===2?' full':''}" data-k="${j}"${ans?' disabled':''}>${n}</button>`).join('')+(ans?`<button class="big" id="nx">${S.i<7?'Laporan seterusnya →':'Analisis data →'}</button>`:'');
+  ctrl.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(S.pick!==null)return;S.pick=+b.dataset.k;const ok=S.pick===k[1];S.res.push(ok);S.cnt[k[1]]++;snd(ok?'betul':'salah');render()});
+  const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{if(S.i<7){S.i++;S.pick=null;snd('langkah')}else{S.ph='pri';snd('langkah')}render()};return}
+ ctrl.innerHTML=PRI.map((p,j)=>`<button class="chip full${S.pp===null?'':(p[1]?' ok':(S.pp===j?' no':''))}" data-p="${j}"${S.pp!==null?' disabled':''}>${'ABC'[j]}. ${p[0]}</button>`).join('')+(S.pp!==null?`<button class="big" id="lagi">Main semula</button>`:'');
+ ctrl.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.pp=+b.dataset.p;const ok=PRI[S.pp][1];snd(ok?'menang':'salah');if(ok&&window.FX)FX.stars(document.getElementById('stage'),14);render()});
+ const l=document.getElementById('lagi');if(l)l.onclick=()=>{snd('ketik');baru()}}
+function render(){svg.innerHTML=stageSVG();info.innerHTML=infoHTML();setCtrl()}
+baru();
+</script>
+<script src="../../teras/fx.js"></script>
+<script src="../../teras/hp.js"></script>
+<script>if(window.FX){document.getElementById('sndslot').innerHTML=FX.button()}</script>
+<script id="nozoomjs">(function(){var p=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0','_'].indexOf(e.key)>=0)e.preventDefault()});})();</script>
+</body>
+</html>

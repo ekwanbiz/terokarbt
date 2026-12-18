@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT T2 2.2: Reka Bentuk Mekanikal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* === TOKEN REKA BENTUK: TEMA PELAN BIRU (BLUEPRINT) === */
+:root{
+  --paper:#EAF2FB; --paper2:#D6E6F7; --ink:#0B2545; --ink2:#3E5C76;
+  --orange:#F25C05; --teal:#1F6FB2; --yellow:#FFB703; --red:#D62839; --green:#2A9D4B; --blue:#1F6FB2; --steel:#6B7A89;
+  --head:'Archivo','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',Consolas,monospace;
+  --r:14px; --shadow:8px 8px 0 rgba(11,37,69,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#06152a;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden;
+  background-image:linear-gradient(rgba(31,111,178,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(31,111,178,.16) 2px,transparent 2px),
+  linear-gradient(rgba(31,111,178,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(31,111,178,.07) 1px,transparent 1px);
+  background-size:96px 96px,96px 96px,24px 24px,24px 24px}
+.slide{position:absolute;inset:0;padding:84px 120px 130px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease, transform .45s ease;transform:translateY(30px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .6s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* bingkai lukisan teknikal */
+.slide:not(.divider):before{content:"";position:absolute;inset:28px 28px 112px;border:2px solid rgba(11,37,69,.35);pointer-events:none}
+
+
+/* === TIPOGRAFI === */
+.tag{display:inline-block;font:600 26px var(--mono);letter-spacing:.04em;background:#fff;color:var(--ink);border:3px solid var(--ink);padding:6px 18px;margin-bottom:22px}
+.tag:before{content:"▸ ";color:var(--orange)}
+h1{font:800 118px/0.98 var(--head);letter-spacing:-.02em;text-transform:uppercase}
+h2{font:800 72px/1.05 var(--head);letter-spacing:-.01em;margin-bottom:34px;max-width:1650px}
+h3{font:800 42px/1.15 var(--head)}
+p,li{font-size:38px;line-height:1.4}
+.big{font-size:46px}.small{font-size:32px}.mono{font-family:var(--mono)}
+.hl{background:linear-gradient(transparent 58%,var(--yellow) 58%);padding:0 6px}
+.c-or{color:var(--orange)}.c-te{color:var(--teal)}.c-red{color:var(--red)}.c-gr{color:var(--green)}
+
+/* === KOMPONEN ASAS === */
+.card{background:#fff;border:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:34px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:28px}
+.btn{font:700 34px var(--body);border:3px solid var(--ink);background:var(--orange);color:#fff;border-radius:10px;padding:14px 36px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink)}.btn.dark{background:var(--ink);color:#fff}
+.btn.sel{background:var(--ink);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 30px var(--body);padding:10px 24px;border-radius:10px;border:3px solid var(--ink);background:#fff}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:3px dashed var(--ink2);border-radius:var(--r);padding:28px 34px;background:rgba(255,255,255,.6);cursor:pointer;min-height:118px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 33px var(--body);color:var(--ink);border-radius:var(--r);background:repeating-linear-gradient(-45deg,#fff,#fff 16px,var(--paper2) 16px,var(--paper2) 32px)}
+.reveal.open{border-style:solid;background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:18px 22px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:18px;min-height:100px}
+.chip{font:600 30px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:10px;padding:14px 22px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:520px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.chip.ok{background:#DDF5E3;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default;font-size:26px;padding:10px 16px}
+.bin{flex:1;border:3px dashed var(--ink);border-radius:var(--r);padding:18px;min-height:360px;display:flex;flex-direction:column;gap:12px;transition:background .2s;background:rgba(255,255,255,.5)}
+.bin.over{background:rgba(255,183,3,.35)}
+.bin h3{font-size:34px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--orange);border:5px solid #fff;box-shadow:0 0 0 4px var(--ink);font:800 32px var(--head);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--teal);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(242,92,5,.6)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 26px rgba(242,92,5,0)}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(242,92,5,0)}}
+
+/* === PILIHAN JAWAPAN === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.opt{font:600 33px/1.3 var(--body);text-align:left;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:20px 26px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center;color:var(--ink)}
+.opt b{flex:none;width:52px;height:52px;border-radius:8px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.opt.right{background:#DDF5E3;border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:#FCE1E4;border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 33px var(--body);min-height:48px;margin-top:20px}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:18px;padding:0 40px;z-index:50;background:rgba(234,242,251,.92);border-top:3px solid var(--ink)}
+#bar .ctl{width:66px;height:66px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+#bar .ctl.main{width:80px;height:80px;background:var(--ink);color:#fff;font-size:36px}
+#prog{flex:1;height:14px;background:rgba(11,37,69,.12);border-radius:4px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--orange);transition:width .4s}
+#count{font:600 30px var(--mono);min-width:110px;text-align:center}
+.secLabel{font:600 24px var(--mono);color:var(--ink2);min-width:380px}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:#fff;border:3px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:26px}
+#menu button{display:block;width:100%;text-align:left;font:600 27px var(--body);border:none;background:none;padding:11px 16px;border-radius:8px;color:var(--ink)}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:780px;padding:30px 34px;background:#FFF8E6}
+#notes h4{font:800 32px var(--head);margin-bottom:12px}
+#notes div{font-size:27px;line-height:1.45}
+#notes li{font-size:26px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA === */
+.timer{font:800 160px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+
+/* === RODA PUTAR === */
+#wheelWrap{position:relative;width:420px;height:420px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-24px;border:24px solid transparent;border-top:44px solid var(--ink)}
+#wheel{width:420px;height:420px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 28px var(--body);border:3px solid var(--ink);border-radius:10px;padding:16px;width:100%;resize:none}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:700px}
+.node{position:absolute;padding:18px 26px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:700 31px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.on{opacity:1;transform:none}
+
+/* === GELANGSAR === */
+input[type=range]{-webkit-appearance:none;appearance:none;height:18px;border-radius:4px;background:#fff;border:3px solid var(--ink);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:58px;height:58px;border-radius:50%;background:var(--orange);border:5px solid var(--ink);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:50px;height:50px;border-radius:50%;background:var(--orange);border:5px solid var(--ink);cursor:pointer}
+.ba{position:relative;width:860px;height:560px;border:3px solid var(--ink);border-radius:var(--r);overflow:hidden;background:#fff;touch-action:none}
+.ba .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.ba .handle{position:absolute;top:0;bottom:0;left:50%;width:6px;margin-left:-3px;background:var(--ink);cursor:ew-resize}
+.ba .handle:after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:var(--yellow);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:34px}
+.ba .lab{position:absolute;top:16px;font:600 26px var(--mono);background:var(--ink);color:#fff;padding:6px 16px;border-radius:6px}
+
+/* === SENARAI SEMAK === */
+.chk{display:flex;align-items:center;gap:20px;font:600 32px/1.3 var(--body);background:#fff;border:3px solid var(--ink);border-radius:10px;padding:16px 22px;cursor:pointer;text-align:left;color:var(--ink);width:100%}
+.chk i{flex:none;width:48px;height:48px;border:3px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:34px;color:#fff}
+.chk.on{background:#E6F4EA}.chk.on i{background:var(--green)}
+
+/* === PEMBAHAGI BAHAGIAN === */
+.divider{background:var(--ink);color:#fff;background-image:linear-gradient(rgba(255,255,255,.09) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.09) 2px,transparent 2px);background-size:96px 96px}
+.divider .num{font:800 250px/0.8 var(--head);color:var(--orange)}
+.divider h2{color:#fff;font-size:96px}
+.divider p{color:#C9D8EC;font-size:34px}
+.divider .dim{font:600 26px var(--mono);color:#9FB8D6;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ============ SLAID 1: TAJUK ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <div class="row" style="height:100%;align-items:center">
+    <div class="col" style="flex:1.1">
+      <span class="tag in">RBT · TINGKATAN 2 · 2.2</span>
+      <h1 class="in">Reka Bentuk<br><span class="c-or">Mekanikal</span></h1>
+      <div class="card in" style="margin-top:6px;padding:26px 34px">
+        <p class="small" style="font-weight:700;margin-bottom:8px">Hari ini saya akan dapat:</p>
+        <p class="small">① mengenal pasti <b>komponen mekanikal</b> dan cara ia berfungsi<br>② melakar, menganalisis dan merumus <b>kekuatan &amp; kelemahan</b><br>③ mencadangkan penambahbaikan dan <b>membina model berfungsi</b></p>
+      </div>
+    </div>
+    <div style="flex:.9;display:flex;justify-content:center" class="in">
+      <svg viewBox="0 0 640 640" width="660" aria-hidden="true" data-hero></svg>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Baca objektif bersama murid. Subtopik 2.2 ada 8 SP dan peruntukan DSKP <b>10 jam</b>. Guna menu ☰ untuk pecahkan slaid ikut waktu:<br>• SP 2.2.1–2.2.2 (slaid 3–10)<br>• SP 2.2.3–2.2.5 (slaid 11–14)<br>• SP 2.2.6–2.2.8 (slaid 15–17)</div></aside>
+</section>
+
+<!-- ============ SLAID 2: SET INDUKSI ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <span class="tag in">JOM FIKIR</span>
+  <h2 class="in">Kayuh pedal basikal sekali. Kenapa roda belakang berpusing lebih daripada sekali?</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="card in" style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px">
+      <svg viewBox="0 0 620 400" width="620" data-bike-mini></svg>
+    </div>
+    <div class="col in" style="flex:1.1">
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Apa yang menyambung pedal ke roda?</div><div class="ans"><p class="big"><b>Rantai</b> yang melilit dua <b>gear</b> (sproket).</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Kenapa roda pusing lebih laju?</div><div class="ans"><p>Gear depan <b>besar</b>, gear belakang <b>kecil</b>. Satu pusingan gear besar memusingkan gear kecil <b class="c-or">beberapa kali</b>.</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Ini dipanggil apa?</div><div class="ans"><p class="big">Satu <span class="hl"><b>sistem mekanikal</b></span>!</p></div></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Jika boleh, bawa basikal atau tunjuk video basikal dikayuh perlahan. Tanya murid sebelum klik setiap kotak.<br><b>Jangkaan jawapan:</b> "rantai", "gear", "sebab gear lain saiz".</div></aside>
+</section>
+
+<!-- ============ SLAID 3: PEMBAHAGI A ============ -->
+<section class="slide divider" data-sec="SP 2.2.1–2.2.2 Komponen">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="col in" style="align-items:center"><div class="num">A</div><div class="dim">|←— 2.2.1 · 2.2.2 —→|</div></div>
+    <div class="col">
+      <h2 class="in">Komponen &amp; cara sistem mekanikal berfungsi</h2>
+      <p class="in">SP 2.2.1 Mengenal pasti komponen mekanikal<br>SP 2.2.2 Menjelaskan bagaimana sistem mekanikal berfungsi pada produk yang dipilih</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian A. Cadangan masa: 3–4 jam.</div></aside>
+</section>
+
+<!-- ============ SLAID 4: DEFINISI ============ -->
+<section class="slide" data-sec="SP 2.2.1–2.2.2 Komponen">
+  <span class="tag in">DEFINISI</span>
+  <h2 class="in">Apakah reka bentuk mekanikal?</h2>
+  <div class="card in" style="border-left:16px solid var(--orange);margin-bottom:36px">
+    <p class="big">Satu proses <b>kawalan</b> dan <b>pemindahan tenaga</b> melalui <span class="hl">pergerakan mekanikal</span> seperti tuas, gear, mesin atau jentera.</p>
+  </div>
+  <div class="row in" style="gap:30px">
+    <div class="reveal" data-reveal style="flex:1"><div class="cover">👆 Kata kunci 1</div><div class="ans"><h3 class="c-or">Kawalan</h3><p class="small">Mengawal arah, laju dan daya pergerakan.</p></div></div>
+    <div class="reveal" data-reveal style="flex:1"><div class="cover">👆 Kata kunci 2</div><div class="ans"><h3 class="c-te">Pemindahan tenaga</h3><p class="small">Tenaga dari kaki, tangan atau motor dipindah ke bahagian lain.</p></div></div>
+    <div class="reveal" data-reveal style="flex:1"><div class="cover">👆 Kata kunci 3</div><div class="ans"><h3>Pergerakan</h3><p class="small">Berputar, menggelongsor, berayun atau naik-turun.</p></div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Definisi diambil terus daripada nota DSKP 2.2.<br><b>Soalan:</b> "Namakan satu alat di rumah yang memindahkan tenaga dari tangan kamu."<br><b>Jangkaan:</b> gunting, pembuka tin, kipas tangan, basikal.</div></aside>
+</section>
+
+<!-- ============ SLAID 5: KOMPONEN (KAD IMBAS) ============ -->
+<section class="slide" data-sec="SP 2.2.1–2.2.2 Komponen">
+  <span class="tag in">SP 2.2.1</span>
+  <h2 class="in" style="margin-bottom:22px;font-size:64px">11 komponen mekanikal: klik kad untuk lihat fungsi &amp; contoh</h2>
+  <div class="in" data-cgrid style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:18px;height:690px"></div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Senarai 11 komponen mengikut nota DSKP 2.2.1. Fungsi dan contoh pada belakang kad ialah contoh guru.<br><b>Permainan:</b> guna roda putar (slaid 10). Kumpulan terpilih perlu namakan satu lagi produk yang guna komponen itu.</div></aside>
+</section>
+
+<!-- ============ SLAID 6: HOTSPOT BASIKAL ============ -->
+<section class="slide" data-sec="SP 2.2.1–2.2.2 Komponen">
+  <span class="tag in">SP 2.2.1 · SP 2.2.2</span>
+  <h2 class="in" style="margin-bottom:24px">Bedah basikal: klik setiap nombor</h2>
+  <div class="row" style="gap:46px;align-items:flex-start">
+    <div class="in card" style="position:relative;width:1000px;height:620px;padding:0">
+      <svg viewBox="0 0 1000 620" width="994" height="614" data-bike></svg>
+      <div class="hot" data-hot data-t="Gear depan (sproket)" data-d="Berputar bersama engkol dan menarik rantai." style="left:395px;top:425px">1</div>
+      <div class="hot" data-hot data-t="Rantai" data-d="Memindahkan pusingan dari gear depan ke gear belakang." style="left:550px;top:388px">2</div>
+      <div class="hot" data-hot data-t="Engkol &amp; pedal" data-d="Menukar tolakan kaki menjadi pusingan." style="left:335px;top:520px">3</div>
+      <div class="hot" data-hot data-t="Galas (pada hab roda)" data-d="Mengurangkan geseran supaya roda berputar dengan licin." style="left:760px;top:440px">4</div>
+      <div class="hot" data-hot data-t="Tuas brek" data-d="Tarikan kecil jari menghasilkan daya untuk menekan brek." style="left:720px;top:118px">5</div>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card" data-hotinfo style="min-height:380px"><h3 style="margin-bottom:16px">🚲 Sistem mekanikal basikal</h3><p>Klik bulatan oren untuk kenali komponen dan fungsinya.</p></div>
+      <span class="pill" data-hotcount>0 / 5 komponen</span>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>SP 2.2.2: murid <b>menjelaskan bagaimana sistem mekanikal berfungsi</b>. Selepas semua dibuka, minta murid terangkan aliran tenaga: kaki → pedal → engkol → gear depan → rantai → gear belakang → roda.</div></aside>
+</section>
+
+<!-- ============ SLAID 7: SIMULASI GEAR ============ -->
+<section class="slide" data-sec="SP 2.2.1–2.2.2 Komponen">
+  <span class="tag in">SIMULASI · GEAR</span>
+  <h2 class="in" style="margin-bottom:22px">Ubah bilangan gigi gear. Perhatikan laju dan arah.</h2>
+  <div class="row" style="gap:40px;align-items:flex-start">
+    <div class="card in" style="padding:10px"><canvas width="1000" height="560" data-gears style="width:1000px;height:560px;display:block"></canvas></div>
+    <div class="col in" style="flex:1;gap:20px">
+      <div class="card" style="padding:22px 28px"><p class="small"><b class="c-or">Gear pemacu</b>: <span class="mono" data-g1v>20</span> gigi</p><input type="range" min="10" max="40" value="20" data-g1 style="width:100%;margin-top:16px"></div>
+      <div class="card" style="padding:22px 28px"><p class="small"><b class="c-te">Gear dipacu</b>: <span class="mono" data-g2v>40</span> gigi</p><input type="range" min="10" max="40" value="40" data-g2 style="width:100%;margin-top:16px"></div>
+      <button class="btn ghost" data-idler style="font-size:28px">＋ Tambah gear perantara</button>
+      <div class="card" data-gmsg style="padding:20px 26px;background:#FFF8E6"><p class="small" style="font-size:28px"></p></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 12 minit</h4><div>Konsep nisbah gear ialah pengayaan untuk menjelaskan cara gear berfungsi (SP 2.2.2).<br><b>Cabaran:</b> "Tetapkan gear supaya gear dipacu berpusing 2 kali lebih laju." (pemacu 40, dipacu 20)<br><b>Cabaran 2:</b> "Bagaimana nak dua gear berpusing arah sama?" (tambah gear perantara)</div></aside>
+</section>
+
+<!-- ============ SLAID 8: SIMULASI SESONDOL / ENGKOL ============ -->
+<section class="slide" data-sec="SP 2.2.1–2.2.2 Komponen">
+  <span class="tag in">SIMULASI · TUKAR JENIS GERAKAN</span>
+  <h2 class="in" style="margin-bottom:22px">Putaran → gerakan salingan</h2>
+  <div class="row" style="gap:40px;align-items:flex-start">
+    <div class="card in" style="padding:10px"><canvas width="1000" height="580" data-mech style="width:1000px;height:580px;display:block"></canvas></div>
+    <div class="col in" style="flex:1;gap:20px">
+      <div class="row" style="gap:14px"><button class="btn sel" data-mode="cam" style="font-size:28px;flex:1">Sesondol</button><button class="btn ghost" data-mode="crank" style="font-size:28px;flex:1">Engkol + gelongsor</button></div>
+      <div class="card" data-mechmsg style="padding:24px 28px;min-height:300px"></div>
+      <div class="card" style="padding:20px 28px"><p class="small"><b>Laju putaran</b></p><input type="range" min="0" max="100" value="45" data-mspeed style="width:100%"></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Sesondol (cam) dan engkol + gelongsor (crank + slider) ialah komponen dalam senarai DSKP 2.2.1.<br><b>Soalan:</b> "Di mana kamu pernah lihat gerakan naik-turun dari putaran?" (enjin kereta, mesin jahit, mainan automata).<br>Laraskan laju ke 0 untuk berhenti dan terangkan kedudukan.</div></aside>
+</section>
+
+<!-- ============ SLAID 9: SERET & LEPAS PRODUK ============ -->
+<section class="slide" data-sec="SP 2.2.1–2.2.2 Komponen">
+  <span class="tag in">AKTIVITI · SERET &amp; LEPAS</span>
+  <h2 class="in" style="margin-bottom:22px;max-width:1240px">Produk ini guna komponen mekanikal utama yang mana?</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:22px">
+      <div class="chip" data-ans="g">🚲 Basikal</div>
+      <div class="chip" data-ans="t">🪟 Bidai (naik-turun dengan tali)</div>
+      <div class="chip" data-ans="p">🪟 Tingkap nako</div>
+      <div class="chip" data-ans="b">🛼 Kasut roda</div>
+      <div class="chip" data-ans="g">🎣 Pemutar tali pancing</div>
+      <div class="chip" data-ans="g">🚪 Pintu pagar automatik</div>
+      <div class="chip" data-ans="p">✂️ Gunting</div>
+      <div class="chip" data-ans="b">🛒 Roda troli</div>
+    </div>
+    <div class="row" style="gap:20px">
+      <div class="bin" data-bin="g"><h3 class="c-or">⚙ Gear / rantai</h3></div>
+      <div class="bin" data-bin="t"><h3 class="c-te">◎ Takal / tali</h3></div>
+      <div class="bin" data-bin="p"><h3>⟋ Tuas / pautan</h3></div>
+      <div class="bin" data-bin="b"><h3 style="color:var(--steel)">◉ Galas</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:92px;gap:18px;align-items:center"><span class="pill" data-score>0 / 8</span><button class="btn ghost" data-reset style="font-size:28px">↺ Cuba lagi</button></div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Produk basikal, bidai, tingkap nako, kasut roda, pemutar tali pancing dan pintu pagar automatik ialah contoh dalam DSKP. Gunting dan roda troli ialah contoh tambahan guru.<br>Banyak produk guna lebih daripada satu komponen. Tanya: "Selain gear, apa lagi komponen dalam pintu pagar automatik?"</div></aside>
+</section>
+
+<!-- ============ SLAID 10: AKTIVITI KUMPULAN ============ -->
+<section class="slide" data-sec="SP 2.2.1–2.2.2 Komponen">
+  <span class="tag in">AKTIVITI KUMPULAN</span>
+  <h2 class="in" style="margin-bottom:26px">Tonton, bincang, ulas, bentang</h2>
+  <div class="row" style="align-items:flex-start;gap:50px">
+    <div class="col in" style="flex:1;gap:22px">
+      <div class="card" style="padding:24px 32px"><p class="small">1. Tonton video komponen mekanikal dalam produk sedia ada.<br>2. Pilih <b>satu produk</b>. Senaraikan komponen dan fungsinya.<br>3. Terangkan <b>aliran pergerakan</b> dari input ke output.<br>4. Bentang dalam <b>2 minit</b>.</p></div>
+      <div class="card" style="text-align:center;padding:22px">
+        <div class="timer" data-timer>15:00</div>
+        <div class="row" style="justify-content:center;gap:14px;margin-top:14px">
+          <button class="btn ghost" data-t="300">5 min</button><button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="900">15 min</button><button class="btn dark" data-tgo>▶ / ❚❚</button>
+        </div>
+      </div>
+    </div>
+    <div class="col in" style="align-items:center;flex:none;gap:18px">
+      <div id="wheelWrap"><canvas id="wheel" width="420" height="420"></canvas></div>
+      <div class="row" style="gap:14px"><button class="btn" data-spin>🎯 Putar</button><button class="btn ghost" data-editnames>✏️ Nama</button></div>
+      <div class="pill" data-winner style="min-width:380px;justify-content:center">Siapa bentang dulu?</div>
+    </div>
+  </div>
+  <div class="panel" id="namesPanel" style="right:120px;top:150px;width:620px;padding:28px">
+    <h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3>
+    <textarea rows="8" data-names></textarea>
+    <button class="btn" style="margin-top:16px" data-savenames>Simpan</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 40 minit</h4><div>Ikut Cadangan Aktiviti DSKP: tonton video komponen sistem mekanikal, (a) perbincangan kumpulan, (b) membuat ulasan, (c) membuat pembentangan. Murid juga boleh melayari laman sesawang berkaitan sistem mekanikal.<br>Klik ✏️ Nama untuk masukkan nama kumpulan sebenar.</div></aside>
+</section>
+
+<!-- ============ SLAID 11: PEMBAHAGI B ============ -->
+<section class="slide divider" data-sec="SP 2.2.3–2.2.5 Lakar &amp; analisis">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="col in" style="align-items:center"><div class="num">B</div><div class="dim">|←— 2.2.3 · 2.2.4 · 2.2.5 —→|</div></div>
+    <div class="col">
+      <h2 class="in">Lakar, analisis &amp; rumus</h2>
+      <p class="in">SP 2.2.3 Lakaran 3D komponen sistem mekanikal<br>SP 2.2.4 Analisis kesesuaian komponen<br>SP 2.2.5 Rumusan kekuatan dan kelemahan</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian B. Cadangan masa: 3 jam.</div></aside>
+</section>
+
+<!-- ============ SLAID 12: LAKARAN 3D BERPERINGKAT ============ -->
+<section class="slide" data-sec="SP 2.2.3–2.2.5 Lakar &amp; analisis">
+  <span class="tag in">SP 2.2.3</span>
+  <h2 class="in" style="margin-bottom:24px">Lakar gear dalam 3D, langkah demi langkah</h2>
+  <div class="row" style="gap:46px;align-items:flex-start">
+    <div class="card in" style="padding:0;width:980px;height:640px">
+      <svg viewBox="0 0 980 640" width="974" height="634" data-iso></svg>
+    </div>
+    <div class="col in" style="flex:1;gap:18px">
+      <div class="card" data-isomsg style="min-height:420px;padding:26px 30px"></div>
+      <div class="row" style="gap:14px"><button class="btn ghost" data-isoprev style="font-size:30px">◀</button><button class="btn" data-isonext style="flex:1">Langkah seterusnya ▶</button></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 30 minit</h4><div>Tunjuk setiap langkah, kemudian murid lakar di kertas A4 (lakaran 3D komponen sistem mekanikal produk yang dipilih). Galakkan lakaran <b>bermaklumat</b>: label komponen dan anak panah arah gerakan.</div></aside>
+</section>
+
+<!-- ============ SLAID 13: ANALISIS KESESUAIAN (SENARIO) ============ -->
+<section class="slide" data-sec="SP 2.2.3–2.2.5 Lakar &amp; analisis">
+  <span class="tag in">SP 2.2.4</span>
+  <h2 class="in" style="margin-bottom:24px">Komponen mana paling sesuai? Pilih dan justifikasikan.</h2>
+  <div class="in" data-scen>
+    <div class="row" data-stabs style="gap:14px;margin-bottom:26px"></div>
+    <div class="card" style="padding:28px 36px">
+      <p class="big" data-stext style="margin-bottom:22px"></p>
+      <div class="opts" data-sopts style="grid-template-columns:1fr 1fr 1fr"></div>
+      <p class="fb" data-sfb></p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 20 minit</h4><div>Senario ialah contoh guru. Selepas murid memilih, minta mereka <b>justifikasi</b> (TP5): kenapa komponen itu sesuai, kenapa yang lain kurang sesuai.<br>Kemudian murid analisis kesesuaian komponen produk pilihan kumpulan mereka.</div></aside>
+</section>
+
+<!-- ============ SLAID 14: KEKUATAN & KELEMAHAN ============ -->
+<section class="slide" data-sec="SP 2.2.3–2.2.5 Lakar &amp; analisis">
+  <span class="tag in">SP 2.2.5</span>
+  <h2 class="in" style="margin-bottom:26px">Rumus kekuatan &amp; kelemahan: rantai lawan tali sawat</h2>
+  <div class="in" style="display:grid;grid-template-columns:300px 1fr 1fr;gap:18px">
+    <div></div>
+    <div class="card" style="text-align:center;padding:20px;background:var(--ink);color:#fff"><h3 style="color:#fff">⛓ Gear + rantai</h3></div>
+    <div class="card" style="text-align:center;padding:20px;background:var(--teal);color:#fff"><h3 style="color:#fff">◎ Takal + tali sawat</h3></div>
+    <div class="card" style="padding:20px;display:flex;align-items:center"><h3 class="c-gr">Kekuatan</h3></div>
+    <div class="reveal" data-reveal><div class="cover">👆 Klik</div><div class="ans"><p class="small">Tidak tergelincir · kuat untuk beban berat · tahan lama</p></div></div>
+    <div class="reveal" data-reveal><div class="cover">👆 Klik</div><div class="ans"><p class="small">Senyap · ringan · murah · tidak perlu minyak pelincir</p></div></div>
+    <div class="card" style="padding:20px;display:flex;align-items:center"><h3 class="c-red">Kelemahan</h3></div>
+    <div class="reveal" data-reveal><div class="cover">👆 Klik</div><div class="ans"><p class="small">Bising · perlu minyak pelincir · boleh berkarat</p></div></div>
+    <div class="reveal" data-reveal><div class="cover">👆 Klik</div><div class="ans"><p class="small">Boleh tergelincir · tali haus dan longgar lama-kelamaan</p></div></div>
+    <div class="card" style="padding:20px;display:flex;align-items:center"><h3>Contoh</h3></div>
+    <div class="reveal" data-reveal><div class="cover">👆 Klik</div><div class="ans"><p class="small">Basikal, motosikal</p></div></div>
+    <div class="reveal" data-reveal><div class="cover">👆 Klik</div><div class="ans"><p class="small">Mesin basuh, mesin jahit</p></div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 20 minit</h4><div>Jadual ini contoh guru. Murid kemudian buat <b>rumusan kekuatan dan kelemahan</b> komponen sistem mekanikal produk pilihan mereka dalam jadual yang sama.<br>Minta murid teka dahulu sebelum klik setiap sel.</div></aside>
+</section>
+
+<!-- ============ SLAID 15: PEMBAHAGI C ============ -->
+<section class="slide divider" data-sec="SP 2.2.6–2.2.8 Tambah baik &amp; bina">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="col in" style="align-items:center"><div class="num">C</div><div class="dim">|←— 2.2.6 · 2.2.7 · 2.2.8 —→|</div></div>
+    <div class="col">
+      <h2 class="in">Tambah baik &amp; bina model</h2>
+      <p class="in">SP 2.2.6 Cadangan penambahbaikan<br>SP 2.2.7 Lakaran 3D berdasarkan cadangan<br>SP 2.2.8 Membina model mekanikal berfungsi</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian C. Cadangan masa: 3–4 jam (termasuk membina model).</div></aside>
+</section>
+
+<!-- ============ SLAID 16: SEBELUM / SELEPAS ============ -->
+<section class="slide" data-sec="SP 2.2.6–2.2.8 Tambah baik &amp; bina">
+  <span class="tag in">SP 2.2.6 · SP 2.2.7</span>
+  <h2 class="in" style="margin-bottom:24px">Contoh penambahbaikan: basikal satu gear → banyak gear</h2>
+  <div class="row" style="gap:46px;align-items:flex-start">
+    <div class="col in" style="align-items:center">
+      <div class="ba" data-ba>
+        <svg viewBox="0 0 860 560" width="860" height="560" style="position:absolute;inset:0" data-ba1></svg>
+        <div class="after"><svg viewBox="0 0 860 560" width="860" height="560" data-ba2></svg></div>
+        <span class="lab" style="left:16px">SEBELUM</span><span class="lab" style="right:16px">SELEPAS</span>
+        <div class="handle"></div>
+      </div>
+      <p class="small" style="margin-top:12px">Seret pemegang ⟷ untuk banding</p>
+    </div>
+    <div class="col in" style="flex:1;gap:20px">
+      <div class="card" style="padding:24px 30px"><h3 class="c-red" style="margin-bottom:8px">Masalah</h3><p class="small">Satu gear sahaja: sangat berat dikayuh ketika mendaki bukit.</p></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Cadangan penambahbaikan</div><div class="ans"><h3 class="c-gr" style="margin-bottom:8px">Cadangan</h3><p class="small">Tambah beberapa gear belakang berlainan saiz. Penunggang tukar gear besar untuk mendaki (ringan) dan gear kecil untuk jalan rata (laju).</p></div></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Contoh guru untuk SP 2.2.6. Tekankan cadangan datang daripada <b>pandangan murid</b> sendiri.<br>Selepas itu, setiap kumpulan tulis satu cadangan penambahbaikan untuk produk pilihan mereka dan hasilkan <b>lakaran 3D</b> berdasarkan cadangan itu (SP 2.2.7).</div></aside>
+</section>
+
+<!-- ============ SLAID 17: PROJEK MODEL BERFUNGSI ============ -->
+<section class="slide" data-sec="SP 2.2.6–2.2.8 Tambah baik &amp; bina">
+  <span class="tag in">SP 2.2.8 · PROJEK</span>
+  <h2 class="in" style="margin-bottom:24px">Bina model mekanikal berfungsi</h2>
+  <div class="row" style="gap:44px;align-items:flex-start">
+    <div class="col in" style="flex:1.45;gap:14px" data-checklist>
+      <button class="chk"><i>✓</i>Pilih produk &amp; kenal pasti komponen mekanikalnya</button>
+      <button class="chk"><i>✓</i>Tulis cadangan penambahbaikan</button>
+      <button class="chk"><i>✓</i>Hasilkan lakaran 3D bermaklumat</button>
+      <button class="chk"><i>✓</i>Kumpul bahan (kadbod, lidi, penutup botol, getah)</button>
+      <button class="chk"><i>✓</i>Bina model dan uji: adakah ia bergerak?</button>
+      <button class="chk"><i>✓</i>Sediakan laporan projek</button>
+      <span class="pill" data-chkcount style="align-self:flex-start">0 / 6 selesai</span>
+    </div>
+    <div class="card in" style="flex:.85;text-align:center;padding:24px">
+      <div class="timer" data-timer>40:00</div>
+      <div class="row" style="justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn ghost" data-t="900">15 min</button><button class="btn ghost" data-t="1800">30 min</button><button class="btn ghost" data-t="2400">40 min</button><button class="btn dark" data-tgo>▶ / ❚❚</button>
+      </div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 2–3 jam</h4><div>Cadangan Aktiviti DSKP: menghasilkan model mekanikal berfungsi dan laporan projek.<br>Senarai bahan ialah cadangan guru. Murid klik setiap langkah apabila siap. TP6: model berfungsi + cadangan penambahbaikan.</div></aside>
+</section>
+
+<!-- ============ SLAID 18: KUIZ ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">KUIZ AKHIR</span>
+  <div data-quiz class="in">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:18px"><span class="pill" data-qnum>Soalan 1 / 5</span><span class="pill" data-qscore>Markah: 0</span></div>
+    <h2 data-qtext style="font-size:60px;min-height:150px"></h2>
+    <div class="opts" data-qopts></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Boleh dijawab secara kelas (angkat tangan A/B/C/D) atau individu.</div></aside>
+</section>
+
+<!-- ============ SLAID 19: RUMUSAN ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">RUMUSAN</span>
+  <h2 class="in" style="margin-bottom:10px">Peta konsep 2.2</h2>
+  <div class="cm in" data-cm><svg width="1680" height="700" style="position:absolute;inset:0" data-cmlines></svg></div>
+  <button class="btn" data-cmbtn style="position:absolute;right:120px;top:92px">Tambah ▶</button>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tekan "Tambah ▶" dan minta murid teka nod seterusnya.</div></aside>
+</section>
+
+<!-- ============ SLAID 20: REFLEKSI ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">REFLEKSI</span>
+  <h2 class="in">Hari ini saya belajar…</h2>
+  <div class="card in" style="margin-bottom:36px"><p class="big" style="color:var(--ink2)">"…komponen mekanikal memindahkan dan mengawal tenaga melalui pergerakan, dan saya boleh menambah baik serta membina model berfungsi."</p></div>
+  <p class="in" style="font-weight:700;margin-bottom:18px">Sejauh mana kamu faham 2.2?</p>
+  <div class="row in" data-rate style="gap:28px">
+    <button class="btn ghost" style="font-size:78px;padding:8px 38px">😕</button>
+    <button class="btn ghost" style="font-size:78px;padding:8px 38px">🙂</button>
+    <button class="btn ghost" style="font-size:78px;padding:8px 38px">😃</button>
+    <button class="btn ghost" style="font-size:78px;padding:8px 38px">🤩</button>
+  </div>
+  <p class="fb in" data-ratefb></p>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div><b>Standard Prestasi 2.2:</b><ol><li>TP1 Mengetahui nama komponen mekanikal dan fungsinya yang terdapat dalam sesuatu produk</li><li>TP2 Menerangkan sistem mekanikal yang terdapat pada produk yang dipilih</li><li>TP3 Memberi contoh bagaimana komponen dalam sistem mekanikal berfungsi berdasarkan produk yang dipilih</li><li>TP4 Menganalisis fungsi komponen sistem mekanikal pada sesuatu produk</li><li>TP5 Memberi justifikasi kepada komponen sistem mekanikal yang dipilih</li><li>TP6 Membina model mekanikal berfungsi dan mencadangkan penambahbaikan</li></ol></div></aside>
+</section>
+
+<!-- ============ BAR KAWALAN ============ -->
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid">☰</button>
+  <button class="ctl main" id="bPrev" title="Sebelum">◀</button>
+  <span id="count">1/20</span>
+  <button class="ctl main" id="bNext" title="Seterusnya">▶</button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)">📝</button>
+  <button class="ctl" id="bSound" title="Bunyi">🔊</button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini">↺</button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)">⛶</button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+
+</div></div>
+
+<script>
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+const NS='http://www.w3.org/2000/svg';
+const INK='#0B2545',OR='#F25C05',BL='#1F6FB2',ST='#6B7A89',YE='#FFB703';
+
+/* === BUNYI === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊'};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').trim().slice(0,62)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}catch(e){}}
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.hot,input,textarea,.ba,canvas,.panel,.opt';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=original[cur];initSlide(slides[cur])};
+
+/* === LUKISAN SVG BANTUAN === */
+function gearPath(cx,cy,t,m,rot){const r=t*m/2,ro=r+m,rr=r-m*1.25,p=2*Math.PI/t;let d='';
+  for(let k=0;k<t;k++){const a=rot+k*p;const pts=[[rr,a],[ro,a+p*.15],[ro,a+p*.35],[rr,a+p*.5]];
+    pts.forEach(([R,A],j)=>{d+=(k===0&&j===0?'M':'L')+(cx+R*Math.cos(A)).toFixed(1)+' '+(cy+R*Math.sin(A)).toFixed(1)+' '})}
+  return d+'Z'}
+function drawBike(svg,opt={}){const multi=opt.multi;let s='';
+  s+=`<g fill="none" stroke="${INK}" stroke-width="10"><circle cx="230" cy="430" r="140"/><circle cx="760" cy="430" r="140"/></g>`;
+  s+=`<g fill="none" stroke="${BL}" stroke-width="3" opacity=".6">${[0,30,60,90,120,150].map(a=>`<line x1="${230+135*Math.cos(a*Math.PI/180)}" y1="${430+135*Math.sin(a*Math.PI/180)}" x2="${230-135*Math.cos(a*Math.PI/180)}" y2="${430-135*Math.sin(a*Math.PI/180)}"/><line x1="${760+135*Math.cos(a*Math.PI/180)}" y1="${430+135*Math.sin(a*Math.PI/180)}" x2="${760-135*Math.cos(a*Math.PI/180)}" y2="${430-135*Math.sin(a*Math.PI/180)}"/>`).join('')}</g>`;
+  s+=`<g stroke="${OR}" stroke-width="16" stroke-linecap="round" fill="none"><path d="M230 430 L395 430 L560 220 L330 220 Z"/><path d="M395 430 L300 200"/><path d="M560 220 L760 430"/><path d="M560 220 L640 140"/></g>`;
+  s+=`<path d="M600 125 L700 118 L740 130" stroke="${INK}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M710 120 l30 -6" stroke="${ST}" stroke-width="8" stroke-linecap="round"/>`;
+  s+=`<rect x="255" y="182" width="110" height="24" rx="12" fill="${INK}"/>`;
+  // rantai
+  s+=`<path d="M395 380 L760 402 M395 480 L760 458" stroke="${INK}" stroke-width="6" stroke-dasharray="10 5"/>`;
+  s+=`<path d="${gearPath(395,430,28,3.6,0)}" fill="${YE}" stroke="${INK}" stroke-width="4"/>`;
+  if(multi){[[36,'#cfe0f2'],[30,'#bcd3ec'],[24,'#a9c6e6'],[18,YE],[13,'#fff']].forEach(([t,c])=>s+=`<path d="${gearPath(760,430,t,2.6,0)}" fill="${c}" stroke="${INK}" stroke-width="3"/>`)}
+  else s+=`<path d="${gearPath(760,430,15,3.6,0)}" fill="${YE}" stroke="${INK}" stroke-width="4"/>`;
+  s+=`<circle cx="760" cy="430" r="14" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="395" cy="430" r="12" fill="${INK}"/>`;
+  s+=`<line x1="395" y1="430" x2="340" y2="520" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><rect x="300" y="512" width="70" height="20" rx="6" fill="${INK}"/>`;
+  svg.innerHTML=s}
+function heroSVG(svg){svg.innerHTML=`<g opacity=".9"><line x1="40" y1="600" x2="600" y2="600" stroke="${INK}" stroke-width="3"/><path d="M40 588v24M600 588v24" stroke="${INK}" stroke-width="3"/><text x="320" y="590" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="24" fill="${INK}">ø 560</text></g>
+  <circle cx="230" cy="260" r="190" fill="none" stroke="${BL}" stroke-width="2" stroke-dasharray="10 8"/>
+  <g data-spinA><path d="" fill="${OR}" stroke="${INK}" stroke-width="6"/></g><g data-spinB><path d="" fill="#fff" stroke="${INK}" stroke-width="6"/></g>
+  <circle cx="230" cy="260" r="22" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="425" cy="390" r="16" fill="${INK}"/>`;
+  const a=svg.querySelector('[data-spinA] path'),b=svg.querySelector('[data-spinB] path');let th=0;
+  (function loop(){if(!svg.isConnected)return;if(svg.closest('.slide.active')){th+=.008;a.setAttribute('d',gearPath(230,260,24,13,th));const al=Math.atan2(130,195);b.setAttribute('d',gearPath(425,390,12,13,-(th-al)*2+Math.PI+al))}requestAnimationFrame(loop)})()}
+
+/* === KLIK UNTUK DEDAH === */
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}})}
+/* === KAD IMBAS === */
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'))}
+
+/* === KAD KOMPONEN (11) === */
+const komp=[['⚙','Gear','Gear','Roda bergigi yang memindahkan putaran dan mengubah laju.','Basikal, jam, mesin basuh'],['⟋⟍','Pautan','Linkage','Batang yang disambung untuk memindahkan gerakan ke arah lain.','Tingkap nako, gunting'],['⊥','Tuil / tuas','Lever','Batang berayun pada fulkrum untuk mengurangkan daya.','Tuas brek, jongkang-jongket'],['◎','Takal','Pulley','Roda beralur dengan tali untuk mengangkat atau mengubah arah daya.','Bidai, tiang bendera'],['▭','Tali sawat','Belting','Tali gelung yang memindahkan putaran antara dua takal.','Mesin jahit, enjin kereta'],['◔','Sesondol','Cam','Bentuk berputar yang menolak pengikut naik dan turun.','Mainan automata, enjin'],['↻','Engkol','Crank','Lengan berputar yang menukar tolakan kepada putaran.','Pedal basikal, pemutar tali pancing'],['⇄','Gelongsor','Slider','Bahagian yang bergerak ke depan dan belakang dalam laluan.','Pintu gelongsor, omboh enjin'],['◉','Galas','Ball bearing','Bebola keluli yang mengurangkan geseran pada paksi.','Kasut roda, kipas, roda basikal'],['✚','Bindu','Chuck','Pencengkam yang memegang mata alat dengan kemas.','Gerudi elektrik'],['⛓','Rantai','Chain','Rangkaian pautan logam yang melilit sproket.','Basikal, motosikal']];
+function initKomp(root){const g=root.querySelector('[data-cgrid]');if(!g)return;const cols=[INK,BL,OR,'#3E5C76'];
+  g.innerHTML=komp.map((p,i)=>`<div class="flip"><div class="inner"><div class="face" style="background:${cols[i%4]};color:#fff"><div style="font:800 46px var(--mono);line-height:1">${p[0]}</div><div style="font:800 34px/1.1 var(--head);margin-top:8px">${p[1]}</div><div style="font:500 22px var(--mono);opacity:.85">${p[2]}</div></div><div class="face back"><div style="font:800 26px var(--head);margin-bottom:6px">${p[1]}</div><div style="font-size:23px;line-height:1.3">${p[3]}</div><div style="font:600 21px var(--mono);color:${OR};margin-top:6px">Cth: ${p[4]}</div></div></div></div>`).join('')+`<div class="card" style="display:flex;align-items:center;justify-content:center;text-align:center;background:${YE};padding:16px"><p style="font:800 30px/1.2 var(--head)">Senarai komponen ikut DSKP 2.2</p></div>`;
+  initFlip(g)}
+
+/* === SERET & LEPAS === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{const n=dd.querySelectorAll('.chip.ok').length;if(score)score.textContent=n===total?`${n} / ${total} 🎉 Hebat!`:`${n} / ${total} ✅`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd()};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;let left=parseInt(el.textContent)*60,run=null;
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=setInterval(()=>{if(!el.isConnected){clearInterval(run);return}left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,W=c.width,R=W/2,cols=[OR,BL,YE,INK,'#3E5C76','#2A9D4B'];x.clearRect(0,0,W,W);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(R,R);x.arc(R,R,R-8,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length];x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();
+    x.save();x.translate(R,R);x.rotate((a0+a1)/2);x.fillStyle=(i%cols.length===2)?INK:'#fff';x.font='700 '+(n>10?18:25)+'px IBM Plex Sans, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),R-26,9);x.restore()}
+  x.beginPath();x.arc(R,R,28,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n),seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;c.style.transition='none';void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent='🎉 '+names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === HOTSPOT (data-t / data-d) === */
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const hs=[...root.querySelectorAll('[data-hot]')];const seen=new Set();
+  const bike=root.querySelector('[data-bike]');if(bike)drawBike(bike);
+  hs.forEach((h,i)=>h.onclick=()=>{h.classList.add('seen');seen.add(i);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">KOMPONEN ${i+1}</span><h3 style="margin-bottom:14px">${h.dataset.t}</h3><p><b>Fungsi:</b> ${h.dataset.d}</p>`;
+    cnt.textContent=`${seen.size} / ${hs.length} komponen`+(seen.size===hs.length?' 🎉':'')})}
+
+/* === SIMULASI GEAR === */
+function initGears(root){const c=root.querySelector('[data-gears]');if(!c)return;const x=c.getContext('2d');let t1=20,t2=40,idler=false,th=0;const m=9;
+  const s1=root.querySelector('[data-g1]'),s2=root.querySelector('[data-g2]'),msg=root.querySelector('[data-gmsg] p'),ib=root.querySelector('[data-idler]');
+  function gear(cx,cy,t,rot,fill){const p=new Path2D(gearPath(cx,cy,t,m,rot));x.fillStyle=fill;x.fill(p);x.lineWidth=4;x.strokeStyle=INK;x.stroke(p);
+    x.beginPath();x.arc(cx,cy,14,0,7);x.fillStyle='#fff';x.fill();x.stroke();x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+(t*m/2-m*2)*Math.cos(rot),cy+(t*m/2-m*2)*Math.sin(rot));x.lineWidth=6;x.stroke()}
+  function arrow(cx,cy,r,dir,col){x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=5;x.beginPath();const a0=-2.3,a1=-0.9;x.arc(cx,cy,r,a0,a1,false);x.stroke();
+    const a=dir>0?a1:a0,px=cx+r*Math.cos(a),py=cy+r*Math.sin(a),tg=a+(dir>0?Math.PI/2:-Math.PI/2);x.beginPath();x.moveTo(px+14*Math.cos(tg),py+14*Math.sin(tg));x.lineTo(px+12*Math.cos(tg+2.4),py+12*Math.sin(tg+2.4));x.lineTo(px+12*Math.cos(tg-2.4),py+12*Math.sin(tg-2.4));x.fill();x.restore()}
+  function text(){const ratio=t2/t1;const sp=(t1/t2);const same=idler;
+    msg.innerHTML=`Nisbah gear = <b class="mono">${t2}:${t1}</b> = <b class="mono">${ratio.toFixed(2)}</b><br>Gear dipacu berpusing <b class="c-or">${sp.toFixed(2)} kali</b> bagi setiap 1 pusingan pemacu → ${sp>1.01?'<b>lebih laju</b>':sp<0.99?'<b>lebih perlahan</b> (tetapi lebih kuat)':'<b>sama laju</b>'}.<br>Arah: <b>${same?'SAMA':'BERTENTANGAN'}</b>${same?' (sebab ada gear perantara)':''}.`}
+  function upd(){t1=+s1.value;t2=+s2.value;root.querySelector('[data-g1v]').textContent=t1;root.querySelector('[data-g2v]').textContent=t2;text()}
+  s1.oninput=upd;s2.oninput=upd;ib.onclick=()=>{idler=!idler;ib.textContent=idler?'－ Buang gear perantara':'＋ Tambah gear perantara';text()};upd();
+  (function loop(){if(!c.isConnected)return;if(c.closest('.slide.active')){th+=.012;x.clearRect(0,0,1000,560);
+    const r1=t1*m/2,r2=t2*m/2,ti=12,ri=ti*m/2,cy=300;const cx1=0;let a1=th,ci=0,cx2,ai=0,a2;
+    if(idler){ci=cx1+r1+ri;ai=-a1*t1/ti+Math.PI;cx2=ci+ri+r2;a2=-ai*ti/t2+Math.PI}else{cx2=cx1+r1+r2;a2=-a1*t1/t2+Math.PI}
+    const L=cx1-r1-m,R=cx2+r2+m;x.save();x.translate(500-(L+R)/2,0);
+    gear(cx1,cy,t1,a1,OR);if(idler)gear(ci,cy,ti,ai,'#cfdcea');gear(cx2,cy,t2,a2,BL);
+    arrow(cx1,cy,r1+m+22,1,OR);arrow(cx2,cy,r2+m+22,idler?1:-1,BL);
+    x.font='600 26px IBM Plex Mono, monospace';x.fillStyle=INK;x.textAlign='center';x.fillText('PEMACU',cx1,cy+r1+m+50);x.fillText('DIPACU',cx2,cy+r2+m+50);if(idler)x.fillText('PERANTARA',ci,cy-ri-m-30);
+    x.restore()}requestAnimationFrame(loop)})()}
+
+/* === SIMULASI SESONDOL / ENGKOL === */
+function initMech(root){const c=root.querySelector('[data-mech]');if(!c)return;const x=c.getContext('2d');let mode='cam',th=0;const msg=root.querySelector('[data-mechmsg]'),sp=root.querySelector('[data-mspeed]');
+  const text={cam:'<h3 style="margin-bottom:10px">Sesondol (cam)</h3><p class="small">Sesondol berbentuk telur <b>berputar</b>. Bahagian yang menonjol menolak <b>pengikut</b> ke atas, kemudian ia jatuh semula. Putaran → gerakan <b class="c-or">naik-turun</b>.</p>',
+    crank:'<h3 style="margin-bottom:10px">Engkol + gelongsor</h3><p class="small">Engkol <b>berputar</b> dan menolak rod penyambung. Gelongsor bergerak <b class="c-or">ke depan dan ke belakang</b> dalam laluannya. Ini prinsip omboh dalam enjin.</p>'};
+  root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;root.querySelectorAll('[data-mode]').forEach(z=>z.className='btn '+(z===b?'sel':'ghost'));msg.innerHTML=text[mode];beep(true)});
+  msg.innerHTML=text.cam;
+  const camR=a=>90+70*Math.pow(Math.max(0,Math.cos(a)),2);
+  (function loop(){if(!c.isConnected)return;if(c.closest('.slide.active')){th+=(+sp.value)/2500;x.clearRect(0,0,1000,580);x.lineWidth=5;x.strokeStyle=INK;
+    if(mode==='cam'){const cx=500,cy=400;x.beginPath();for(let i=0;i<=120;i++){const a=i/120*2*Math.PI;const r=camR(a-th);const px=cx+r*Math.cos(a),py=cy+r*Math.sin(a);i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.fillStyle=OR;x.fill();x.stroke();
+      x.beginPath();x.arc(cx,cy,16,0,7);x.fillStyle='#fff';x.fill();x.stroke();
+      const top=camR(-Math.PI/2-th),fy=cy-top,RL=180;
+      x.fillStyle=ST;x.fillRect(452,140,24,90);x.fillRect(524,140,24,90);x.strokeRect(452,140,24,90);x.strokeRect(524,140,24,90);
+      x.fillStyle=BL;x.fillRect(482,fy-RL,36,RL);x.strokeRect(482,fy-RL,36,RL);x.beginPath();x.arc(500,fy-8,20,0,7);x.fillStyle='#fff';x.fill();x.stroke();
+      x.setLineDash([8,8]);x.strokeStyle=BL;x.beginPath();x.moveTo(530,cy-160-RL);x.lineTo(700,cy-160-RL);x.moveTo(530,cy-90-RL);x.lineTo(700,cy-90-RL);x.stroke();x.setLineDash([]);
+      x.strokeStyle=OR;x.beginPath();x.moveTo(690,cy-160-RL+6);x.lineTo(690,cy-90-RL-6);x.stroke();x.font='600 24px IBM Plex Mono, monospace';x.fillStyle=INK;x.fillText('jarak naik-turun',710,cy-125-RL+8);
+      x.fillText('PENGIKUT',570,fy-40);x.fillText('SESONDOL',620,cy+150)}
+    else{const cx=250,cy=300,R=110,L=330;const px=cx+R*Math.cos(th),py=cy+R*Math.sin(th);const sx=px+Math.sqrt(L*L-Math.pow(py-cy,2));
+      x.fillStyle='#cfdcea';x.fillRect(470,255,470,90);x.strokeRect(470,255,470,90);
+      x.beginPath();x.arc(cx,cy,R+18,0,7);x.setLineDash([6,8]);x.strokeStyle=BL;x.stroke();x.setLineDash([]);x.strokeStyle=INK;
+      x.lineWidth=22;x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.strokeStyle=OR;x.stroke();
+      x.lineWidth=14;x.beginPath();x.moveTo(px,py);x.lineTo(sx,cy);x.strokeStyle=INK;x.stroke();x.lineCap='butt';x.lineWidth=5;
+      x.fillStyle=BL;x.fillRect(sx-10,262,140,76);x.strokeRect(sx-10,262,140,76);
+      [[cx,cy],[px,py],[sx,cy]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,12,0,7);x.fillStyle='#fff';x.fill();x.stroke()});
+      const xmin=cx+L-R-10,xmax=cx+L+R-10;x.strokeStyle=OR;x.beginPath();x.moveTo(xmin,430);x.lineTo(xmax+140,430);x.stroke();
+      x.font='600 24px IBM Plex Mono, monospace';x.fillStyle=INK;x.fillText('ENGKOL',cx-60,cy+175);x.fillText('ROD',px+(sx-px)/2-20,cy-90);x.fillText('GELONGSOR',xmin+60,470)}
+  }requestAnimationFrame(loop)})()}
+
+/* === LAKARAN 3D BERPERINGKAT === */
+const isoSteps=[['Langkah 1: Paksi isometri','Lukis garisan menegak dan dua garisan condong <b>30°</b> sebagai panduan.'],['Langkah 2: Silinder asas','Lukis <b>elips</b> atas dan bawah, kemudian sambung dengan dua garisan menegak.'],['Langkah 3: Gigi gear','Tambah gigi di sekeliling elips atas dan turunkan tepinya.'],['Langkah 4: Lubang paksi','Lukis elips kecil di tengah untuk lubang aci (paksi).'],['Langkah 5: Maklumat','Tambah <b>label</b>, <b>ukuran</b> dan <b>anak panah arah putaran</b> supaya lakaran bermaklumat.']];
+function initIso(root){const svg=root.querySelector('[data-iso]');if(!svg)return;const msg=root.querySelector('[data-isomsg]');let k=0;
+  const cx=470,cy=300,rx=210,ry=105,h=110;
+  let teeth='';for(let i=0;i<20;i++){const a=i/20*2*Math.PI,a2=a+Math.PI/40;const p=(A,R)=>[cx+R*rx/210*Math.cos(A),cy+R*ry/210*Math.sin(A)];const [x1,y1]=p(a,210),[x2,y2]=p(a,240),[x3,y3]=p(a2+Math.PI/40,240),[x4,y4]=p(a2+Math.PI/40,210);teeth+=`<path d="M${x1} ${y1}L${x2} ${y2}L${x3} ${y3}L${x4} ${y4}" fill="${YE}" stroke="${INK}" stroke-width="3"/>`;if(Math.sin(a)>0.05)teeth+=`<path d="M${x2} ${y2}v${h}M${x3} ${y3}v${h}" stroke="${INK}" stroke-width="2"/>`}
+  svg.innerHTML=`<g data-l="0" stroke="${BL}" stroke-width="3" stroke-dasharray="12 8"><line x1="${cx}" y1="60" x2="${cx}" y2="600"/><line x1="${cx}" y1="${cy+60}" x2="${cx-430}" y2="${cy+60+248}"/><line x1="${cx}" y1="${cy+60}" x2="${cx+430}" y2="${cy+60+248}"/><text x="${cx+150}" y="${cy+160}" fill="${BL}" stroke="none" font-family="IBM Plex Mono, monospace" font-size="26">30°</text><text x="${cx-215}" y="${cy+160}" fill="${BL}" stroke="none" font-family="IBM Plex Mono, monospace" font-size="26">30°</text></g>
+  <g data-l="1"><path d="M${cx-rx} ${cy} v${h} A${rx} ${ry} 0 0 0 ${cx+rx} ${cy+h} v${-h}" fill="#cfdcea" stroke="${INK}" stroke-width="5"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" stroke="${INK}" stroke-width="5"/></g>
+  <g data-l="2">${teeth}<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${YE}" stroke="${INK}" stroke-width="4"/></g>
+  <g data-l="3"><ellipse cx="${cx}" cy="${cy}" rx="50" ry="25" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M${cx-50} ${cy} v40 M${cx+50} ${cy} v40" stroke="${INK}" stroke-width="3"/></g>
+  <g data-l="4" font-family="IBM Plex Mono, monospace" font-size="26" fill="${INK}"><path d="M${cx-rx} ${cy-150}h${2*rx}M${cx-rx} ${cy-165}v30M${cx+rx} ${cy-165}v30" stroke="${OR}" stroke-width="4"/><text x="${cx}" y="${cy-172}" text-anchor="middle">ø 120 mm</text>
+    <path d="M${cx+rx+50} ${cy}v${h}M${cx+rx+35} ${cy}h30M${cx+rx+35} ${cy+h}h30" stroke="${OR}" stroke-width="4"/><text x="${cx+rx+70}" y="${cy+h/2+8}">20 mm</text>
+    <path d="M${cx-140} ${cy-70} q140 -70 280 0" fill="none" stroke="${OR}" stroke-width="6"/><path d="M${cx+140} ${cy-70} l-30 -2 l14 -22z" fill="${OR}"/>
+    <line x1="${cx+40}" y1="${cy}" x2="${cx+260}" y2="${cy+260}" stroke="${INK}" stroke-width="2"/><text x="${cx+268}" y="${cy+276}">lubang aci</text>
+    <line x1="${cx-300}" y1="${cy-40}" x2="${cx-232}" y2="${cy-20}" stroke="${INK}" stroke-width="2"/><text x="${cx-450}" y="${cy-48}">20 gigi</text></g>`;
+  const show=()=>{svg.querySelectorAll('[data-l]').forEach(g=>{const l=+g.dataset.l;g.style.transition='opacity .4s';g.style.opacity=l<=k?1:0});const s=isoSteps[k];msg.innerHTML=`<span class="tag" style="margin-bottom:14px">${k+1} / ${isoSteps.length}</span><h3 style="margin-bottom:12px">${s[0]}</h3><p class="small">${s[1]}</p>`;
+    root.querySelector('[data-isonext]').textContent=k<isoSteps.length-1?'Langkah seterusnya ▶':'Lengkap ✅'};
+  root.querySelector('[data-isonext]').onclick=()=>{if(k<isoSteps.length-1){k++;beep(true);show()}};root.querySelector('[data-isoprev]').onclick=()=>{if(k>0){k--;show()}};show()}
+
+/* === SENARIO ANALISIS KESESUAIAN === */
+const scen=[{t:'Bidai',q:'Bidai tingkap perlu dinaikkan dengan menarik tali ke bawah.',o:['Takal','Sesondol','Bindu'],a:0,w:['Takal mengubah arah daya: tarik ke bawah, bidai naik ke atas.','Sesondol untuk gerakan naik-turun berulang, bukan untuk mengangkat bidai.','Bindu hanya mencengkam mata alat.']},
+ {t:'Kasut roda',q:'Roda kasut roda mesti berputar dengan licin dan laju.',o:['Rantai','Galas','Tuas'],a:1,w:['Rantai memindahkan putaran antara dua gear, tidak mengurangkan geseran.','Galas mengurangkan geseran pada paksi roda, jadi roda berputar licin.','Tuas untuk mengurangkan daya, bukan untuk putaran licin.']},
+ {t:'Gerudi',q:'Mata gerudi mesti dipegang kemas semasa berputar laju.',o:['Bindu','Takal','Gelongsor'],a:0,w:['Bindu mencengkam mata gerudi dengan kemas di tengah paksi.','Takal untuk tali, tidak memegang mata alat.','Gelongsor bergerak lurus, tidak mencengkam.']}];
+function initScen(root){const z=root.querySelector('[data-scen]');if(!z)return;const tabs=z.querySelector('[data-stabs]'),T=z.querySelector('[data-stext]'),O=z.querySelector('[data-sopts]'),F=z.querySelector('[data-sfb]');
+  tabs.innerHTML=scen.map((s,i)=>`<button class="btn ${i?'ghost':'sel'}" data-si="${i}" style="font-size:30px">Senario ${i+1}: ${s.t}</button>`).join('');
+  const show=i=>{const s=scen[i];tabs.querySelectorAll('button').forEach((b,j)=>b.className='btn '+(j===i?'sel':'ghost'));T.innerHTML='🛠 '+s.q;F.textContent='';
+    O.innerHTML=s.o.map((o,k)=>`<button class="opt"><b>${'ABC'[k]}</b>${o}</button>`).join('');
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{O.querySelectorAll('.opt').forEach(q=>q.classList.remove('right','wrong'));const ok=k===s.a;b.classList.add(ok?'right':'wrong');beep(ok);F.innerHTML=(ok?'✅ ':'❌ ')+s.w[k]})};
+  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>show(+b.dataset.si));show(0)}
+
+/* === SEBELUM/SELEPAS === */
+function initBA(root){const ba=root.querySelector('[data-ba]');if(!ba)return;
+  const b1=ba.querySelector('[data-ba1]'),b2=ba.querySelector('[data-ba2]');
+  [b1,b2].forEach((s,i)=>{const g=document.createElementNS(NS,'g');s.innerHTML=`<rect width="860" height="560" fill="${i?'#E6F4EA':'#fff'}"/>`;const inner=document.createElementNS(NS,'svg');inner.setAttribute('viewBox','0 40 1000 620');inner.setAttribute('width','860');inner.setAttribute('height','520');inner.setAttribute('y','30');s.appendChild(inner);drawBike(inner,{multi:!!i})});
+  const after=ba.querySelector('.after'),h=ba.querySelector('.handle');
+  const set=e=>{const r=ba.getBoundingClientRect();let p=(e.clientX-r.left)/r.width*100;p=Math.max(2,Math.min(98,p));after.style.clipPath=`inset(0 0 0 ${p}%)`;h.style.left=p+'%'};
+  ba.onpointerdown=e=>{ba.setPointerCapture(e.pointerId);set(e);ba.onpointermove=set};ba.onpointerup=()=>ba.onpointermove=null}
+
+/* === SENARAI SEMAK === */
+function initCheck(root){const l=root.querySelector('[data-checklist]');if(!l)return;const items=[...l.querySelectorAll('.chk')],c=l.querySelector('[data-chkcount]');
+  const upd=()=>{const n=items.filter(i=>i.classList.contains('on')).length;c.textContent=`${n} / ${items.length} selesai`+(n===items.length?' 🎉':'')};
+  items.forEach(i=>i.onclick=()=>{i.classList.toggle('on');if(i.classList.contains('on'))beep(true);upd()});upd()}
+
+/* === KUIZ AKHIR === */
+const quiz=[
+ {q:'Reka bentuk mekanikal ialah proses kawalan dan … melalui pergerakan mekanikal.',o:['pemindahan tenaga','penyimpanan air','penghasilan cahaya','pengaliran arus elektrik'],a:0,w:'DSKP: proses kawalan dan pemindahan tenaga melalui pergerakan mekanikal.'},
+ {q:'Komponen yang mengurangkan geseran supaya roda kasut roda berputar licin ialah…',o:['Bindu','Sesondol','Galas','Pautan'],a:2,w:'Galas (ball bearing) mengurangkan geseran pada paksi.'},
+ {q:'Gear pemacu 20 gigi memacu gear 40 gigi. Gear dipacu akan…',o:['berpusing 2 kali lebih laju','berpusing separuh laju','tidak bergerak','berpusing arah yang sama'],a:1,w:'40 gigi ÷ 20 gigi = 2, jadi gear dipacu berpusing ½ kali setiap pusingan.'},
+ {q:'Komponen yang menukar putaran kepada gerakan naik-turun ialah…',o:['Sesondol','Rantai','Takal','Galas'],a:0,w:'Sesondol (cam) menolak pengikut naik dan turun.'},
+ {q:'Bidai dinaikkan dengan menarik tali. Komponen utamanya ialah…',o:['Gear','Takal','Engkol','Bindu'],a:1,w:'Takal mengubah arah daya tarikan tali.'}];
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${'ABCD'[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.innerHTML=(ok?'✅ ':'❌ ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-or">${sc} / ${quiz.length}</span> ${sc===5?'🏆':sc>=3?'👍':'💪'}`;O.innerHTML='';F.textContent=sc===5?'Cemerlang! Kamu kuasai 2.2.':sc>=3?'Bagus! Ulang kaji bahagian yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='↺ Ulang kuiz';N.onclick=()=>initQuiz(root)}};show()}
+
+/* === PETA KONSEP === */
+const cmNodes=[[620,10,440,'Reka Bentuk Mekanikal',null,YE],[40,210,500,'A · Komponen & fungsi',0],[590,210,500,'B · Lakar, analisis & rumus',0],[1140,210,500,'C · Tambah baik & bina',0],
+ [40,420,500,'Gear · rantai · takal · tuas · sesondol · engkol · galas…',1],[590,420,500,'Lakaran 3D · kesesuaian · kekuatan & kelemahan',2],[1140,420,500,'Cadangan · lakaran baharu · model berfungsi',3]];
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');cm.querySelectorAll('.node').forEach(n=>n.remove());svg.innerHTML='';
+  const els=cmNodes.map(([x,y,w,t,p,bg])=>{const d=document.createElement('div');d.className='node';d.style.cssText=`left:${x}px;top:${y}px;width:${w}px`+(bg?`;background:${bg};font-size:36px`:'');d.textContent=t;cm.appendChild(d);return d});
+  els[0].classList.add('on');let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=cmNodes[k][4];el.classList.add('on');
+    if(p!==null){const a=els[p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="4" stroke-dasharray="14 8"/><circle cx="${x2}" cy="${y2}" r="7" fill="${OR}"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✅'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa! Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba terangkan kepada kawan kamu.','Luar biasa! Kamu sedia membina model sendiri. 🚀'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background=YE;fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN SETIAP SLAID === */
+function initMisc(root){const h=root.querySelector('[data-hero]');if(h)heroSVG(h);const bm=root.querySelector('[data-bike-mini]');if(bm){bm.setAttribute('viewBox','40 80 900 500');drawBike(bm)}}
+function initSlide(s){[initMisc,initReveal,initFlip,initKomp,initDD,initTimer,initWheel,initHot,initGears,initMech,initIso,initScen,initBA,initCheck,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h0=parseInt(location.hash.slice(1));go(h0>0?h0-1:0);
+</script>
+</body>
+</html>

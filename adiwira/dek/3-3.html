@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TnD T1 3.3: Membangunkan Permainan Digital Interaktif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* === TOKEN REKA BENTUK === */
+:root{
+  --paper:#F7F8FA; --paper2:#E6EAF2; --ink:#1F2544; --ink2:#4A5175;
+  --orange:#FF8C1A; --teal:#9966FF; --yellow:#FFBF00; --red:#E5484D; --green:#2FA35A; --blue:#4C97FF;
+  --events:#FFBF00; --motion:#4C97FF; --looks:#9966FF; --control:#FFAB19; --var:#FF8C1A; --sensing:#5CB1D6; --sound:#CF63CF;
+  --blueText:#2563D6; --purpleText:#7445E0;
+  --head:'Baloo 2','Segoe UI',system-ui,sans-serif;
+  --body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono',Consolas,monospace;
+  --r:22px; --shadow:0 8px 0 rgba(31,37,68,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0f172a;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden;
+  background-image:radial-gradient(circle at 1px 1px, rgba(31,37,68,.10) 2px, transparent 0);background-size:48px 48px}
+.slide{position:absolute;inset:0;padding:90px 120px 130px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease, transform .45s ease;transform:translateX(40px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .6s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{display:inline-block;font:700 28px var(--body);letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--yellow);padding:8px 22px;border-radius:999px;margin-bottom:22px}
+h1{font:800 120px/1.0 var(--head);letter-spacing:-.02em}
+h2{font:800 76px/1.05 var(--head);letter-spacing:-.015em;margin-bottom:36px;max-width:1600px}
+h3{font:800 44px/1.15 var(--head)}
+p,li{font-size:38px;line-height:1.4}
+.big{font-size:46px}.small{font-size:32px}
+.hl{background:linear-gradient(transparent 58%,var(--yellow) 58%);padding:0 6px}
+.c-or{color:var(--orange)}.c-te{color:var(--teal)}.c-red{color:var(--red)}.c-gr{color:var(--green)}
+
+/* === KOMPONEN ASAS === */
+.card{background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:36px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:28px}
+.btn{font:700 34px var(--body);border:4px solid var(--ink);background:var(--yellow);color:var(--ink);border-radius:999px;padding:16px 40px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 30px var(--body);padding:10px 26px;border-radius:999px;border:3px solid var(--ink);background:#fff}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:30px 36px;background:rgba(255,255,255,.6);cursor:pointer;min-height:120px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 34px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(-45deg,#fff,#fff 18px,var(--paper2) 18px,var(--paper2) 36px)}
+.reveal.open{border-style:solid;background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:30px 36px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+.flip .hint{position:absolute;right:24px;bottom:16px;font-size:24px;opacity:.7}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:20px;min-height:110px}
+.chip{font:600 31px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:20px;padding:16px 24px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:520px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.chip.ok{background:#DDF5E3;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:24px;min-height:330px;display:flex;flex-direction:column;gap:16px;transition:background .2s}
+.bin.over{background:rgba(255,194,51,.35)}
+.bin h3{display:flex;align-items:center;gap:14px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === PADANAN === */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:26px 160px;position:relative}
+.m-item{font:700 36px var(--body);background:#fff;border:4px solid var(--ink);border-radius:22px;padding:22px 30px;box-shadow:var(--shadow);display:flex;align-items:center;gap:18px;cursor:pointer;position:relative;z-index:2}
+.m-item.sel{background:var(--yellow)}
+.m-item.done{background:#DDF5E3;border-color:var(--green);cursor:default}
+.m-item .emo{font-size:52px}
+#matchSvg{position:absolute;inset:0;pointer-events:none;z-index:1}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:70px;height:70px;border-radius:50%;background:var(--orange);border:5px solid #fff;box-shadow:0 0 0 4px var(--ink);font:800 34px var(--head);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--teal);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(255,107,26,.6)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 26px rgba(255,107,26,0)}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(255,107,26,0)}}
+
+/* === PILIHAN JAWAPAN (KUIZ) === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{font:600 34px/1.3 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:22px 28px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.opt.right{background:#DDF5E3;border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:#FCE1E4;border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 34px var(--body);min-height:50px;margin-top:22px}
+
+/* === BAR KAWALAN (DI LUAR KANDUNGAN, DALAM PENTAS) === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:18px;padding:0 40px;z-index:50}
+#bar .ctl{width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink)}
+#bar .ctl.main{width:84px;height:84px;background:var(--ink);color:#fff;font-size:38px}
+#prog{flex:1;height:14px;background:rgba(31,37,68,.12);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--body);min-width:110px;text-align:center}
+.secLabel{font:700 26px var(--body);color:var(--ink2);min-width:330px}
+
+/* === PANEL (MENU / NOTA GURU / RODA) === */
+.panel{position:absolute;z-index:80;background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:760px;max-height:820px;overflow:auto;padding:28px}
+#menu button{display:block;width:100%;text-align:left;font:600 28px var(--body);border:none;background:none;padding:12px 16px;border-radius:14px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:760px;padding:32px 36px;background:#FFFBE6}
+#notes h4{font:800 34px var(--head);margin-bottom:12px}
+#notes div{font-size:28px;line-height:1.45}
+#notes li{font-size:28px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA === */
+.timer{font:800 170px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+
+/* === RODA PUTAR === */
+#wheelWrap{position:relative;width:440px;height:440px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--ink)}
+#wheel{width:440px;height:440px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:700px}
+.node{position:absolute;padding:20px 28px;border:4px solid var(--ink);border-radius:24px;background:#fff;font:700 32px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.on{opacity:1;transform:none}
+
+/* === GELANGSAR === */
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;border-radius:99px;background:var(--paper2);border:3px solid var(--ink);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:64px;border-radius:50%;background:var(--orange);border:5px solid var(--ink);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:56px;height:56px;border-radius:50%;background:var(--orange);border:5px solid var(--ink);cursor:pointer}
+.ba{position:relative;width:860px;height:560px;border:4px solid var(--ink);border-radius:var(--r);overflow:hidden;background:#fff;touch-action:none}
+.ba .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.ba .handle{position:absolute;top:0;bottom:0;left:50%;width:8px;margin-left:-4px;background:var(--ink);cursor:ew-resize}
+.ba .handle:after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:var(--yellow);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:36px}
+.ba .lab{position:absolute;top:18px;font:700 28px var(--body);background:var(--ink);color:#fff;padding:6px 18px;border-radius:999px}
+
+/* === PEMBAHAGI BAHAGIAN === */
+.divider{background:var(--ink);color:#fff;background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.08) 2px, transparent 0);background-size:48px 48px}
+.divider .num{font:800 360px/0.8 var(--head);color:var(--orange)}
+.divider h2{color:#fff;font-size:100px}
+.divider p{color:#C9D3EA}
+/* === TEMA 3.3: BLOK KOD === */
+h1{font:800 116px/1.02 var(--head)}
+h2{font:800 72px/1.08 var(--head)}
+h3{font:800 44px/1.15 var(--head)}
+.tag{background:var(--events);color:var(--ink);border-radius:30px 30px 10px 10px/22px 22px 10px 10px;padding:14px 26px 8px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.14);letter-spacing:.05em}
+.c-bl{color:var(--blueText)}.c-pu{color:var(--purpleText)}
+.hl{background:linear-gradient(transparent 58%,#FFE08A 58%)}
+#prog i{background:var(--blue)}
+.divider{background:var(--ink)}
+.divider .num{color:var(--events);font-size:250px}
+.divider .stack{transform:rotate(-4deg)}
+.btn{background:var(--events)}
+.card{border-width:4px}
+/* --- blok gaya pengaturcaraan blok (takuk & tab dilukis CSS) --- */
+.blk{--c:var(--control);--slot:var(--paper);position:relative;display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font:700 30px/1.15 var(--body);color:var(--ink);background:var(--c);padding:14px 22px;border-radius:10px;min-height:64px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.16);text-align:left}
+.blk::before{content:"";position:absolute;left:24px;top:0;width:44px;height:9px;background:var(--slot);border-radius:0 0 10px 10px}
+.blk::after{content:"";position:absolute;left:24px;bottom:-9px;width:44px;height:10px;background:var(--c);border-radius:0 0 10px 10px;z-index:1}
+.blk.hat{border-radius:40px 40px 10px 10px/28px 28px 10px 10px;padding-top:24px}
+.blk.hat::before{display:none}
+.blk.cap::after{display:none}
+.ev{--c:var(--events)}.mo{--c:var(--motion)}.lo{--c:var(--looks);color:#fff}.ct{--c:var(--control)}.va{--c:var(--var)}.se{--c:var(--sensing)}.so{--c:var(--sound);color:#fff}
+.card .blk,.m-item .blk,.bg-w .blk{--slot:#fff}
+.v{display:inline-block;background:#fff;color:var(--ink);border-radius:999px;padding:1px 14px;font-weight:700;min-width:44px;text-align:center}
+.bool{display:inline-block;background:var(--sensing);color:var(--ink);padding:2px 24px;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.bool.op{background:#59C059}
+.mini{display:inline-block;border-radius:8px;padding:2px 12px;background:var(--c);color:var(--ink)}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:40px;padding:0 8px;background:#fff;border:3px solid var(--ink);border-radius:8px;box-shadow:0 3px 0 var(--ink);font:800 24px var(--body)}
+.stack{display:flex;flex-direction:column;align-items:flex-start}
+.stack>.blk,.stack>.cblk{margin:0}
+.cblk{--c:var(--control);display:flex;flex-direction:column;align-items:flex-start}
+.cblk>.blk{border-bottom-left-radius:0}
+.cblk>.blk::after{left:52px}
+.cin{border-left:28px solid var(--c);min-height:46px;min-width:240px;display:flex;flex-direction:column;align-items:flex-start;padding:0}
+.cin>.blk::before{background:var(--slot,var(--paper))}
+.cfoot{height:30px;width:240px;background:var(--c);border-radius:0 0 10px 10px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.16);position:relative}
+.cfoot.mid{border-radius:0;box-shadow:none;width:auto;height:auto;padding:8px 22px;font:700 30px var(--body);min-width:240px}
+.code{font:600 36px/1.45 var(--mono);background:#fff;border:4px solid var(--ink);border-radius:18px;padding:22px 30px;white-space:pre;color:var(--ink);text-align:left}
+.code .kw{color:var(--purpleText)}.code .st{color:#1D8A4A}.code .nm{color:#C2410C}
+.code .err{background:#FDE2E3;border-bottom:4px wavy var(--red);border-radius:4px}
+.code .okk{background:#D9F4E2;border-radius:4px}
+/* stack dekoratif tajuk */
+.deco{transform:rotate(-3deg)}
+/* --- hotspot kategori --- */
+.cats{display:flex;flex-direction:column;gap:12px}
+.cat{display:flex;align-items:center;gap:22px;font:700 32px var(--body)}
+.cat .dot{width:54px;height:54px;border-radius:50%;background:var(--c);border:3px solid rgba(0,0,0,.15);flex:none}
+.cat .hot{position:relative;width:62px;height:62px;font-size:30px;margin-left:auto;flex:none}
+.cat i{font-weight:400;color:var(--ink2);font-size:28px}
+/* --- simulasi pemboleh ubah --- */
+.mon{display:flex;align-items:center;gap:16px;background:#fff;border:4px solid var(--ink);border-radius:16px;padding:12px 22px;font:700 34px var(--body)}
+.mon b{background:var(--var);color:var(--ink);border-radius:12px;padding:2px 20px;font:800 64px/1 var(--head);min-width:120px;text-align:center}
+.glow{outline:6px solid var(--events);outline-offset:4px;animation:pop .45s}
+@keyframes pop{50%{transform:scale(1.05)}}
+/* --- simulasi susun blok --- */
+.simwrap{display:flex;gap:30px;align-items:flex-start}
+.palette,.script{background:#fff;border:4px solid var(--ink);border-radius:20px;padding:18px 20px 24px;display:flex;flex-direction:column;align-items:flex-start}
+.palette{width:610px;gap:10px}
+.script{width:630px;min-height:600px;gap:0;background-color:#fff;background-image:radial-gradient(circle at 1px 1px,rgba(31,37,68,.13) 2px,transparent 0);background-size:30px 30px}
+.palette h3,.script h3{font-size:32px;margin-bottom:6px}
+.pal,.sb{border:none;background:none;padding:0;text-align:left;display:block}
+.pal .blk,.sb .blk{font-size:27px;min-height:54px;padding:9px 16px;gap:4px 8px}
+.pal .blk.hat,.sb .blk.hat{padding-top:22px}
+.pal.used{opacity:.25;pointer-events:none}
+.pal:hover .blk,.sb:hover .blk{filter:brightness(1.07)}
+.palette .blk,.script .blk{--slot:#fff}
+.sb .blk::before{background:#fff}
+.script .ph{font-size:30px;color:var(--ink2);margin-top:10px}
+.script .cblk{margin:0}
+.minist{width:440px;height:360px;border:4px solid var(--ink);border-radius:18px;background:#EAF3FF;display:block}
+.simctl{display:flex;gap:12px;margin-top:14px;align-items:center}
+.simctl .btn{padding:12px 22px;font-size:30px}
+.simmsg{font:700 29px/1.35 var(--body);margin-top:14px;min-height:120px;background:#fff;border:3px dashed var(--ink2);border-radius:16px;padding:12px 16px;width:440px}
+/* --- pemburu ralat --- */
+.bug{display:none}.bug.cur{display:block}
+.bug .fix{visibility:hidden;margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bug.t-ok .fix{visibility:visible}
+.fix .opt{width:100%;font-size:28px;padding:10px 18px;gap:12px}.fix .opt b{width:44px;height:44px;font-size:24px}
+.symp{font-size:32px;margin-top:12px}
+.bug .card .blk{font-size:27px;min-height:52px;padding:8px 16px}.bug .card .blk.hat{padding-top:20px}.bug .cfoot{height:24px}
+.lbl{display:inline-block;font:700 26px var(--body);background:var(--ink);color:#fff;border-radius:999px;padding:4px 18px;margin-bottom:12px}
+.typebtn{width:100%;font-size:34px}
+/* --- rantai pengujian --- */
+.chain{display:flex;align-items:center;gap:14px}
+.chain .box{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:22px 20px;text-align:center;font:700 32px/1.2 var(--body);width:270px;box-shadow:var(--shadow)}
+.chain .box .e{font-size:60px;display:block;margin-bottom:8px}
+.chain .ar{font:800 60px var(--head);color:var(--ink2)}
+/* edit mode: papar semua */
+body.editing .node{opacity:1;transform:none}
+body.editing .step,body.editing .ch{opacity:1!important}
+body.editing .bug{display:block;margin-bottom:20px}
+body.editing .bug .fix{visibility:visible}
+/* cetakan tambahan (tidak ubah addon) */
+@media print{
+  #printArea .blk::before,#printArea .blk::after{display:none!important}
+  #printArea .blk{display:inline-block!important;padding:1mm 3mm!important;margin:.6mm 0!important;border-radius:2mm!important;min-height:0!important;font-size:10pt!important;color:#000!important}
+  #printArea .stack,#printArea .cin{display:block!important}
+  #printArea .cin{border-left:4mm solid var(--control)!important;padding-left:1mm!important}
+  #printArea .cfoot{display:none!important}
+  #printArea .code{font:9.5pt/1.4 var(--mono)!important;white-space:pre-wrap!important;border:1px solid #444!important;padding:2mm 3mm!important}
+  #printArea .bug{display:block!important;border-top:1px dotted #999;padding-top:2mm}
+  #printArea .ba .after{clip-path:none!important}
+  #printArea .ba{border:none!important}
+  #printArea .ba .lab{display:inline-block!important;font-size:9pt!important;padding:.5mm 2mm!important}
+  #printArea .mon b{font-size:12pt!important}
+  #printArea .chain{display:flex!important;flex-wrap:wrap!important;gap:2mm!important}
+  #printArea .chain .box{border:1px solid #444!important;padding:1.5mm 3mm!important}
+  #printArea .chain .box .e{display:inline!important;font-size:11pt!important}
+  #printArea .cat .dot{width:5mm!important;height:5mm!important;display:inline-block!important}
+  #printArea .cm{display:flex!important;flex-wrap:wrap!important;gap:2mm!important}
+  #printArea .node{border:1px solid #444!important;padding:1mm 3mm!important}
+  #printArea .deco{display:none!important}
+  #printArea #wheelWrap:after{display:none!important}
+  #printArea .fix button.opt,#printArea [data-bughunt] button.typebtn{display:flex!important;border:1px solid #444!important;padding:1.5mm 3mm!important;margin:1mm 0!important}
+  #printArea .fix button.opt b,#printArea button.typebtn b{width:auto!important;height:auto!important;background:none!important;color:#000!important;margin-right:2mm}
+  #printArea .lbl{background:none!important;color:#000!important;font-size:9pt!important;padding:0!important;margin:0 0 1mm!important;display:block!important}
+  #printArea .blk,#printArea .v,#printArea .bool{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<section class="slide" data-sec="Pengenalan">
+  <div class="row" style="height:100%;align-items:center;gap:60px">
+    <div class="col" style="flex:1.25">
+      <span class="tag in" style="align-self:flex-start">TnD · Tingkatan 1 · Projek 3.0 Adiwira Digital</span>
+      <h1 class="in">Membangunkan<br>Permainan Digital<br><span class="c-bl">Interaktif</span></h1>
+      <div class="card in" style="padding:26px 34px">
+        <p class="small" style="font-weight:700;margin-bottom:8px">Hari ini saya akan dapat:</p>
+        <p class="small">① membina <b>kod arahan</b> berpandukan dokumen reka bentuk dan algoritma<br>② mengesan dan membaiki <b>ralat</b> pada kod arahan</p>
+      </div>
+    </div>
+    <div class="in" style="flex:.75;display:flex;justify-content:center" aria-hidden="true">
+      <div class="stack deco" style="font-size:34px">
+        <div class="blk ev hat">bila 🏁 diklik</div>
+        <div class="blk va ">tetapkan <span class="v">SKOR</span> kepada <span class="v">0</span></div>
+        <div class="cblk ct"><div class="blk ct ">ulang selamanya</div><div class="cin"><div class="blk mo ">ubah x sebanyak <span class="v">10</span></div><div class="blk va ">ubah <span class="v">SKOR</span> sebanyak <span class="v">1</span></div></div><div class="cfoot"></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 2 minit</h4><div>Baca objektif bersama murid. Subtopik ini ialah <b>Fasa 2: Pelaksanaan</b> Projek 3.0 Adiwira Digital.<br><b>SP:</b> 3.3.1 dan 3.3.2.<br><b>Buku teks:</b> hlm. 130–144 (halaman PDF 136–150). Nombor halaman bercetak = halaman PDF − 6.<br>Bahagian: 3.3.1 bina kod arahan · 3.3.2 kesan dan baiki ralat.</div></aside>
+</section>
+
+<section class="slide" data-sec="Pengenalan">
+  <span class="tag in">Jom fikir!</span>
+  <h2 class="in">Algoritma permainan sudah siap. Adakah komputer faham?</h2>
+  <div class="row" style="align-items:stretch;gap:50px">
+    <div class="card in" style="flex:1">
+      <span class="lbl">Pseudokod</span>
+      <p class="code" style="font-size:34px;border:none;padding:6px 0">JIKA watak menyentuh objek
+   TAMBAH skor dengan 1
+TAMAT JIKA</p>
+    </div>
+    <div class="col in" style="flex:1.25;gap:22px">
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Komputer faham ayat ini?</div>
+        <div class="ans"><p><b>Tidak.</b> Komputer perlu arahan dalam <b>bahasa pengaturcaraan</b>.</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Jadi, apa kita perlu buat?</div>
+        <div class="ans"><p>Tukar algoritma kepada <span class="hl"><b>kod arahan</b></span>.</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Contohnya?</div>
+        <div class="ans bg-w"><div class="stack"><div class="blk ct ">jika <span class="bool ">menyentuh Monkey?</span> maka</div><div class="blk va ">ubah <span class="v">SKOR</span> sebanyak <span class="v">1</span></div></div></div></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Imbas kembali 3.2: murid sudah ada dokumen reka bentuk, pseudokod dan carta alir.<br><b>Soalan:</b> "Kalau kita taip pseudokod ini dalam komputer, adakah permainan akan berjalan?"<br><b>Jangkaan:</b> Tidak; perlu bahasa pengaturcaraan.<br>Blok contoh diambil daripada contoh permainan kutip pisang (buku teks hlm. 140).<br><b>SP 3.3.1</b> · Buku teks hlm. 130.</div></aside>
+</section>
+
+<section class="slide divider" data-sec="SP 3.3.1 Bina Kod Arahan">
+  <div class="row" style="height:100%;align-items:center;gap:70px">
+    <div class="num in">3.3.1</div>
+    <div class="col">
+      <h2 class="in">Membangunkan kod arahan</h2>
+      <p class="in">Bina kod arahan berpandukan dokumen dan algoritma permainan digital interaktif yang disediakan.</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 1 minit</h4><div>Mula bahagian SP 3.3.1. Isi: jenis bahasa pengaturcaraan, kategori blok Scratch, langkah membina permainan, pemboleh ubah dan simulasi susun blok.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.1 Bina Kod Arahan">
+  <span class="tag in">SP 3.3.1 · Kad imbas</span>
+  <h2 class="in">Dua jenis bahasa pengaturcaraan. Klik kad.</h2>
+  <div class="row in" style="height:610px;gap:50px">
+    <div class="flip" style="flex:1"><div class="inner">
+      <div class="face" style="background:var(--motion);align-items:center;text-align:center;gap:24px">
+        <div class="stack" style="--slot:var(--motion)"><div class="blk ev hat">bila 🏁 diklik</div><div class="blk ct ">ubah x sebanyak <span class="v">10</span></div></div>
+        <h3 style="font-size:62px">Berasaskan<br>blok</h3><span class="hint">klik untuk pusing ↻</span></div>
+      <div class="face back">
+        <h3 class="c-bl" style="margin-bottom:16px">Berasaskan blok</h3>
+        <p>Susun <b>blok visual</b> untuk membentuk arahan.</p>
+        <p class="small" style="margin-top:14px">✔ Seret dan lepas (<i>drag and drop</i>)<br>✔ Tidak perlu menaip kod<br>✔ Sesuai untuk permainan asas</p>
+        <p class="small" style="margin-top:14px"><b>Contoh:</b> Scratch, Blockly, MakeCode</p></div>
+    </div></div>
+    <div class="flip" style="flex:1"><div class="inner">
+      <div class="face" style="background:var(--looks);color:#fff;align-items:center;text-align:center;gap:24px">
+        <div style="font:800 120px/1 var(--mono)">&lt;/&gt;</div>
+        <h3 style="font-size:62px;color:#fff">Berasaskan<br>teks</h3><span class="hint">klik untuk pusing ↻</span></div>
+      <div class="face back">
+        <h3 class="c-pu" style="margin-bottom:16px">Berasaskan teks</h3>
+        <p>Kod <b>ditaip</b> secara manual.</p>
+        <p class="code" style="font-size:30px;margin:14px 0;padding:12px 20px"><span class="kw">if</span> touching_obstacle:
+    game_over()</p>
+        <p class="small">✔ Sintaks tepat · ✔ Kawalan penuh<br><b>Contoh:</b> Python, JavaScript, C++</p></div>
+    </div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Klik setiap kad. Bandingkan ciri-ciri.<br><b>Soalan:</b> "Mengapa murid sekolah biasanya mula dengan Scratch?"<br><b>Jangkaan:</b> mudah difahami, tidak perlu menaip, seret dan lepas.<br>Kod Python <i>if touching_obstacle: game_over()</i> ialah contoh kod segmen buku teks.<br><b>SP 3.3.1</b> (nota DSKP: jenis bahasa pengaturcaraan) · Buku teks hlm. 130.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.1 Bina Kod Arahan">
+  <span class="tag in">Aktiviti · Seret &amp; lepas</span>
+  <h2 class="in" style="margin-bottom:26px;max-width:1250px">Blok atau teks? Seret ke kotak betul.</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:26px">
+      <div class="chip" data-ans="b">Scratch</div><div class="chip" data-ans="t">Python</div><div class="chip" data-ans="b">MakeCode</div><div class="chip" data-ans="t">JavaScript</div><div class="chip" data-ans="b">Seret dan lepas blok</div><div class="chip" data-ans="t">Perlu menaip arahan</div><div class="chip" data-ans="b">PictoBlox</div><div class="chip" data-ans="t">C++</div><div class="chip" data-ans="b">Tidak perlu menaip kod</div><div class="chip" data-ans="t">Sesuai untuk permainan kompleks</div>
+    </div>
+    <div class="row">
+      <div class="bin" data-bin="b" style="border-color:var(--motion);flex-direction:row;flex-wrap:wrap;align-content:flex-start;min-height:300px"><h3 class="c-bl" style="width:100%">🧩 Berasaskan blok</h3></div>
+      <div class="bin" data-bin="t" style="border-color:var(--looks);flex-direction:row;flex-wrap:wrap;align-content:flex-start;min-height:300px"><h3 class="c-pu" style="width:100%">⌨️ Berasaskan teks</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:100px;gap:20px;align-items:center">
+    <span class="pill" data-score>0 / 10 ✅</span><button class="btn ghost" data-reset>↺ Cuba lagi</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Panggil murid seret satu kad setiap seorang. Jawapan salah melantun balik.<br><b>Soalan susulan:</b> "Bahasa mana sesuai untuk permainan kompleks?" → berasaskan teks.<br>Senarai aplikasi dan ciri-ciri daripada jadual buku teks.<br><b>SP 3.3.1</b> · Buku teks hlm. 130.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.1 Bina Kod Arahan">
+  <span class="tag in">Aktiviti · Padankan</span>
+  <h2 class="in" style="font-size:68px;margin-bottom:28px">Dokumen reka bentuk → kod. Padankan!</h2>
+  <div class="match in" data-match style="gap:16px 110px;grid-template-columns:1fr 1.12fr">
+    <svg id="matchSvg"></svg>
+    <div class="m-item" data-l="1" style="font-size:32px;padding:14px 26px">(ii) Watak bergerak ke kiri dan ke kanan</div><div class="m-item" data-r="4" data-say="Objek di bawah: NYAWA berkurang." style="padding:10px 18px"><div class="blk ct ">jika <span class="bool ">y &lt; −190</span> → ubah <span class="v">NYAWA</span> <span class="v">−1</span></div></div><div class="m-item" data-l="2" style="font-size:32px;padding:14px 26px">(iii) Objek muncul di atas dan jatuh ke bawah</div><div class="m-item" data-r="1" data-say="Gerakan mendatar guna x." style="padding:10px 18px"><div class="blk mo ">ubah x sebanyak <span class="v">10</span></div></div><div class="m-item" data-l="3" style="font-size:32px;padding:14px 26px">(iv) Markah +1 bila watak menyentuh objek</div><div class="m-item" data-r="5" data-say="Syarat NYAWA &gt; 0 palsu → hentikan semua." style="padding:10px 18px"><div class="blk ct cap">jika tidak → hentikan semua</div></div><div class="m-item" data-l="4" style="font-size:32px;padding:14px 26px">(v) Nyawa −1 bila objek menyentuh tanah</div><div class="m-item" data-r="2" data-say="Nilai y berkurang: objek turun." style="padding:10px 18px"><div class="blk mo ">ubah y sebanyak <span class="v">−5</span></div></div><div class="m-item" data-l="5" style="font-size:32px;padding:14px 26px">(vi) Tamat apabila nyawa menjadi sifar</div><div class="m-item" data-r="3" data-say="Penderiaan sentuhan + pemboleh ubah SKOR." style="padding:10px 18px"><div class="blk ct ">jika <span class="bool ">menyentuh Monkey?</span> → ubah <span class="v">SKOR</span> <span class="v">1</span></div></div>
+  </div>
+  <p class="fb" data-matchfb style="text-align:center;margin-top:8px;min-height:40px"></p>
+  <div class="row" style="position:absolute;right:120px;top:100px;gap:20px"><button class="btn ghost" data-matchreset>↺ Cuba lagi</button></div>
+  <div class="skema">(ii) ubah x sebanyak 10 · (iii) ubah y sebanyak −5 · (iv) jika menyentuh Monkey → ubah SKOR 1 · (v) jika y &lt; −190 → ubah NYAWA −1 · (vi) jika tidak → hentikan semua</div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Situasi permainan (i)–(vi) diambil daripada contoh buku teks (permainan Monkey kutip Bananas). Keperluan (i) "bermula apabila watak dipaparkan" = blok <b>bila 🏁 diklik</b>.<br>Klik keperluan di kiri, kemudian blok di kanan.<br><b>Tekankan:</b> setiap keperluan dalam dokumen reka bentuk menjadi satu atau lebih blok kod.<br><b>SP 3.3.1</b> · Buku teks hlm. 131 dan 140.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.1 Bina Kod Arahan">
+  <span class="tag in">SP 3.3.1 · Ruang kod Scratch</span>
+  <h2 class="in" style="margin-bottom:26px">Warna blok menunjukkan kategori</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="card in" style="width:720px;padding:24px 34px"><div class="cats"><div class="cat" style="--c:var(--events)"><span class="dot"></span>Peristiwa <i>(Events)</i><div class="hot" data-hot="0">1</div></div><div class="cat" style="--c:var(--motion)"><span class="dot"></span>Gerakan <i>(Motion)</i><div class="hot" data-hot="1">2</div></div><div class="cat" style="--c:var(--looks)"><span class="dot"></span>Rupa <i>(Looks)</i><div class="hot" data-hot="2">3</div></div><div class="cat" style="--c:var(--sound)"><span class="dot"></span>Bunyi <i>(Sound)</i><div class="hot" data-hot="3">4</div></div><div class="cat" style="--c:var(--control)"><span class="dot"></span>Kawalan <i>(Control)</i><div class="hot" data-hot="4">5</div></div><div class="cat" style="--c:var(--sensing)"><span class="dot"></span>Penderiaan <i>(Sensing)</i><div class="hot" data-hot="5">6</div></div><div class="cat" style="--c:var(--var)"><span class="dot"></span>Pemboleh ubah <i>(Variables)</i><div class="hot" data-hot="6">7</div></div></div></div>
+    <div class="col in" style="flex:1">
+      <div class="card" data-hotinfo style="min-height:440px"><p class="big" style="font-weight:700">👈 Klik setiap nombor.</p><p style="margin-top:20px">Bentuk blok pula menentukan sama ada blok boleh <b>disambung</b>.</p></div>
+      <span class="pill" data-hotcount style="align-self:flex-start">0 / 7 kategori</span>
+    </div>
+  </div>
+  <div class="print-only"><p>Peristiwa: mula kod (bila 🏁 diklik) · Gerakan: gerak watak · Rupa: saiz/kostum · Bunyi: main bunyi · Kawalan: ulangan &amp; syarat · Penderiaan: kesan sentuhan/kekunci · Pemboleh ubah: simpan nilai SKOR, NYAWA, LEVEL.</p></div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Jika boleh, buka Scratch sebenar dan tunjuk lajur kategori di sebelah kiri.<br><b>Soalan:</b> "Blok <i>ulang selamanya</i> dan <i>jika… maka</i> berwarna oren. Kategori apa?" → Kawalan.<br>Nama BM ikut paparan Scratch Bahasa Melayu; nama Inggeris seperti buku teks.<br><b>SP 3.3.1</b> · Buku teks hlm. 133.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.1 Bina Kod Arahan">
+  <span class="tag in">SP 3.3.1 · Contoh buku teks</span>
+  <h2 class="in" style="margin-bottom:26px">7 langkah membina permainan kutip pisang</h2>
+  <div class="in" style="display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;max-width:1680px"><div class="step card" style="padding:18px 26px;display:flex;gap:22px;align-items:center"><span class="blk ev" style="font-size:30px;flex:none">1</span><div><p style="font-weight:700;font-size:34px;line-height:1.2">Daftar dan log masuk</p><p class="small" style="line-height:1.25;color:var(--ink2)">laman Scratch, guna akaun DELIMa</p></div></div><div class="step card" style="padding:18px 26px;display:flex;gap:22px;align-items:center"><span class="blk ct" style="font-size:30px;flex:none">2</span><div><p style="font-weight:700;font-size:34px;line-height:1.2">Cipta projek baharu</p><p class="small" style="line-height:1.25;color:var(--ink2)">klik Create, nama "Latihan 1", padam Sprite 1</p></div></div><div class="step card" style="padding:18px 26px;display:flex;gap:22px;align-items:center"><span class="blk lo" style="font-size:30px;flex:none">3</span><div><p style="font-weight:700;font-size:34px;line-height:1.2">Pilih watak dan latar</p><p class="small" style="line-height:1.25;color:var(--ink2)">Monkey, Bananas dan latar Jungle</p></div></div><div class="step card" style="padding:18px 26px;display:flex;gap:22px;align-items:center"><span class="blk mo" style="font-size:30px;flex:none">4</span><div><p style="font-weight:700;font-size:34px;line-height:1.2">Kod watak bergerak</p><p class="small" style="line-height:1.25;color:var(--ink2)">Monkey bergerak ke kiri dan kanan</p></div></div><div class="step card" style="padding:18px 26px;display:flex;gap:22px;align-items:center"><span class="blk va" style="font-size:30px;flex:none">5</span><div><p style="font-weight:700;font-size:34px;line-height:1.2">Cipta pemboleh ubah</p><p class="small" style="line-height:1.25;color:var(--ink2)">LEVEL, SKOR dan NYAWA</p></div></div><div class="step card" style="padding:18px 26px;display:flex;gap:22px;align-items:center"><span class="blk so" style="font-size:30px;flex:none">6</span><div><p style="font-weight:700;font-size:34px;line-height:1.2">Kod objek jatuh</p><p class="small" style="line-height:1.25;color:var(--ink2)">skor, nyawa dan tahap (level)</p></div></div><div class="step card" style="padding:18px 26px;display:flex;gap:22px;align-items:center"><span class="blk se" style="font-size:30px;flex:none">7</span><div><p style="font-weight:700;font-size:34px;line-height:1.2">Lakukan pengujian</p><p class="small" style="line-height:1.25;color:var(--ink2)">klik 🏁 untuk uji, baiki jika perlu</p></div></div></div>
+  <button class="btn in" data-stepbtn style="position:absolute;right:120px;bottom:140px">Seterusnya ▶</button>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Tekan "Seterusnya ▶" untuk munculkan setiap langkah.<br>Langkah 1: bimbing murid mendaftar dengan akaun DELIMa; ingatkan jangan guna nama sebenar sebagai <i>username</i>.<br>Langkah 2: Create → namakan Latihan 1 → padam Sprite 1.<br>Langkah 3: Choose a Sprite (Animals: Monkey; Food: Bananas), Choose a Backdrop (Outdoors: Jungle).<br><b>SP 3.3.1</b> · Buku teks hlm. 131–141.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.1 Bina Kod Arahan">
+  <span class="tag in">Simulasi · Pemboleh ubah</span>
+  <h2 class="in" style="margin-bottom:26px">Pemboleh ubah: kotak yang menyimpan nilai</h2>
+  <div class="row in" data-varsim style="gap:50px;align-items:flex-start">
+    <div class="col" style="width:640px;gap:18px">
+      <div class="mon">SKOR <b data-v="S">0</b></div>
+      <div class="mon">NYAWA <b data-v="N">3</b></div>
+      <div class="mon">LEVEL <b data-v="L">1</b></div>
+      <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px">
+        <button class="btn" data-act="catch" style="font-size:30px;padding:12px 24px">🟡 Kutip objek</button>
+        <button class="btn ghost" data-act="catch5" style="font-size:30px;padding:12px 24px">×5</button>
+        <button class="btn ghost" data-act="drop" style="font-size:30px;padding:12px 24px">⬇️ Objek jatuh ke tanah</button>
+        <button class="btn dark" data-act="reset" style="font-size:30px;padding:12px 24px">🏁 Mula semula</button>
+      </div>
+    </div>
+    <div class="col" style="flex:1;gap:14px">
+      <div class="card" style="padding:22px 28px"><div class="stack" style="gap:14px">
+        <div data-k="init"><div class="blk va ">tetapkan <span class="v">NYAWA</span> kepada <span class="v">3</span> · <span class="v">LEVEL</span> <span class="v">1</span> · <span class="v">SKOR</span> <span class="v">0</span></div></div>
+        <div data-k="skor"><div class="blk va ">ubah <span class="v">SKOR</span> sebanyak <span class="v">1</span></div></div>
+        <div data-k="level"><div class="blk ct ">jika <span class="bool op"><span class="v">SKOR</span> mod 10 = 0</span> → ubah <span class="v">LEVEL</span> <span class="v">1</span></div></div>
+        <div data-k="nyawa"><div class="blk va ">ubah <span class="v">NYAWA</span> sebanyak <span class="v">−1</span></div></div>
+        <div data-k="stop"><div class="blk ct ">jika <span class="bool op"><span class="v">NYAWA</span> &gt; 0</span> … jika tidak → hentikan semua</div></div>
+      </div></div>
+      <p class="fb" data-varmsg style="font-size:32px;margin-top:4px">Tekan butang dan perhati blok yang menyala.</p>
+    </div>
+  </div>
+  <div class="print-only"><p>Mula: NYAWA = 3, LEVEL = 1, SKOR = 0. Kutip objek → SKOR + 1; jika SKOR mod 10 = 0 → LEVEL + 1. Objek jatuh ke tanah → NYAWA − 1; NYAWA = 0 → hentikan semua.</p></div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Langkah 5 buku teks: Variables → Make a Variable → namakan LEVEL, SKOR, NYAWA.<br>Klik "Kutip objek" 10 kali (atau ×5 dua kali) untuk tunjuk LEVEL naik apabila SKOR mod 10 = 0.<br><b>Soalan:</b> "Apa berlaku jika nilai awal NYAWA ialah 0?" → permainan tamat serta-merta.<br><b>SP 3.3.1</b> · Buku teks hlm. 138–140.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.1 Bina Kod Arahan" style="padding:80px 90px 130px">
+  <h2 class="in" style="font-size:68px;margin-bottom:18px"><span class="tag" style="font-size:24px;vertical-align:middle;margin:0 18px 0 0">Simulasi baharu</span>Susun blok kod, tekan 🏁 Jalankan</h2>
+  <div class="simwrap in" data-sim data-noprint>
+    <div class="palette"><h3>🧩 Blok</h3><button class="pal" data-op="A"><div class="blk ev hat">bila 🏁 diklik</div></button><button class="pal" data-op="D"><div class="blk ct ">jika <span class="bool "><span class="key">→</span> ditekan?</span> ubah x sebanyak <span class="v">10</span></div></button><button class="pal" data-op="B"><div class="blk va ">tetapkan <span class="v">SKOR</span> kepada <span class="v">0</span></div></button><button class="pal" data-op="H"><div class="blk ct ">jika <span class="bool "><span class="key">→</span> ditekan?</span> ubah x sebanyak <span class="v">−10</span></div></button><button class="pal" data-op="C"><div class="blk ct ">ulang selamanya</div></button><button class="pal" data-op="F"><div class="blk mo ">objek: ubah y sebanyak <span class="v">−5</span></div></button><button class="pal" data-op="E"><div class="blk ct ">jika <span class="bool "><span class="key">←</span> ditekan?</span> ubah x sebanyak <span class="v">−10</span></div></button><button class="pal" data-op="G"><div class="blk ct ">jika <span class="bool ">sentuh objek?</span> ubah <span class="v">SKOR</span> sebanyak <span class="v">1</span></div></button></div>
+    <div class="script" data-script><h3>📜 Kod saya</h3></div>
+    <div>
+      <svg class="minist" viewBox="0 0 440 360" aria-label="Pentas mini">
+        <rect x="0" y="330" width="440" height="30" fill="#59C059"/>
+        <text data-hud x="16" y="354" font-family="Atkinson Hyperlegible,sans-serif" font-weight="700" font-size="24" fill="#1F2544">SKOR: 0</text>
+        <circle data-ob cx="220" cy="24" r="18" fill="#FFBF00" stroke="#1F2544" stroke-width="4"/>
+        <g data-pl transform="translate(192 262)"><rect width="56" height="68" rx="14" fill="#4C97FF" stroke="#1F2544" stroke-width="4"/><circle cx="18" cy="24" r="6" fill="#fff"/><circle cx="38" cy="24" r="6" fill="#fff"/></g>
+      </svg>
+      <div class="simctl">
+        <button class="btn ghost" data-key="l" style="font-size:34px;padding:8px 20px">◀</button>
+        <button class="btn ghost" data-key="r" style="font-size:34px;padding:8px 20px">▶</button>
+        <button class="btn" data-run style="font-size:28px;padding:12px 16px;white-space:nowrap">🏁 Jalankan</button>
+        <button class="btn dark" data-stop style="font-size:28px;padding:12px 16px">⏹</button>
+      </div>
+      <div class="simctl" style="margin-top:10px"><button class="btn ghost" data-clear style="font-size:26px;padding:8px 18px">↺ Kosongkan</button><button class="btn ghost" data-answer style="font-size:26px;padding:8px 18px">💡 Jawapan</button></div>
+      <p class="simmsg" data-simmsg></p>
+    </div>
+  </div>
+  <div class="print-only"><p><b>Susun blok kod (simulasi):</b> bila 🏁 diklik → tetapkan SKOR kepada 0 → ulang selamanya [ jika → ditekan ubah x sebanyak 10 · jika ← ditekan ubah x sebanyak −10 · objek: ubah y sebanyak −5 · jika sentuh objek ubah SKOR sebanyak 1 ].</p><span class="ans-line"></span><span class="ans-line"></span></div>
+  <div class="skema">Blok berpepijat: "jika → ditekan? ubah x sebanyak −10" (ralat logik: tekan kanan, watak ke kiri). "tetapkan SKOR kepada 0" mesti di luar (sebelum) ulang selamanya.</div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div><b>Simulasi baharu.</b> Klik blok di kiri untuk tambah ke "Kod saya"; klik blok dalam kod untuk keluarkan. Blok selepas <i>ulang selamanya</i> masuk ke dalam ulangan.<br>Tekan 🏁 Jalankan, kemudian guna ◀ ▶ (atau kekunci anak panah) untuk kutip objek kuning.<br><b>Cabaran:</b> cuba susun tanpa <i>ulang selamanya</i>, atau letak <i>tetapkan SKOR</i> dalam ulangan. Apa berlaku?<br>Satu blok sengaja berpepijat (→ tetapi x −10) sebagai jambatan ke 3.3.2.<br>Watak dan objek ialah bentuk geometri ringkas (bukan watak Scratch).<br><b>SP 3.3.1</b> · Buku teks hlm. 137, 140.</div></aside>
+</section>
+
+<section class="slide divider" data-sec="SP 3.3.2 Kesan &amp; Baiki Ralat">
+  <div class="row" style="height:100%;align-items:center;gap:70px">
+    <div class="num in">3.3.2</div>
+    <div class="col">
+      <h2 class="in">Mengesan dan membaiki ralat</h2>
+      <p class="in">Kenal pasti ralat sintaks, ralat logik dan ralat masa larian, kemudian baiki kod arahan.</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 1 minit</h4><div>Mula bahagian SP 3.3.2 (Pemurnian Kod). Nota DSKP: jenis ralat ialah ralat sintaks, ralat logik dan ralat masa larian.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.2 Kesan &amp; Baiki Ralat">
+  <span class="tag in">SP 3.3.2 · Langkah 7</span>
+  <h2 class="in">Uji, cari ralat, baiki: pemurnian kod</h2>
+  <div class="chain in" style="margin-bottom:46px"><div class="ch box"><span class="e">🏁</span>Uji kod</div><span class="ch ar">→</span><div class="ch box"><span class="e">👀</span>Perhati hasil</div><span class="ch ar">→</span><div class="ch box"><span class="e">🐞</span>Kenal pasti ralat</div><span class="ch ar">→</span><div class="ch box"><span class="e">🔧</span>Baiki kod</div><span class="ch ar">→</span><div class="ch box"><span class="e">🔁</span>Uji semula</div></div>
+  <div class="reveal in" data-reveal style="max-width:1680px">
+    <div class="cover">👆 Klik: Apakah tanda kod ada ralat?</div>
+    <div class="ans"><p>😕 Watak <b>tidak bergerak</b> · 📉 Skor <b>tidak bertambah</b> · ⛔ Permainan <b>berhenti tiba-tiba</b></p></div>
+  </div>
+  <button class="btn" data-chainbtn data-start="Seterusnya ▶" data-done="Kitaran lengkap 🔁" style="position:absolute;right:120px;top:100px">Seterusnya ▶</button>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tekan "Seterusnya ▶" untuk membina kitaran.<br>Langkah 7 buku teks: klik bendera hijau untuk mula, butang merah untuk berhenti; jika permainan tidak berfungsi, ubah suai kod blok.<br><b>Soalan:</b> "Pernahkah permainan di telefon kamu tiba-tiba tertutup?" → contoh ralat.<br><b>SP 3.3.2</b> · Buku teks hlm. 141–142.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.2 Kesan &amp; Baiki Ralat">
+  <span class="tag in">Istilah · Kad imbas</span>
+  <h2 class="in">Tiga jenis ralat. Klik kad.</h2>
+  <div class="row in" style="height:610px;gap:36px">
+    <div class="flip" style="flex:1"><div class="inner">
+      <div class="face" style="background:var(--events);color:var(--ink);align-items:center;text-align:center;gap:10px"><div style="font-size:110px">✍️</div><h3 style="font-size:56px;color:var(--ink)">Ralat sintaks</h3><div style="font-size:32px;font-style:italic">Syntax error</div><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 style="margin-bottom:12px;font-size:40px">Ralat sintaks</h3><p style="font-size:32px">Salah ejaan atau salah guna bahasa pengaturcaraan. Kod <b>tidak dapat</b> dijalankan.</p><p class="small" style="margin-top:16px;color:var(--ink2)"><b>Contoh:</b> tanda kurungan tidak lengkap; huruf besar/kecil salah.</p></div>
+    </div></div>
+    <div class="flip" style="flex:1"><div class="inner">
+      <div class="face" style="background:var(--motion);color:var(--ink);align-items:center;text-align:center;gap:10px"><div style="font-size:110px">🔀</div><h3 style="font-size:56px;color:var(--ink)">Ralat logik</h3><div style="font-size:32px;font-style:italic">Logic error</div><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 style="margin-bottom:12px;font-size:40px">Ralat logik</h3><p style="font-size:32px">Kod <b>berjalan</b>, tetapi hasilnya <b>tidak seperti</b> dikehendaki.</p><p class="small" style="margin-top:16px;color:var(--ink2)"><b>Contoh:</b> formula salah; syarat <i>if</i> salah; susunan salah.</p></div>
+    </div></div>
+    <div class="flip" style="flex:1"><div class="inner">
+      <div class="face" style="background:var(--looks);color:#fff;align-items:center;text-align:center;gap:10px"><div style="font-size:110px">⛔</div><h3 style="font-size:56px;color:#fff">Ralat masa larian</h3><div style="font-size:32px;font-style:italic">Runtime error</div><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 style="margin-bottom:12px;font-size:40px">Ralat masa larian</h3><p style="font-size:32px">Ralat berlaku <b>semasa</b> kod dijalankan; atur cara boleh <b>terhenti</b>.</p><p class="small" style="margin-top:16px;color:var(--ink2)"><b>Contoh:</b> bahagi dengan sifar; buka fail yang tiada.</p></div>
+    </div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Definisi daripada glosari DSKP dan jadual buku teks hlm. 142.<br><b>Kata kunci untuk murid:</b> sintaks = <i>tak boleh mula</i>; logik = <i>jalan tapi salah</i>; masa larian = <i>mula tapi terhenti</i>.<br>Glosari: ralat masa larian juga termasuk atur cara menjadi sangat perlahan atau tidak responsif.<br><b>SP 3.3.2</b> · Buku teks hlm. 142.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.2 Kesan &amp; Baiki Ralat">
+  <span class="tag in">Contoh buku teks · Python</span>
+  <h2 class="in" style="margin-bottom:28px">Ralat sintaks: cari yang tertinggal!</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="ba in" data-ba style="width:900px;height:560px">
+      <div style="position:absolute;inset:0;background:#FFF5F5;padding:80px 40px 0"><p class="code" style="font-size:38px">skor = <span class="nm">3</span>
+<span class="kw">if</span> skor == <span class="nm">5</span>:
+    print(<span class="st">"Tahniah!"</span>)
+<span class="err">else</span>
+    print(<span class="st">"Teruskan Bermain"</span>)</p></div>
+      <div class="after" style="background:#F1FBF4;padding:80px 40px 0"><p class="code" style="font-size:38px">skor = <span class="nm">3</span>
+<span class="kw">if</span> skor == <span class="nm">5</span>:
+    print(<span class="st">"Tahniah!"</span>)
+<span class="okk">else:</span>
+    print(<span class="st">"Teruskan Bermain"</span>)</p></div>
+      <span class="lab" style="left:18px;background:var(--red)">❌ Ralat</span><span class="lab" style="right:18px;background:var(--green)">✅ Kod sebenar</span>
+      <div class="handle" data-noprint></div>
+    </div>
+    <div class="col in" style="flex:1;gap:24px">
+      <div class="reveal" data-reveal><div class="cover">👆 Apakah kesalahannya?</div><div class="ans"><p>Pernyataan <b>else</b> tidak diakhiri tanda titik bertindih <b>( : )</b>.</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Bagaimana membaikinya?</div><div class="ans"><p>Tambah <b>:</b> selepas <b>else</b> supaya blok arahan dikenal pasti.</p></div></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Seret pemegang ⟷ untuk bandingkan kod ralat dengan kod sebenar.<br><b>Soalan:</b> "Kalau kita jalankan kod kiri, apa berlaku?" → Python papar <i>SyntaxError</i>; kod tidak berjalan langsung.<br>Contoh ini diambil terus daripada buku teks.<br><b>SP 3.3.2</b> · Buku teks hlm. 142.</div></aside>
+</section>
+
+<section class="slide" data-sec="SP 3.3.2 Kesan &amp; Baiki Ralat">
+  <span class="tag in">Simulasi baharu · Pemburu Ralat</span>
+  <h2 class="in" style="margin-bottom:20px">Tangkap pepijat: jenis ralat apa?</h2>
+  <div class="row in" data-bughunt style="gap:44px;align-items:flex-start">
+    <div style="flex:1.2"><div class="bug cur" data-type="logik" data-why="Tukar “ubah skor sebanyak −1” kepada “ubah skor sebanyak 1”.">
+      <div class="card" style="padding:16px 26px"><span class="lbl">🐞 1 · Kod Scratch · buku teks</span><div class="stack bg-w"><div class="blk ev hat">bila 🏁 diklik</div><div class="cblk ct"><div class="blk ct ">ulang selamanya</div><div class="cin"><div class="blk ct ">jika <span class="bool ">menyentuh pisang?</span> maka</div><div class="blk va ">ubah <span class="v">skor</span> sebanyak <span class="v" style="background:#FDE2E3">−1</span></div></div><div class="cfoot"></div></div></div><p class="symp">⚠️ Monyet menyentuh pisang, tetapi skor <b>berkurang</b>.</p></div>
+      <div class="fix"><p style="font-weight:700;font-size:32px;grid-column:1/-1">Langkah 2: Pilih pembetulan</p><button class="opt" data-ok><b>A</b>Tukar −1 kepada 1</button><button class="opt"><b>B</b>Buang blok ulang selamanya</button><button class="opt"><b>C</b>Tukar pisang kepada epal</button></div>
+      <div class="skema">Ralat logik. Pembetulan: Tukar −1 kepada 1.</div>
+    </div><div class="bug" data-type="sintaks" data-why="Python perlukan : selepas else.">
+      <div class="card" style="padding:16px 26px"><span class="lbl">🐞 2 · Kod Python · buku teks</span><p class="code" style="font-size:32px;padding:16px 24px">skor = 3
+<span class="kw">if</span> skor == 5:
+    print("Tahniah!")
+<span class="err">else</span>
+    print("Teruskan Bermain")</p><p class="symp">⚠️ Kod <b>tidak dapat dijalankan</b> langsung.</p></div>
+      <div class="fix"><p style="font-weight:700;font-size:32px;grid-column:1/-1">Langkah 2: Pilih pembetulan</p><button class="opt"><b>A</b>Tukar 5 kepada 3</button><button class="opt" data-ok><b>B</b>Tambah : selepas else</button><button class="opt"><b>C</b>Padam baris print</button></div>
+      <div class="skema">Ralat sintaks. Pembetulan: Tambah : selepas else.</div>
+    </div><div class="bug" data-type="masa" data-why="Nombor tidak boleh dibahagi dengan sifar.">
+      <div class="card" style="padding:16px 26px"><span class="lbl">🐞 3 · Kod Python · buku teks</span><p class="code" style="font-size:32px;padding:16px 24px">nombor = 10
+jawapan = nombor / <span class="err">0</span>
+print(jawapan)</p><p class="symp">⚠️ Program bermula, tetapi <b>terhenti</b> semasa dijalankan.</p></div>
+      <div class="fix"><p style="font-weight:700;font-size:32px;grid-column:1/-1">Langkah 2: Pilih pembetulan</p><button class="opt" data-ok><b>A</b>Bahagi dengan nombor bukan sifar, cth. / 2</button><button class="opt"><b>B</b>Tambah : di hujung baris</button><button class="opt"><b>C</b>Tukar print kepada Print</button></div>
+      <div class="skema">Ralat masa larian. Pembetulan: Bahagi dengan nombor bukan sifar, cth. / 2.</div>
+    </div><div class="bug" data-type="sintaks" data-why="Python membezakan huruf besar dan kecil: arahan yang betul ialah print.">
+      <div class="card" style="padding:16px 26px"><span class="lbl">🐞 4 · Kod Python · (contoh rekaan)</span><p class="code" style="font-size:32px;padding:16px 24px">skor = 10
+<span class="err">Print</span>("Tahniah!")</p><p class="symp">⚠️ Python tidak kenal arahan ini; kod <b>tidak berjalan</b>.</p></div>
+      <div class="fix"><p style="font-weight:700;font-size:32px;grid-column:1/-1">Langkah 2: Pilih pembetulan</p><button class="opt" data-ok><b>A</b>Tukar Print kepada print</button><button class="opt"><b>B</b>Tukar 10 kepada 0</button><button class="opt"><b>C</b>Tukar Tahniah kepada TAHNIAH</button></div>
+      <div class="skema">Ralat sintaks. Pembetulan: Tukar Print kepada print.</div>
+    </div><div class="bug" data-type="logik" data-why="Nilai awal hanya ditetapkan sekali, di luar ulangan.">
+      <div class="card" style="padding:16px 26px"><span class="lbl">🐞 5 · Kod Scratch · (contoh rekaan)</span><div class="stack bg-w"><div class="blk ev hat">bila 🏁 diklik</div><div class="cblk ct"><div class="blk ct ">ulang selamanya</div><div class="cin"><div style="outline:4px dashed var(--red);outline-offset:2px;border-radius:10px"><div class="blk va ">tetapkan <span class="v">SKOR</span> kepada <span class="v">0</span></div></div><div class="blk ct ">jika <span class="bool ">menyentuh Monkey?</span> → ubah <span class="v">SKOR</span> <span class="v">1</span></div></div><div class="cfoot"></div></div></div><p class="symp">⚠️ Objek dikutip, tetapi SKOR <b>sentiasa 0</b>.</p></div>
+      <div class="fix"><p style="font-weight:700;font-size:32px;grid-column:1/-1">Langkah 2: Pilih pembetulan</p><button class="opt" data-ok><b>A</b>Alih “tetapkan SKOR” ke atas, sebelum ulangan</button><button class="opt"><b>B</b>Tukar 1 kepada 10</button></div>
+      <div class="skema">Ralat logik. Pembetulan: Alih “tetapkan SKOR” ke atas, sebelum ulangan.</div>
+    </div><div class="bug" data-type="masa" data-why="Atur cara cuba mengakses fail yang tiada.">
+      <div class="card" style="padding:16px 26px"><span class="lbl">🐞 6 · Kod Python · (contoh rekaan)</span><p class="code" style="font-size:32px;padding:16px 24px">fail = open(<span class="err">"rekod_skor.txt"</span>)
+print(fail.read())</p><p class="symp">⚠️ Program bermula, tetapi <b>terhenti</b> kerana fail rekod skor tiada.</p></div>
+      <div class="fix"><p style="font-weight:700;font-size:32px;grid-column:1/-1">Langkah 2: Pilih pembetulan</p><button class="opt" data-ok><b>A</b>Pastikan fail itu wujud dan namanya betul</button><button class="opt"><b>B</b>Padam tanda kurungan</button></div>
+      <div class="skema">Ralat masa larian. Pembetulan: Pastikan fail itu wujud dan namanya betul.</div>
+    </div></div>
+    <div class="col" style="flex:.8;gap:16px">
+      <div class="row" style="gap:14px"><span class="pill" data-bugnum>Pepijat 1 / 6</span><span class="pill" data-bugscore>🐞 Ditangkap: 0</span></div>
+      <button class="opt typebtn" data-t="sintaks"><b>✍️</b>Ralat sintaks</button>
+      <button class="opt typebtn" data-t="logik"><b>🔀</b>Ralat logik</button>
+      <button class="opt typebtn" data-t="masa"><b>⛔</b>Ralat masa larian</button>
+      <p class="fb" data-bugfb style="font-size:31px;margin-top:6px">Langkah 1: Ralat jenis apa?</p>
+      <button class="btn" data-bugnext style="visibility:hidden;align-self:flex-start">Pepijat seterusnya ▶</button>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 12 minit</h4><div><b>Simulasi baharu.</b> Setiap pepijat ada 2 langkah: (1) pilih jenis ralat, (2) pilih pembetulan. Markah dikira jika betul pada cubaan pertama.<br>Pepijat 1–3 ialah contoh buku teks; pepijat 4–6 contoh rekaan berdasarkan senarai punca ralat buku teks (huruf besar/kecil, susunan algoritma, mengakses fail yang tiada).<br>Cadangan: murid jawab dengan kad A/B/C atau papan putih mini.<br><b>SP 3.3.2</b> · Buku teks hlm. 142–143.</div></aside>
+</section>
+
+<section class="slide" data-sec="Aktiviti">
+  <span class="tag in">Misi Pasukan · Pengaturcara Muda</span>
+  <h2 class="in" style="margin-bottom:26px">Bina permainan kumpulan kamu!</h2>
+  <div class="row" style="align-items:flex-start;gap:56px">
+    <div class="col in" style="flex:1;gap:24px">
+      <div class="card" style="padding:26px 34px"><p>1. Bina permainan ikut <b>dokumen reka bentuk</b> kumpulan.<br>2. Uji: pastikan <b>bebas ralat</b>.<br>3. Tambah kreativiti: latar, watak, bunyi.<br>4. <b>Bentangkan</b> hasil kumpulan.</p></div>
+      <div class="card" style="text-align:center;padding:24px">
+        <div class="timer" data-timer style="font-size:140px">40:00</div>
+        <div class="row" style="justify-content:center;gap:14px;margin-top:14px">
+          <button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="1200">20 min</button><button class="btn ghost" data-t="2400">40 min</button><button class="btn dark" data-tgo>▶ / ❚❚</button>
+        </div>
+      </div>
+    </div>
+    <div class="col in" style="align-items:center;flex:none">
+      <div id="wheelWrap"><canvas id="wheel" width="560" height="560"></canvas></div>
+      <div class="row" style="gap:16px;align-items:center"><button class="btn" data-spin>🎯 Putar!</button><button class="btn ghost" data-editnames>✏️ Nama</button></div>
+      <div class="pill" data-winner style="min-width:380px;justify-content:center">Siapa bentang dulu?</div>
+    </div>
+  </div>
+  <div class="panel" id="namesPanel" style="right:120px;top:150px;width:620px;padding:28px">
+    <h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3>
+    <textarea rows="8" data-names>Kumpulan 1&#10;Kumpulan 2&#10;Kumpulan 3&#10;Kumpulan 4&#10;Kumpulan 5&#10;Kumpulan 6</textarea>
+    <button class="btn" style="margin-top:16px" data-savenames>Simpan</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 1–2 waktu</h4><div>Misi Pasukan "Pengaturcara Muda" (buku teks hlm. 144): objektif SP 3.3.1 dan 3.3.2.<br>Murid membina permainan berpandukan hasil Misi Pasukan 3.2 (algoritma, UI/UX, buku teks hlm. 129) menggunakan aplikasi yang sesuai (cth. Scratch).<br>Semasa membina, setiap kumpulan catat sekurang-kurangnya 1 ralat yang dijumpai, jenisnya dan cara membaikinya.<br>Roda putar: pilih kumpulan untuk membentang. Klik ✏️ Nama untuk ubah senarai.</div></aside>
+</section>
+
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Kuiz akhir</span>
+  <ol class="qdata">
+    <li data-a="0"><b>Scratch ialah contoh pengaturcaraan…</b><i>berasaskan blok</i><i>berasaskan teks</i><i>berasaskan kertas</i><i>berasaskan suara</i><em>Scratch menggunakan blok visual yang diseret dan dilepas.</em></li>
+    <li data-a="1"><b>Ciri pengaturcaraan berasaskan teks ialah…</b><i>seret dan lepas blok</i><i>perlu menaip arahan</i><i>tidak perlu menaip kod</i><i>hanya untuk permainan asas</i><em>Kod berasaskan teks ditaip secara manual dengan sintaks yang tepat.</em></li>
+    <li data-a="2"><b>Blok “ulang selamanya” termasuk dalam kategori…</b><i>Gerakan</i><i>Rupa</i><i>Kawalan</i><i>Bunyi</i><em>Blok Kawalan (oren) mengawal ulangan dan syarat.</em></li>
+    <li data-a="1"><b>Kod berjalan, tetapi skor berkurang apabila watak menyentuh objek. Ini ralat…</b><i>sintaks</i><i>logik</i><i>masa larian</i><i>perkakasan</i><em>Kod berjalan tetapi hasilnya salah: ralat logik.</em></li>
+    <li data-a="0"><b>Program terhenti kerana membahagi nombor dengan sifar. Ini ralat…</b><i>masa larian</i><i>sintaks</i><i>logik</i><i>reka bentuk</i><em>Ralat berlaku semasa kod sedang dijalankan: ralat masa larian.</em></li>
+  </ol>
+  <div data-quiz class="in">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1 / 5</span><span class="pill" data-qscore>Markah: 0</span></div>
+    <h2 data-qtext style="font-size:62px;min-height:150px"></h2>
+    <div class="opts" data-qopts></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Boleh dijawab secara kelas (murid angkat kad A/B/C/D).<br>Soalan 1–3: SP 3.3.1 · Soalan 4–5: SP 3.3.2.<br>Edit soalan melalui ✏️ Edit (data-a = nombor jawapan betul, 0 = A).</div></aside>
+</section>
+
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Rumusan</span>
+  <h2 class="in" style="margin-bottom:24px">Peta konsep subtopik 3.3</h2>
+  <div class="cm in" data-cm style="height:660px">
+    <svg width="1680" height="660" style="position:absolute;inset:0" data-cmlines></svg>
+    <div class="node" data-p="" style="left:590px;top:10px;width:500px;background:var(--events)">3.3 Membangunkan Permainan Digital Interaktif</div><div class="node" data-p="0" style="left:134px;top:190px;width:560px;border-color:var(--motion);border-width:6px">3.3.1 Bina kod arahan</div><div class="node" data-p="0" style="left:986px;top:190px;width:560px;border-color:var(--looks);border-width:6px">3.3.2 Kesan &amp; baiki ralat</div><div class="node" data-p="1" style="left:0px;top:410px;width:260px;">Berasaskan blok (Scratch)</div><div class="node" data-p="1" style="left:284px;top:410px;width:260px;">Berasaskan teks (Python)</div><div class="node" data-p="1" style="left:568px;top:410px;width:260px;">Ikut dokumen reka bentuk &amp; algoritma</div><div class="node" data-p="2" style="left:852px;top:410px;width:260px;">Ralat sintaks: tak boleh mula</div><div class="node" data-p="2" style="left:1136px;top:410px;width:260px;">Ralat logik: jalan tetapi salah</div><div class="node" data-p="2" style="left:1420px;top:410px;width:260px;">Ralat masa larian: terhenti</div>
+  </div>
+  <button class="btn" data-cmbtn style="position:absolute;right:120px;top:100px">Tambah ▶</button>
+  <aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Tekan "Tambah ▶" dan minta murid teka nod seterusnya sebelum ia muncul.<br>Nod boleh diedit melalui ✏️ Edit.</div></aside>
+</section>
+
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Refleksi</span>
+  <h2 class="in">Hari ini saya belajar…</h2>
+  <div class="card in" style="margin-bottom:40px"><p class="big" style="color:var(--ink2)">“…membina kod arahan ikut dokumen reka bentuk, dan mengesan serta membaiki ralat.”</p></div>
+  <p class="in" style="font-weight:700;margin-bottom:20px">Sejauh mana kamu faham subtopik 3.3?</p>
+  <div class="row in" data-rate style="gap:30px">
+    <button class="btn ghost" style="font-size:80px;padding:10px 40px">😕</button>
+    <button class="btn ghost" style="font-size:80px;padding:10px 40px">🙂</button>
+    <button class="btn ghost" style="font-size:80px;padding:10px 40px">😃</button>
+    <button class="btn ghost" style="font-size:80px;padding:10px 40px">🤩</button>
+  </div>
+  <p class="fb in" data-ratefb></p>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div><b>Tiket keluar:</b> murid tulis satu ralat yang mereka jumpa semasa membina permainan, jenisnya dan cara membaikinya.<br>Kaitkan dengan subtopik seterusnya (3.4).</div></aside>
+</section>
+
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Pentaksiran · PBD Projek</span>
+  <h2 class="in" style="margin-bottom:24px">Projek 3.0 Adiwira Digital: tahap penguasaan</h2>
+  <div class="in" style="display:grid;grid-template-columns:1fr 1fr;gap:24px 34px"><div class="reveal" data-reveal style="min-height:180px"><div class="cover" style="font-size:40px">TP1 · TAHU 👆</div><div class="ans"><p style="font-weight:800;font-size:34px">TP1 · TAHU</p><p style="font-size:32px">Menyatakan jenis bahasa pengaturcaraan dan jenis ralat.</p></div></div><div class="reveal" data-reveal style="min-height:180px"><div class="cover" style="font-size:40px">TP2 · FAHAM 👆</div><div class="ans"><p style="font-weight:800;font-size:34px">TP2 · FAHAM</p><p style="font-size:32px">Menerangkan perbezaan ralat sintaks, logik dan masa larian.</p></div></div><div class="reveal" data-reveal style="min-height:180px"><div class="cover" style="font-size:40px">TP3 · BUAT 👆</div><div class="ans"><p style="font-weight:800;font-size:34px">TP3 · BUAT</p><p style="font-size:32px">Membina kod arahan berpandukan dokumen reka bentuk serta mengesan dan membaiki ralat.</p></div></div><div class="reveal" data-reveal style="min-height:180px"><div class="cover" style="font-size:40px">TP4 · AMAL 👆</div><div class="ans"><p style="font-weight:800;font-size:34px">TP4 · AMAL</p><p style="font-size:32px">Menghasilkan permainan yang kreatif, bebas ralat dan membentangkannya secara beretika.</p></div></div></div>
+  <p class="small in" style="margin-top:24px;color:var(--ink2)">TnD ditaksir melalui PBD Projek (tiada ujian sumatif). Rubrik penuh: Buku Panduan Pengurusan Projek TnD T1.</p>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div>DSKP: TnD ditaksir sepenuhnya melalui <b>PBD Projek</b> menggunakan rubrik pelaksanaan projek (Buku Panduan Pengurusan Projek Teknologi dan Digital Tingkatan 1, laman BPK).<br>Tafsiran TP umum (Jadual 9 DSKP): TP1 Tahu (menyatakan), TP2 Faham (menerangkan), TP3 Buat (membuat), TP4 Amal (mengamalkan secara kreatif dan inovatif).<br>Pernyataan pada kad ialah <b>padanan cadangan</b> TP umum kepada subtopik 3.3; rujuk rubrik rasmi untuk penskoran.</div></aside>
+</section>
+
+<!-- ============ BAR KAWALAN ============ -->
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid">☰</button>
+  <button class="ctl main" id="bPrev" title="Sebelum">◀</button>
+  <span id="count">1/20</span>
+  <button class="ctl main" id="bNext" title="Seterusnya">▶</button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)">📝</button>
+  <button class="ctl" id="bSound" title="Bunyi">🔊</button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini">↺</button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)">⛶</button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+
+</div></div>
+
+<script>
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+const sx=e=>{const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/stage._s,y:(e.clientY-r.top)/stage._s}};
+
+/* === BUNYI (WEB AUDIO) === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊'};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+/* swipe: hanya jika bermula di kawasan bukan interaktif */
+let sw=null;const INTER='button,.chip,.flip,.reveal,.m-item,.hot,input,textarea,.ba,.fl,canvas,.panel,.opt,[data-sim]';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA (simpan HTML asal setiap slaid) === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=original[cur];initSlide(slides[cur])};
+
+/* === KLIK UNTUK DEDAH === */
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}})}
+/* === KAD IMBAS === */
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'))}
+
+/* === SERET & LEPAS (Pointer Events: tetikus + sentuhan) === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} ✅`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} 🎉 Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === LANGKAH BERPERINGKAT === */
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach(s=>{s.style.opacity=.12;s.style.transition='opacity .35s'});let k=0;
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;if(items[k+1]&&items[k+1].tagName==='SPAN'){k++;items[k].style.opacity=1}k++;beep(true)}if(k>=items.length)btn.textContent='Selesai ✅'}}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;let left=parseInt(el.textContent)*60,run=null;
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cols=['#4C97FF','#9966FF','#FFBF00','#5CB1D6','#FF8C1A','#59C059'];x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length];x.fill();x.lineWidth=6;x.strokeStyle='#1F2544';x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=(i%cols.length===1)?'#fff':'#1F2544';x.font='700 '+(n>10?20:28)+'px Atkinson Hyperlegible, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n);const seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;c.style.transition='';void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent='🎉 '+names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === PADANAN (umum: bilangan pasangan & ayat maklum balas daripada data-say) === */
+function initMatch(root){const m=root.querySelector('[data-match]');if(!m)return;const svg=m.querySelector('#matchSvg'),fb=root.querySelector('[data-matchfb]');let sel=null,done=0;const total=m.querySelectorAll('[data-l]').length;
+  m.querySelectorAll('[data-l]').forEach(l=>l.onclick=()=>{if(l.classList.contains('done'))return;m.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel'));l.classList.add('sel');sel=l});
+  m.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{if(!sel||r.classList.contains('done'))return;
+    if(sel.dataset.l===r.dataset.r){sel.classList.remove('sel');sel.classList.add('done');r.classList.add('done');beep(true);done++;
+      const mr=m.getBoundingClientRect(),a=sel.getBoundingClientRect(),b=r.getBoundingClientRect(),s=stage._s;
+      const ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',(a.right-mr.left)/s);ln.setAttribute('y1',(a.top+a.height/2-mr.top)/s);ln.setAttribute('x2',(b.left-mr.left)/s);ln.setAttribute('y2',(b.top+b.height/2-mr.top)/s);ln.setAttribute('stroke','#2FA35A');ln.setAttribute('stroke-width','8');ln.setAttribute('stroke-linecap','round');svg.appendChild(ln);
+      fb.innerHTML='✅ '+(r.dataset.say||'Betul!')+(done===total?' · 🎉 Semua betul!':'');sel=null}
+    else{r.classList.add('shake');beep(false);setTimeout(()=>r.classList.remove('shake'),450);fb.innerHTML='❌ Cuba lagi. Blok manakah yang melaksanakan keperluan itu?'}});
+  svg.setAttribute('width','100%');svg.setAttribute('height','100%');
+  const rs=root.querySelector('[data-matchreset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click()}
+
+/* === HOTSPOT: KATEGORI BLOK === */
+const hotData=[
+ ['Peristiwa','Events','ev','<div class="blk hat ev">bila 🏁 diklik</div>','Memulakan kod apabila sesuatu berlaku, contohnya bendera hijau diklik.'],
+ ['Gerakan','Motion','mo','<div class="blk mo">ubah x sebanyak <span class="v">10</span></div>','Menggerakkan watak di pentas: ke kiri, kanan, atas atau bawah.'],
+ ['Rupa','Looks','lo','<div class="blk lo">tetapkan saiz kepada <span class="v">80</span> %</div>','Mengubah rupa watak: saiz, kostum, papar atau sembunyi.'],
+ ['Bunyi','Sound','so','<div class="blk so">mainkan bunyi <span class="v">Bite</span> hingga selesai</div>','Memainkan bunyi, contohnya apabila objek dikutip.'],
+ ['Kawalan','Control','ct','<div class="blk ct">ulang selamanya</div>','Mengawal aliran kod: ulangan, syarat (jika… maka) dan tunggu.'],
+ ['Penderiaan','Sensing','se','<div class="blk ct">jika <span class="bool">menyentuh Monkey?</span> maka</div>','Mengesan sentuhan, kekunci atau tetikus. Biasanya diletak dalam blok "jika".'],
+ ['Pemboleh ubah','Variables','va','<div class="blk va">ubah <span class="v">SKOR</span> sebanyak <span class="v">1</span></div>','Menyimpan dan mengubah nilai seperti SKOR, NYAWA dan LEVEL.']];
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();const n=root.querySelectorAll('[data-hot]').length;cnt.textContent=`0 / ${n} kategori`;
+  root.querySelectorAll('[data-hot]').forEach(h=>h.onclick=()=>{const d=hotData[h.dataset.hot];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="lbl">${d[1]}</span><h3 style="margin-bottom:22px">${d[0]}</h3><div class="bg-w" style="margin-bottom:26px">${d[3]}</div><p>${d[4]}</p>`;
+    cnt.textContent=`${seen.size} / ${n} kategori`+(seen.size===n?' 🎉':'')})}
+
+/* === RANTAI (kitaran pengujian) === */
+function initChain(root){const btn=root.querySelector('[data-chainbtn]');if(!btn)return;const items=[...root.querySelectorAll('.ch')];
+  items.forEach((s,i)=>{if(i>0){s.style.opacity=.1;s.style.transition='opacity .4s'}});let k=1;btn.textContent=btn.dataset.start||'Seterusnya ▶';
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;if(items[k+1])items[k+1].style.opacity=1;k+=2;beep(true)}if(k>=items.length){btn.textContent=btn.dataset.done||'Selesai ✅'}}}
+
+/* === GELANGSAR SEBELUM/SELEPAS === */
+function initBA(root){const ba=root.querySelector('[data-ba]');if(!ba)return;const after=ba.querySelector('.after'),h=ba.querySelector('.handle');
+  const set=e=>{const r=ba.getBoundingClientRect();let p=(e.clientX-r.left)/r.width*100;p=Math.max(2,Math.min(98,p));after.style.clipPath=`inset(0 0 0 ${p}%)`;h.style.left=p+'%'};
+  ba.onpointerdown=e=>{ba.setPointerCapture(e.pointerId);set(e);ba.onpointermove=set};ba.onpointerup=()=>ba.onpointermove=null}
+
+/* === SIMULASI BAHARU 1: KOTAK PEMBOLEH UBAH === */
+function initVar(root){const w=root.querySelector('[data-varsim]');if(!w)return;let S=0,N=3,L=1,over=false;
+  const $=k=>w.querySelector(`[data-v="${k}"]`),msg=w.querySelector('[data-varmsg]');
+  const glow=ks=>w.querySelectorAll('[data-k]').forEach(b=>{b.classList.remove('glow');void b.offsetWidth;if(ks.includes(b.dataset.k))b.classList.add('glow')});
+  const show=()=>{$('S').textContent=S;$('N').textContent=N;$('L').textContent=L};show();
+  const kutip=()=>{if(over){msg.textContent='Permainan sudah tamat. Tekan 🏁 Mula semula.';beep(false);return false}S++;const ks=['skor'];
+    if(S%10===0){L++;ks.push('level');msg.textContent=`SKOR ${S}: ${S} mod 10 = 0, jadi LEVEL naik ke ${L}! ⬆️`}else msg.textContent=`SKOR bertambah 1. (${10-S%10} lagi untuk naik LEVEL)`;glow(ks);show();return true};
+  w.querySelector('[data-act="reset"]').onclick=()=>{S=0;N=3;L=1;over=false;show();glow(['init']);msg.textContent='Nilai awal: NYAWA 3, LEVEL 1, SKOR 0.';beep(true)};
+  w.querySelector('[data-act="catch"]').onclick=()=>{if(kutip())beep(true)};
+  w.querySelector('[data-act="catch5"]').onclick=()=>{for(let i=0;i<5;i++)if(!kutip())return;beep(true)};
+  w.querySelector('[data-act="drop"]').onclick=()=>{if(over){msg.textContent='Permainan sudah tamat. Tekan 🏁 Mula semula.';beep(false);return}N--;
+    if(N<=0){N=0;over=true;glow(['nyawa','stop']);msg.textContent='NYAWA = 0, syarat NYAWA > 0 palsu → hentikan semua. Permainan tamat!';beep(false)}else{glow(['nyawa']);msg.textContent='Objek jatuh ke tanah: NYAWA berkurang 1.';beep(false)}show()}}
+
+/* === SIMULASI BAHARU 2: SUSUN BLOK KOD + PENTAS MINI === */
+window._simKeys={l:0,r:0};window._simRun=false;
+addEventListener('keydown',e=>{if(!window._simRun||!slides[cur].querySelector('[data-sim]'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){window._simKeys[e.key==='ArrowLeft'?'l':'r']=1;e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft')window._simKeys.l=0;if(e.key==='ArrowRight')window._simKeys.r=0});
+function initSim(root){const w=root.querySelector('[data-sim]');if(!w)return;clearInterval(window._simT);window._simRun=false;
+  const pal=[...w.querySelectorAll('.pal')],sc=w.querySelector('[data-script]'),msg=w.querySelector('[data-simmsg]'),pl=w.querySelector('[data-pl]'),ob=w.querySelector('[data-ob]'),hud=w.querySelector('[data-hud]');
+  const keys=window._simKeys;keys.l=keys.r=0;let seq=[],x=192,ox=220,oy=24,S=0,said={};
+  const tpl=op=>w.querySelector(`.pal[data-op="${op}"] .blk`).outerHTML;
+  const say=(t,bad)=>{msg.innerHTML=t;msg.style.borderColor=bad?'var(--red)':'var(--ink2)'};
+  const draw=()=>{pl.setAttribute('transform',`translate(${x} 262)`);ob.setAttribute('cx',ox);ob.setAttribute('cy',oy);hud.textContent='SKOR: '+S};
+  const resetObj=()=>{ox=30+Math.random()*380;oy=24};
+  const stop=()=>{clearInterval(window._simT);window._simRun=false;w.classList.remove('running')};
+  function render(){sc.querySelectorAll('.sb,.cblk,.ph').forEach(e=>e.remove());
+    if(!seq.length)sc.insertAdjacentHTML('beforeend','<p class="ph">Klik blok di kiri untuk menyusunnya di sini.</p>');
+    let target=sc;seq.forEach((op,i)=>{if(op==='C'){const c=document.createElement('div');c.className='cblk ct';c.innerHTML=`<button class="sb" data-i="${i}">${tpl('C')}</button><div class="cin"></div><div class="cfoot"></div>`;target.appendChild(c);target=c.querySelector('.cin')}
+      else{const b=document.createElement('button');b.className='sb';b.dataset.i=i;b.innerHTML=tpl(op);target.appendChild(b)}});
+    sc.querySelectorAll('.sb').forEach(b=>b.onclick=()=>{stop();seq.splice(+b.dataset.i,1);render();say('Blok dikeluarkan. Tekan 🏁 Jalankan untuk uji semula.')});
+    pal.forEach(p=>p.classList.toggle('used',seq.includes(p.dataset.op)))}
+  pal.forEach(p=>p.onclick=()=>{if(seq.includes(p.dataset.op))return;stop();seq.push(p.dataset.op);beep(true);render()});
+  function run(){stop();x=192;S=0;said={};resetObj();draw();
+    if(!seq.length){say('Susun blok dahulu, kemudian tekan 🏁 Jalankan.');return}
+    if(seq[0]!=='A'){say('🐞 Tiada apa yang berlaku! Kod mesti bermula dengan blok peristiwa <b>bila 🏁 diklik</b>.',1);beep(false);return}
+    const ci=seq.indexOf('C'),pre=ci<0?seq.slice(1):seq.slice(1,ci),loop=ci<0?[]:seq.slice(ci+1),all=seq.slice(1);
+    const hint=[];
+    if(ci<0)hint.push('⚠️ Tiada <b>ulang selamanya</b>: blok hanya dijalankan <b>sekali</b>.');
+    if(loop.includes('B'))hint.push('🐞 <b>Ralat logik:</b> “tetapkan SKOR kepada 0” di dalam ulangan, jadi SKOR asyik kembali 0.');
+    if(!all.includes('D')&&!all.includes('H'))hint.push('⚠️ Watak belum boleh ke kanan.');
+    if(!all.includes('E'))hint.push('⚠️ Watak belum boleh ke kiri.');
+    if(!all.includes('F'))hint.push('⚠️ Objek tidak jatuh.');
+    if(!all.includes('G'))hint.push('⚠️ SKOR tidak bertambah apabila objek dikutip.');
+    if(!hint.length&&!all.includes('H'))hint.push('✅ Kod lengkap! Guna ◀ ▶ (atau kekunci anak panah) untuk kutip 5 objek.');
+    if(!hint.length)hint.push('Tekan ▶ untuk gerak ke kanan…');
+    say(hint.slice(0,2).join('<br>'),hint[0][0]!=='✅'&&hint[0][0]!=='T');
+    const touch=()=>ox>x-16&&ox<x+72&&oy>246&&oy<336;
+    const exec=ops=>ops.forEach(op=>{if(op==='B')S=0;else if(op==='D'&&keys.r)x+=10;else if(op==='E'&&keys.l)x-=10;else if(op==='H'&&keys.r){x-=10;if(!said.h){said.h=1;say('🐞 <b>Ralat logik!</b> Kekunci kanan ditekan tetapi watak bergerak ke <b>kiri</b>. Keluarkan blok berpepijat.',1);beep(false)}}
+      else if(op==='F'){oy+=6;if(oy>350)resetObj()}else if(op==='G'&&touch()){S++;resetObj();beep(true)}});
+    exec(pre);x=Math.max(0,Math.min(384,x));draw();if(!loop.length)return;
+    window._simRun=true;w.classList.add('running');
+    window._simT=setInterval(()=>{if(!document.body.contains(w)){stop();return}exec(loop);x=Math.max(0,Math.min(384,x));draw();
+      if(S>=5&&!said.win){said.win=1;say('🎉 Hebat! 5 objek dikutip. Kod kamu berfungsi seperti dalam dokumen reka bentuk.')}},40)}
+  w.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();keys[k]=1};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{keys[k]=0}});
+  w.querySelector('[data-run]').onclick=run;w.querySelector('[data-stop]').onclick=()=>{stop();say('Dihentikan. ⏹')};
+  w.querySelector('[data-clear]').onclick=()=>{stop();seq=[];render();x=192;S=0;resetObj();draw();say('Ruang kod dikosongkan.')};
+  w.querySelector('[data-answer]').onclick=()=>{stop();seq=['A','B','C','D','E','F','G'];render();say('💡 Contoh jawapan dimuatkan. Tekan 🏁 Jalankan.')};
+  render();resetObj();draw();say('Klik blok untuk susun. Satu blok ada <b>pepijat</b>, jangan guna!')}
+
+/* === SIMULASI BAHARU 3: PEMBURU RALAT === */
+const bugName={sintaks:'ralat sintaks',logik:'ralat logik',masa:'ralat masa larian'};
+function initBug(root){const w=root.querySelector('[data-bughunt]');if(!w)return;const bugs=[...w.querySelectorAll('.bug')],types=[...w.querySelectorAll('[data-t]')],fb=w.querySelector('[data-bugfb]'),num=w.querySelector('[data-bugnum]'),sc=w.querySelector('[data-bugscore]'),nx=w.querySelector('[data-bugnext]');
+  let i=0,score=0,miss=false,typed=false;
+  function show(){bugs.forEach((b,k)=>{b.classList.toggle('cur',k===i);b.classList.remove('t-ok')});types.forEach(t=>t.classList.remove('right','wrong'));miss=false;typed=false;
+    fb.innerHTML='Langkah 1: Ralat jenis apa?';nx.style.visibility='hidden';nx.textContent=i<bugs.length-1?'Pepijat seterusnya ▶':'Lihat keputusan ▶';num.textContent=`Pepijat ${i+1} / ${bugs.length}`;sc.textContent=`🐞 Ditangkap: ${score}`;
+    const b=bugs[i];b.querySelectorAll('.fix .opt').forEach(o=>{o.classList.remove('right','wrong');o.onclick=()=>{if(!typed||b.dataset.fixed)return;
+      if(o.hasAttribute('data-ok')){o.classList.add('right');b.dataset.fixed=1;if(!miss)score++;sc.textContent=`🐞 Ditangkap: ${score}`;fb.innerHTML='✅ Pepijat dibaiki! '+(b.dataset.why||'');nx.style.visibility='visible';beep(true)}
+      else{o.classList.add('wrong');miss=true;fb.innerHTML='❌ Pembetulan ini tidak menyelesaikan masalah. Cuba lagi.';beep(false)}}});delete b.dataset.fixed}
+  types.forEach(t=>t.onclick=()=>{if(typed)return;const b=bugs[i];
+    if(t.dataset.t===b.dataset.type){t.classList.add('right');typed=true;b.classList.add('t-ok');fb.innerHTML=`✅ Betul, ini <b>${bugName[b.dataset.type]}</b>. Langkah 2: pilih pembetulan.`;beep(true)}
+    else{t.classList.add('wrong');miss=true;beep(false);fb.innerHTML='❌ Belum tepat. Petunjuk: Adakah kod boleh dijalankan? Adakah ia terhenti di tengah jalan? Atau hasilnya salah?'}});
+  nx.onclick=()=>{if(i<bugs.length-1){i++;show()}else{bugs.forEach(b=>b.classList.remove('cur'));bugs[bugs.length-1].classList.add('cur');fb.innerHTML=`🏁 Tamat! Kamu tangkap <b>${score} / ${bugs.length}</b> pepijat pada cubaan pertama. ${score>=5?'🏆':score>=3?'👍':'💪'}`;num.textContent='Selesai';nx.textContent='↺ Main semula';nx.onclick=()=>{initBug(root)}}};
+  i=0;score=0;show()}
+
+/* === KUIZ AKHIR (baca daripada .qdata) === */
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const qd=root.querySelector('.qdata');const quiz=[...qd.children].map(li=>({q:(li.querySelector('b')||{}).textContent||'',o:[...li.querySelectorAll('i')].map(x=>x.textContent),a:+li.dataset.a,w:(li.querySelector('em')||{}).textContent||''}));const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.innerHTML=(ok?'✅ ':'❌ ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-bl">${sc} / ${quiz.length}</span> ${sc===quiz.length?'🏆':sc>=3?'👍':'💪'}`;O.innerHTML='';F.textContent=sc===quiz.length?'Cemerlang! Kamu kuasai subtopik 3.3.':sc>=3?'Bagus! Ulang kaji bahagian yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='↺ Ulang kuiz';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+
+/* === PETA KONSEP (nod statik dalam HTML; data-p = indeks induk) === */
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');svg.innerHTML='';const els=[...cm.querySelectorAll('.node')];els.forEach(e=>e.classList.remove('on'));
+  els[0].classList.add('on');let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=el.dataset.p;el.classList.add('on');
+    if(p!==undefined&&p!==''){const a=els[+p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1F2544" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✅'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa! Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba ajar kawan kamu.','Luar biasa! Kamu sedia membina permainan sendiri. 🚀'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background='var(--yellow)';fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN SETIAP SLAID === */
+function initSlide(s){[initReveal,initFlip,initDD,initSteps,initTimer,initWheel,initMatch,initHot,initChain,initBA,initVar,initSim,initBug,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h=parseInt(location.hash.slice(1));go(h>0?h-1:0);
+</script>
+
+<!-- ============ ADDON: EDIT / PADAM / SIMPAN / CETAK (slidebljr) ============ -->
+<style>
+/* === ADDON: skrin === */
+.print-only,.skema{display:none!important}
+#toast{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 30px var(--body);padding:14px 30px;border-radius:999px;z-index:120;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#editBar{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:none;gap:14px;z-index:110;background:#fff;border:4px solid var(--ink);border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);align-items:center}
+body.editing #editBar{display:flex}
+#editBar button{font:700 26px var(--body);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;background:#fff}
+#editBar button.pri{background:var(--yellow)}
+#editBar span{font:700 24px var(--body);color:var(--ink2)}
+body.editing [contenteditable=true]{outline:3px dashed rgba(47,111,222,.55);outline-offset:4px;cursor:text}
+body.editing [contenteditable=true]:focus{outline:4px solid var(--blue);background:rgba(47,111,222,.06)}
+body.editing .sel-del{outline:5px solid var(--red)!important;background:rgba(214,40,57,.08)!important}
+body.editing .reveal .ans{opacity:1}body.editing .reveal .cover{display:none}
+body.editing .flip .inner{transform:none!important}
+body.editing .flip .face{position:relative;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;height:auto;margin-bottom:10px}
+body.editing .flip{overflow:auto}
+#printPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:900px;overflow:auto;padding:36px 42px;z-index:130}
+#printPanel label{display:flex;align-items:center;gap:16px;font:600 30px var(--body);padding:8px 0;cursor:pointer}
+#printPanel input[type=checkbox]{width:34px;height:34px;accent-color:var(--orange)}
+#printArea{display:none}
+.qdata{display:none}
+body.editing .slide .qdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:#FFFBE6;border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .qdata li{font-size:24px;margin-bottom:12px}body.editing .qdata b,body.editing .qdata i,body.editing .qdata em{display:block}
+body.editing .qdata:before{content:"Soalan kuiz (edit di sini; data-a = nombor jawapan betul, 0 = A)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+/* === ADDON: cetak === */
+@media print{
+  #printArea .qdata{display:block!important;padding-left:6mm}#printArea .qdata li{margin-bottom:3mm}#printArea .qdata b{display:block}#printArea .qdata i{display:block;font-style:normal;margin-left:4mm}#printArea .qdata em{display:none}#printArea.with-skema .qdata em.skema{display:block!important}
+  @page{size:A4;margin:14mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #viewport{display:none!important}
+  #printArea{display:block!important;font-family:var(--body);color:#000}
+  #printArea .ph{border-bottom:3px solid #000;margin-bottom:10mm;padding-bottom:4mm}
+  #printArea .ph h1{font:800 22pt/1.1 var(--head)}#printArea .ph p{font-size:11pt}
+  #printArea .pslide{break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px dashed #999}
+  #printArea .pslide *:not(svg *){position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;animation:none!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;height:auto!important;width:auto!important}
+  #printArea .seclabel{font:700 9pt var(--body);text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #printArea h1,#printArea .divider .num{font:800 20pt/1.15 var(--head)!important;color:#000!important}
+  #printArea h2{font:800 16pt/1.2 var(--head)!important;margin:2mm 0 3mm!important;color:#000!important}
+  #printArea h3{font:800 12.5pt/1.25 var(--head)!important;color:#000!important}
+  #printArea p,#printArea li,#printArea .chip,#printArea .pill,#printArea .opt,#printArea .m-item,#printArea .node,#printArea td,#printArea th,#printArea div{font-size:11pt!important;line-height:1.4!important}
+  #printArea .tag{font-size:8pt!important;padding:1mm 3mm!important;margin-bottom:2mm!important}
+  #printArea .card,#printArea .reveal,#printArea .flip .face,#printArea .bin,#printArea .chip,#printArea .opt,#printArea .m-item{border:1px solid #444!important;border-radius:3mm!important;padding:2.5mm 4mm!important;margin:1.5mm 0!important;background:#fff!important;color:#000!important}
+  #printArea .row,#printArea .opts,#printArea .chips,#printArea .match{display:flex!important;flex-wrap:wrap!important;gap:3mm!important}
+  #printArea .row>*,#printArea .opts>*{flex:1 1 45%!important}
+  #printArea svg{max-height:70mm!important;width:auto!important;max-width:100%!important}
+  #printArea .flip .inner{display:block!important}
+  #printArea .flip .back{border-style:dashed!important}
+  #printArea .flip .face{color:#000!important}#printArea .flip .face *{color:#000!important}
+  #printArea .reveal .cover,#printArea button,#printArea input,#printArea textarea,#printArea canvas,#printArea .hot,#printArea .timer,#printArea .ba .handle,#printArea .nota,#printArea .stopno,#printArea .hint,#printArea [data-noprint]{display:none!important}
+  #printArea .ans-line{display:block!important;border-bottom:1px solid #000;height:9mm;margin:1mm 0}
+  #printArea .print-only{display:block!important}
+  #printArea.with-skema .skema{display:block!important;border:1.5px solid #0a7;background:#effaf4!important;padding:2mm 4mm!important;margin-top:2mm!important;border-radius:2mm}
+  #printArea.with-skema .skema::before{content:"Skema: ";font-weight:800}
+}
+</style>
+<div id="addonUI">
+  <div id="toast"></div>
+  <div id="editBar"><span>Mod Edit: klik teks untuk ubah</span><button data-ed="del">🗑️ Padam dipilih</button><button data-ed="slide">🗑️ Padam slaid</button><button class="pri" data-ed="save">💾 Simpan</button><button data-ed="done">✔ Selesai</button></div>
+  <div class="panel" id="printPanel">
+    <h3 style="margin-bottom:14px">🖨️ Cetak nota</h3>
+    <p class="small" style="margin-bottom:10px">Pilih bahagian:</p>
+    <div data-secs></div>
+    <hr style="margin:16px 0;border:none;border-top:3px dashed var(--ink2)">
+    <label><input type="checkbox" data-skema> Sertakan skema jawapan</label>
+    <div class="row" style="gap:16px;margin-top:20px"><button class="btn" data-doprint>🖨️ Cetak</button><button class="btn ghost" data-closeprint>Tutup</button></div>
+    <p class="small" style="margin-top:14px;color:var(--ink2);font-size:24px">Jika tetingkap cetak tidak muncul, buka fail HTML ini terus dalam Chrome.</p>
+  </div>
+</div>
+<div id="printArea"></div>
+<script>
+/* === ADDON: EDIT / PADAM / SIMPAN / CETAK === */
+{
+const KEY='slaid-edit:'+document.title;
+const stageEl=document.getElementById('stage'),bar=document.getElementById('bar'),ui=document.getElementById('addonUI');
+stageEl.appendChild(ui);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+/* butang tambahan dalam bar */
+const mk=(ic,title,fn)=>{const b=document.createElement('button');b.className='ctl';b.textContent=ic;b.title=title;b.onclick=fn;bar.insertBefore(b,document.getElementById('bFull'));return b};
+const EDITABLE='h1,h2,h3,h4,p,li,td,th,.qdata b,.qdata i,.qdata em,.chip,.pill:not([data-score]):not([data-hotcount]),.m-item,.node,.tag,.opt,.sit span,.face>div,.ans,.card>div:not(:has(*))';
+let editing=false,selected=null;
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);
+  slides.forEach(s=>s.querySelectorAll(EDITABLE).forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')}));
+  if(!on&&selected){selected.classList.remove('sel-del');selected=null}}
+/* pilih elemen untuk dipadam */
+stageEl.addEventListener('click',e=>{if(!editing)return;const t=e.target.closest('.slide.active *');if(!t||t.closest('#editBar,#bar'))return;
+  const blk=t.closest('.card,.chip,.reveal,.flip,.opt,.m-item,.sit,.pill,li,p,h2,h3,.node,svg')||t;if(selected)selected.classList.remove('sel-del');selected=blk;blk.classList.add('sel-del')},true);
+/* sekat interaksi biasa semasa edit (kecuali menaip) */
+['pointerdown'].forEach(ev=>stageEl.addEventListener(ev,e=>{if(editing&&e.target.closest('.flip,.chip,[data-reveal]')&&!e.target.isContentEditable){e.stopPropagation()}},true));
+const clean=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));d.querySelectorAll('.sel-del').forEach(x=>x.classList.remove('sel-del'));return d.innerHTML};
+function save(){const wasEdit=editing;if(wasEdit)setEdit(false);
+  const data={v:1,slides:slides.map(s=>s.dataset.deleted?null:(s.dataset.editedHtml||null)),deleted:slides.map(s=>!!s.dataset.deleted)};
+  if(ls.set(data))toast('Disimpan ✓');else toast('Tidak dapat simpan dalam pelayar ini');if(wasEdit)setEdit(true)}
+/* simpan HTML yang diedit: ambil semasa edit selesai supaya keadaan interaktif tak tersimpan */
+function snapshot(){slides.forEach((s,i)=>{s.dataset.editedHtml=clean(s.innerHTML)})}
+document.querySelector('[data-ed="del"]').onclick=()=>{if(!selected){toast('Klik dahulu elemen yang hendak dipadam');return}selected.remove();selected=null;toast('Dipadam. Tekan 💾 untuk simpan')};
+document.querySelector('[data-ed="slide"]').onclick=()=>{if(slides.filter(s=>!s.dataset.deleted).length<=1)return;const s=slides[cur];s.dataset.deleted='1';s.style.display='none';toast('Slaid dipadam. Tekan 💾 untuk simpan');nextAlive(1)};
+document.querySelector('[data-ed="save"]').onclick=()=>{snapshot();save()};
+document.querySelector('[data-ed="done"]').onclick=()=>{snapshot();setEdit(false);slides.forEach(initSlide);go(cur)};
+function nextAlive(d){let i=cur;for(let k=0;k<slides.length;k++){i+=d;if(i<0||i>=slides.length)break;if(!slides[i].dataset.deleted){go(i);return}}for(let j=0;j<slides.length;j++)if(!slides[j].dataset.deleted){go(j);return}}
+/* langkau slaid dipadam semasa navigasi */
+const _go=go;window.go=go=function(i){if(slides[i]&&slides[i].dataset.deleted){const d=i>=cur?1:-1;let j=i;while(slides[j]&&slides[j].dataset.deleted)j+=d;if(!slides[j])return;i=j}_go(i)};
+mk('✏️','Edit isi (E)',()=>{if(editing){snapshot();setEdit(false);slides.forEach(initSlide);go(cur)}else{slides.forEach((s,i)=>{s.innerHTML=s.dataset.editedHtml||original[i]});setEdit(true);toast('Mod Edit aktif')}});
+mk('💾','Simpan',()=>{snapshot();save()});
+mk('↩️','Pulih isi asal',()=>{ls.del();slides.forEach((s,i)=>{s.innerHTML=original[i];delete s.dataset.editedHtml;delete s.dataset.deleted;s.style.display='';initSlide(s)});setEdit(false);go(0);toast('Isi asal dipulihkan')});
+mk('🖨️','Cetak (P)',()=>{document.getElementById('printPanel').classList.toggle('show')});
+/* muat suntingan tersimpan */
+const saved=ls.get();
+if(saved&&saved.slides&&saved.slides.length===slides.length){slides.forEach((s,i)=>{if(saved.deleted&&saved.deleted[i]){s.dataset.deleted='1';s.style.display='none'}else if(saved.slides[i]){s.innerHTML=saved.slides[i];s.dataset.editedHtml=saved.slides[i];initSlide(s)}});
+  const hh=parseInt(location.hash.slice(1));go(hh>0?hh-1:0);if(slides[cur].dataset.deleted)nextAlive(1);toast('Suntingan tersimpan dimuatkan')}
+/* === CETAK === */
+const secs=[...new Set(slides.map(s=>s.dataset.sec||'Umum'))],box=document.querySelector('[data-secs]');
+box.innerHTML=secs.map((s,i)=>`<label><input type="checkbox" checked data-sec-i="${i}"> ${s.replace(/</g,'&lt;')}</label>`).join('');
+document.querySelector('[data-closeprint]').onclick=()=>document.getElementById('printPanel').classList.remove('show');
+document.querySelector('[data-doprint]').onclick=()=>{const pick=new Set([...box.querySelectorAll('input:checked')].map(c=>secs[+c.dataset.secI]));const sk=document.querySelector('[data-skema]').checked;
+  const pa=document.getElementById('printArea');pa.className=sk?'with-skema':'';
+  const h1=slides[0].querySelector('h1'),title=h1?h1.innerText.replace(/\s+/g,' ').trim():document.title;
+  let html=`<div class="ph"><h1>${title.replace(/</g,'&lt;')}</h1><p>${document.title.replace(/</g,'&lt;')}${sk?' · dengan skema jawapan':''}</p><p>Nama: ______________________ &nbsp; Kelas: __________ &nbsp; Tarikh: __________</p></div>`;
+  slides.forEach((s,i)=>{if(s.dataset.deleted||!pick.has(s.dataset.sec||'Umum'))return;const c=document.createElement('div');c.innerHTML=s.dataset.editedHtml||original[i];
+    c.querySelectorAll('.reveal').forEach(r=>{const a=r.querySelector('.ans');if(a){a.classList.add('skema');r.insertAdjacentHTML('beforeend','<span class="ans-line"></span><span class="ans-line"></span>')}});
+    c.querySelectorAll('[data-qtext],[data-qopts],[data-qf],[data-qnext],[data-qnum],[data-qscore]').forEach(x=>x.remove());
+    c.querySelectorAll('.qdata li').forEach(li=>{const is=[...li.querySelectorAll('i')];is.forEach((x,k)=>x.textContent='ABCDEFG'[k]+'. '+x.textContent);const a=+li.dataset.a,ex=li.querySelector('em');const t=(is[a]?is[a].textContent:'')+(ex?' — '+ex.textContent:'');if(ex)ex.remove();li.insertAdjacentHTML('beforeend',`<em class="skema">${t.replace(/</g,'&lt;')}</em>`)});
+    c.querySelectorAll('.chip').forEach(ch=>{const b=ch.closest('[data-dd]');if(b&&ch.dataset.ans){const bin=b.querySelector(`[data-bin="${ch.dataset.ans}"] h3`);if(bin)ch.insertAdjacentHTML('beforeend',` <span class="skema">${bin.textContent.trim()}</span>`)}});
+    html+=`<div class="pslide ${s.classList.contains('divider')?'divider':''}"><div class="seclabel">${(s.dataset.sec||'').replace(/</g,'&lt;')}</div>${c.innerHTML}</div>`});
+  pa.innerHTML=html;document.getElementById('printPanel').classList.remove('show');toast('Membuka tetingkap cetak…');setTimeout(()=>{try{window.print()}catch(e){toast('Buka fail dalam Chrome untuk cetak')}},400)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable){e.stopImmediatePropagation();return}if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if(e.key==='e'||e.key==='E')bar.querySelector('[title^="Edit"]').click();if(e.key==='p'||e.key==='P')document.getElementById('printPanel').classList.toggle('show')},true);
+}
+</script>
+<!-- ============ TAMAT ADDON ============ -->
+
+</body>
+</html>

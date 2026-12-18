@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script src="../../teras/kunci.js"></script><meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mesin IPO · Projek 3</title>
+<script>(function(){try{var m=localStorage.getItem('mathmotion-mode');if(m==='cerah'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}})();</script>
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url('../../teras/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url('../../teras/fonts/inter-latin-700-normal.woff2') format('woff2')}
+:root{--bg:#0B1220;--sf:#131C2E;--sf2:#1A2540;--sf3:#0E1626;--bd:#22304A;--bd2:#2E3E5C;--tx:#E6EDF7;--mu:#94A3B8;--dim:#334155;--te:#2DD4BF;--pa:#FB923C;--tr:#38BDF8;--am:#FBBF24;--pu:#A78BFA;--pk:#F472B6;--gr:#34D399;--ok:#34D399;--bad:#F87171;--on:#0B1220;--grid:#ffffff07;
+ font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--tx);background:var(--bg)}
+html.light{--bg:#F4F6FB;--sf:#FFFFFF;--sf2:#EEF2F8;--sf3:#FAFBFE;--bd:#D5DCE8;--bd2:#C3CBDA;--tx:#14152B;--mu:#55607A;--dim:#C3CBDA;--te:#0D9488;--pa:#EA580C;--tr:#0284C7;--am:#B45309;--pu:#7C3AED;--pk:#DB2777;--gr:#059669;--ok:#059669;--bad:#DC2626;--on:#FFFFFF;--grid:#14152B08;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-width:1200px;width:100%;margin:0 auto}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.top .ttl{font-weight:800;font-size:15px;color:var(--mu);letter-spacing:.04em}
+.top .snd-btn{height:auto;min-height:44px;border-radius:16px}
+.stage{min-height:0;background:var(--sf3);border:1px solid var(--bd);border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.info{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;min-height:74px;line-height:1.5;font-size:15px}
+.info b.t{display:block;font-size:19px;color:var(--am);margin-bottom:2px}
+.info .tip{color:var(--mu);font-size:13px;margin-top:4px}
+.info .ok{color:var(--ok);font-weight:800}.info .no{color:var(--bad);font-weight:800}
+.info .eq{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--sf2);border:1px solid var(--bd2);font-weight:700}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{background:var(--sf);border:2px solid var(--bd2);border-radius:13px;padding:12px 6px;font-weight:800;font-size:15px;line-height:1.25}
+.chip.on{background:var(--am);border-color:var(--am);color:#2a1d03}
+.chip.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.chip.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.chip:disabled{cursor:default}
+.big{background:var(--tr);border:0;color:var(--on);border-radius:13px;padding:13px 6px;font-weight:900;font-size:15px;grid-column:1/-1}
+.big.alt{background:var(--sf);border:2px solid var(--bd2);color:var(--tx)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.step{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:6px 10px}
+.step input{flex:1;accent-color:var(--am);height:30px}
+.step b{min-width:96px;text-align:center;font-size:16px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:6px;background:var(--dim)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--am)}
+.full{grid-column:1/-1}
+@media(min-width:900px) and (min-aspect-ratio:4/3){
+ .wrap{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"m m" "s i" "s c"}
+ .top{grid-area:m}.stage{grid-area:s}.info{grid-area:i;align-self:start;font-size:16px;padding:18px}.ctrl{grid-area:c;align-self:end}
+ .info b.t{font-size:23px}.info .eq{font-size:16px}
+}
+@media(max-height:620px){.wrap{gap:7px;padding-top:8px}.chip{padding:9px 4px;font-size:14px}.info{padding:8px 11px;min-height:62px;font-size:14px}.info b.t{font-size:17px}.big{padding:10px 4px}}
+@media(max-width:420px){.chip,.big{font-size:13.5px}}
+.hp-i{display:none}
+@media(max-width:600px) and (orientation:portrait){.top .ttl{display:none}.ctrl .chip.full,.ctrl .dots.full{flex:1 1 100%}.ctrl .step .sb{min-width:44px;height:38px;border-radius:10px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px}}
+.step .sb{width:44px;height:40px;border-radius:11px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px;flex:none}
+</style>
+<link rel="stylesheet" href="../../teras/hp.css">
+<style id="nozoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+</head>
+<body>
+<div id="backAL" style="padding:calc(14px + env(safe-area-inset-top)) 12px 0;position:relative;z-index:50;max-width:1200px;width:100%;margin:0 auto"><a href="../#/teroka" style="display:inline-flex;align-items:center;gap:10px;background:#FBBF24;color:#2a1d03;border-radius:14px;padding:12px 22px;font:900 17px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 22px #fbbf2444">&#8592; Kembali</a></div><script>if(window.top!==window.self)document.getElementById("backAL").style.display="none"</script>
+<div class="wrap">
+ <div class="top"><span class="ttl">3.1 MESIN IPO</span><span id="sndslot" style="display:flex"></span></div>
+ <div class="stage" id="stage"><svg id="svg" data-hp-txt="1.3" viewBox="0 0 480 400" aria-label="Mesin IPO"></svg></div>
+ <div class="info" id="info" aria-live="polite"></div>
+ <div class="ctrl" id="ctrl"></div>
+</div>
+<script>
+'use strict';
+const svg=document.getElementById('svg'),info=document.getElementById('info'),ctrl=document.getElementById('ctrl');
+const snd=n=>{if(window.FX)FX.play(n)};
+const T=(x,y,t,c='tx',z=18,a='middle',w=800)=>`<text x="${x}" y="${y}" style="fill:var(--${c})" font-size="${z}" font-weight="${w}" text-anchor="${a}" dominant-baseline="central" font-family="Inter,Arial,sans-serif">${t}</text>`;
+const BX=(x,y,w,h,c,f=14,rx=14,sw=2.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="fill:color-mix(in srgb,var(--${c}) ${f}%,transparent);stroke:var(--${c})" stroke-width="${sw}"/>`;
+const LN=(x1,y1,x2,y2,c='mu',w=3,ex='')=>`<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" style="stroke:var(--${c})" stroke-width="${w}" stroke-linecap="round"${ex}/>`;
+function HD(x2,y2,a,c,s=16,fill=true){const p1=[x2+s*Math.cos(a+Math.PI-.45),y2+s*Math.sin(a+Math.PI-.45)],p2=[x2+s*Math.cos(a+Math.PI+.45),y2+s*Math.sin(a+Math.PI+.45)],d=`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+ return fill?`<path d="${d} Z" style="fill:var(--${c});stroke:var(--${c})" stroke-width="2" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" style="stroke:var(--${c})" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`}
+const AR=(x1,y1,x2,y2,c='mu',w=3)=>{const a=Math.atan2(y2-y1,x2-x1);return LN(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,w)+HD(x2,y2,a,c,13)};
+function wrapT(s,n){const w=String(s).split(' '),o=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){o.push(c);c=x}else c=(c+' '+x).trim()});if(c)o.push(c);return o}
+const TL=(x,y,s,n,c='tx',z=17,w=800)=>{const L=wrapT(s,n);return L.map((t,i)=>T(x,y+(i-(L.length-1)/2)*z*1.25,t,c,z,'middle',w)).join('')};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= 3.1 Mesin IPO: main dan kenal pasti input, proses, output (BT ms 114–115) ================= */
+const IPO=[
+ ['Pemain menekan kekunci anak panah ke kanan','Sistem menggerakkan watak ke arah kanan','Watak bergerak ke kanan pada skrin'],
+ ['Watak menyentuh syiling','Sistem mengesan sentuhan, menambah markah dan menghapuskan syiling','Markah bertambah dan syiling hilang daripada skrin'],
+ ['Pemain menggerakkan watak untuk mengumpul syiling emas','Sistem menambah bilangan syiling setiap kali syiling dikumpul','Peti harta karun dibuka apabila mendapat 5 syiling'],
+ ['Pemain memilih satu daripada tiga laluan','Sistem menyemak laluan yang dipilih','Mesej hasil laluan dipaparkan kepada pemain']];
+const K=['Input','Proses','Output'],KC=['tr','pu','gr'];
+const N=9;let M='main',G,Q;
+function baruMain(){G={x:240,coins:[],skor:0,log:null};for(let i=0;i<3;i++)G.coins.push(60+Math.floor(Math.random()*9)*45);render()}
+function baruKuiz(){const all=[];IPO.forEach((r,ri)=>r.forEach((s,k)=>all.push({ri,k,s})));Q={deck:shuf(all).slice(0,N),i:0,pick:null,res:[],done:false};render()}
+function gerak(d){
+ G.x=Math.max(40,Math.min(440,G.x+d*45));let kena=false;
+ G.coins=G.coins.filter(cx=>{if(Math.abs(cx-G.x)<26){kena=true;return false}return true});
+ if(kena){G.skor++;G.log=1;snd('betul');while(G.coins.length<3){const c=60+Math.floor(Math.random()*9)*45;if(Math.abs(c-G.x)>60)G.coins.push(c)}}
+ else{G.log=0;snd('ketik');G.dir=d}
+ render()}
+function ipoBox(y,k,txt,hi){return BX(20,y,440,60,KC[k],hi?22:8)+T(36,y+14,K[k].toUpperCase(),KC[k],12,'start')+TL(240,y+38,txt||'…',52,'tx',14,700)}
+function stageSVG(){
+ if(M==='main'){
+  let g=T(240,22,`SKOR ${G.skor}`,'am',20);
+  g+=LN(20,170,460,170,'mu',3);
+  G.coins.forEach(cx=>g+=`<circle cx="${cx}" cy="140" r="14" style="fill:color-mix(in srgb,var(--am) 40%,transparent);stroke:var(--am)" stroke-width="3"/>`);
+  g+=`<g transform="translate(${G.x} 170)"><rect x="-16" y="-70" width="32" height="28" rx="7" style="fill:color-mix(in srgb,var(--tr) 30%,transparent);stroke:var(--tr)" stroke-width="3"/><circle cx="-6" cy="-57" r="3" style="fill:var(--tx)"/><circle cx="6" cy="-57" r="3" style="fill:var(--tx)"/><rect x="-12" y="-40" width="24" height="26" rx="5" style="fill:var(--tr)"/><line x1="-7" y1="-14" x2="-9" y2="0" style="stroke:var(--tr)" stroke-width="5"/><line x1="7" y1="-14" x2="9" y2="0" style="stroke:var(--tr)" stroke-width="5"/></g>`;
+  const r=G.log===null?['','','']:G.log?IPO[1]:[`Pemain menekan kekunci anak panah ke ${G.dir>0?'kanan':'kiri'}`,`Sistem menggerakkan watak ke arah ${G.dir>0?'kanan':'kiri'}`,`Watak bergerak ke ${G.dir>0?'kanan':'kiri'} pada skrin`];
+  for(let k=0;k<3;k++){g+=ipoBox(192+k*68,k,r[k],G.log!==null);if(k)g+=AR(240,192+k*68-10,240,192+k*68-1)}
+  return g}
+ if(Q.done){const sc=Q.res.filter(Boolean).length;return T(240,150,'Tamat!','am',34)+T(240,210,`${sc} / ${N} betul`,'tx',30)+T(240,262,'Input → Proses → Output','mu',18)}
+ const c=Q.deck[Q.i],row=IPO[c.ri],ans=Q.pick!==null;
+ let g=T(240,22,`Kad ${Q.i+1} / ${N}`,'mu',15);
+ g+=BX(30,40,420,78,'am',ans?8:16)+TL(240,79,c.s,44,'tx',16);
+ for(let k=0;k<3;k++){const y=146+k*84,show=ans&&k===c.k;g+=ipoBox(y,k,show?row[k]:'',show);if(k)g+=AR(240,y-14,240,y-2)}
+ return g}
+function infoHTML(){
+ if(M==='main'){if(G.log===null)return `<b class="t">Main dan perhatikan</b>Tekan ◀ atau ▶ untuk gerakkan watak. Kutip syiling. Lihat bagaimana <b>input</b> pemain menjadi <b>output</b> di skrin.<div class="tip">Input: tindakan pemain. Proses: tindakan sistem. Output: maklum balas kepada pemain.</div>`;
+  return `<b class="t">${G.log?'Syiling dikutip!':'Watak bergerak'}</b>${G.log?'Contoh 2 buku teks: fungsi mengutip syiling.':'Contoh 1 buku teks: fungsi menggerakkan watak.'}<div class="eq">Setiap fungsi bermula dengan input pemain, sistem membuat proses, kemudian memaparkan output.</div>`}
+ if(Q.done){const sc=Q.res.filter(Boolean).length;return `<b class="t">${sc===N?'Cemerlang!':sc>=6?'Bagus!':'Cuba lagi!'}</b>Kamu mengenal pasti <b>${sc}</b> daripada ${N} kad dengan betul.<div class="eq">Input = tindakan pemain · Proses = tindakan sistem · Output = hasil kepada pemain</div>`}
+ if(Q.pick===null)return `<b class="t">Input, proses atau output?</b>Baca kad di atas. Ia bahagian mana bagi fungsi permainan ini?`;
+ const c=Q.deck[Q.i];return `<b class="t">${Q.res[Q.i]?'<span class="ok">Betul!</span>':'<span class="no">Belum tepat.</span>'}</b>Ini <b style="color:var(--${KC[c.k]})">${K[c.k].toLowerCase()}</b>: ${['tindakan pemain atau maklumat yang diterima sistem','tindakan sistem berdasarkan input','hasil atau maklum balas yang dipaparkan kepada pemain'][c.k]}.`}
+function setCtrl(){
+ const tab=`<button class="chip${M==='main'?' on':''}" id="mMain">Main</button><button class="chip${M==='kuiz'?' on':''}" id="mKuiz">Kuiz IPO</button>`;
+ if(M==='main'){ctrl.innerHTML=tab+`<button class="big alt" id="ki" aria-label="Gerak ke kiri" style="grid-column:auto">◀ Kiri</button><button class="big alt" id="ka" aria-label="Gerak ke kanan" style="grid-column:auto">Kanan ▶</button>`;
+  document.getElementById('ki').onclick=()=>gerak(-1);document.getElementById('ka').onclick=()=>gerak(1)}
+ else if(Q.done){ctrl.innerHTML=tab+`<button class="big" id="lagi">Main semula</button>`;document.getElementById('lagi').onclick=()=>{snd('ketik');baruKuiz()}}
+ else{const ans=Q.pick!==null,c=Q.deck[Q.i];const cls=v=>ans?(v===c.k?' ok':(Q.pick===v?' no':'')):'';
+  ctrl.innerHTML=tab+`<div class="full" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${K.map((k,v)=>`<button class="chip${cls(v)}" data-v="${v}"${ans?' disabled':''}>${k}</button>`).join('')}</div>`+(ans?`<button class="big" id="nx">${Q.i<N-1?'Kad seterusnya →':'Lihat keputusan →'}</button>`:'');
+  ctrl.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(Q.pick!==null)return;Q.pick=+b.dataset.v;const ok=Q.pick===c.k;Q.res.push(ok);snd(ok?'betul':'salah');render()});
+  const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{if(Q.i<N-1){Q.i++;Q.pick=null;snd('langkah')}else{Q.done=true;snd('menang');if(window.FX)FX.stars(document.getElementById('stage'),16)}render()}}
+ document.getElementById('mMain').onclick=()=>{M='main';baruMain()};document.getElementById('mKuiz').onclick=()=>{M='kuiz';baruKuiz()};
+}
+document.addEventListener('keydown',e=>{if(M!=='main')return;if(e.key==='ArrowLeft')gerak(-1);if(e.key==='ArrowRight')gerak(1)});
+function render(){svg.innerHTML=stageSVG();info.innerHTML=infoHTML();setCtrl()}
+baruMain();
+</script>
+<script src="../../teras/fx.js"></script>
+<script src="../../teras/hp.js"></script>
+<script>if(window.FX){document.getElementById('sndslot').innerHTML=FX.button()}</script>
+<script id="nozoomjs">(function(){var p=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0','_'].indexOf(e.key)>=0)e.preventDefault()});})();</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script src="../../teras/kunci.js"></script><meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Maklum Balas · Projek 2 Promo Saji</title>
+<script>(function(){try{var m=localStorage.getItem('mathmotion-mode');if(m==='cerah'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}})();</script>
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url('../../teras/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url('../../teras/fonts/inter-latin-700-normal.woff2') format('woff2')}
+:root{--bg:#0B1220;--sf:#131C2E;--sf2:#1A2540;--sf3:#0E1626;--bd:#22304A;--bd2:#2E3E5C;--tx:#E6EDF7;--mu:#94A3B8;--dim:#334155;--te:#2DD4BF;--pa:#FB923C;--tr:#38BDF8;--am:#FBBF24;--pu:#A78BFA;--ok:#34D399;--gr:#34D399;--pk:#F472B6;--rd:#F87171;--bad:#F87171;--on:#0B1220;--grid:#ffffff07;
+ font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--tx);background:var(--bg)}
+html.light{--bg:#F4F6FB;--sf:#FFFFFF;--sf2:#EEF2F8;--sf3:#FAFBFE;--bd:#D5DCE8;--bd2:#C3CBDA;--tx:#14152B;--mu:#55607A;--dim:#C3CBDA;--te:#0D9488;--pa:#EA580C;--tr:#0284C7;--am:#B45309;--pu:#7C3AED;--ok:#059669;--gr:#059669;--pk:#DB2777;--rd:#DC2626;--bad:#DC2626;--on:#FFFFFF;--grid:#14152B08;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-width:1200px;width:100%;margin:0 auto}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.top .ttl{font-weight:800;font-size:15px;color:var(--mu);letter-spacing:.04em}
+.top .snd-btn{height:auto;min-height:44px;border-radius:16px}
+.stage{min-height:0;background:var(--sf3);border:1px solid var(--bd);border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.info{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;min-height:74px;line-height:1.5;font-size:15px}
+.info b.t{display:block;font-size:19px;color:var(--am);margin-bottom:2px}
+.info .tip{color:var(--mu);font-size:13px;margin-top:4px}
+.info .ok{color:var(--ok);font-weight:800}.info .no{color:var(--bad);font-weight:800}
+.info .eq{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--sf2);border:1px solid var(--bd2);font-weight:700}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{background:var(--sf);border:2px solid var(--bd2);border-radius:13px;padding:12px 6px;font-weight:800;font-size:15px;line-height:1.25}
+.chip.on{background:var(--am);border-color:var(--am);color:#2a1d03}
+.chip.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.chip.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.chip:disabled{cursor:default}
+.big{background:var(--tr);border:0;color:var(--on);border-radius:13px;padding:13px 6px;font-weight:900;font-size:15px;grid-column:1/-1}
+.big.alt{background:var(--sf);border:2px solid var(--bd2);color:var(--tx)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.step{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:6px 10px}
+.step input{flex:1;accent-color:var(--am);height:30px}
+.step b{min-width:96px;text-align:center;font-size:16px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:6px;background:var(--dim)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--am)}
+.full{grid-column:1/-1}
+@media(min-width:900px) and (min-aspect-ratio:4/3){
+ .wrap{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"m m" "s i" "s c"}
+ .top{grid-area:m}.stage{grid-area:s}.info{grid-area:i;align-self:start;font-size:16px;padding:18px}.ctrl{grid-area:c;align-self:end}
+ .info b.t{font-size:23px}.info .eq{font-size:16px}
+}
+@media(max-height:620px){.wrap{gap:7px;padding-top:8px}.chip{padding:9px 4px;font-size:14px}.info{padding:8px 11px;min-height:62px;font-size:14px}.info b.t{font-size:17px}.big{padding:10px 4px}}
+@media(max-width:420px){.chip,.big{font-size:13.5px}}
+.hp-i{display:none}
+@media(max-width:600px) and (orientation:portrait){.top .ttl{display:none}.ctrl .chip.full,.ctrl .dots.full{flex:1 1 100%}.ctrl .step .sb{min-width:44px;height:38px;border-radius:10px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px}}
+.step .sb{width:44px;height:40px;border-radius:11px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px;flex:none}
+</style>
+<link rel="stylesheet" href="../../teras/hp.css">
+<style id="nozoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+</head>
+<body>
+<div id="backAL" style="padding:calc(14px + env(safe-area-inset-top)) 12px 0;position:relative;z-index:50;max-width:1200px;width:100%;margin:0 auto"><a href="../#/teroka" style="display:inline-flex;align-items:center;gap:10px;background:#FBBF24;color:#2a1d03;border-radius:14px;padding:12px 22px;font:900 17px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 22px #fbbf2444">&#8592; Kembali</a></div><script>if(window.top!==window.self)document.getElementById("backAL").style.display="none"</script>
+<div class="wrap">
+ <div class="top"><span class="ttl">2.5 ANALISIS MAKLUM BALAS</span><span id="sndslot" style="display:flex"></span></div>
+ <div class="stage" id="stage"><svg id="svg" data-hp-txt="1.3" viewBox="0 0 480 400" aria-label="Maklum Balas"></svg></div>
+ <div class="info" id="info" aria-live="polite"></div>
+ <div class="ctrl" id="ctrl"></div>
+</div>
+<script>
+'use strict';
+const svg=document.getElementById('svg'),info=document.getElementById('info'),ctrl=document.getElementById('ctrl');
+const snd=n=>{if(window.FX)FX.play(n)};
+const T=(x,y,t,c='tx',z=18,a='middle',w=800)=>`<text x="${x}" y="${y}" style="fill:var(--${c})" font-size="${z}" font-weight="${w}" text-anchor="${a}" dominant-baseline="central" font-family="Inter,Arial,sans-serif">${t}</text>`;
+const BX=(x,y,w,h,c,f=14,rx=14,sw=2.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="fill:color-mix(in srgb,var(--${c}) ${f}%,transparent);stroke:var(--${c})" stroke-width="${sw}"/>`;
+const LN=(x1,y1,x2,y2,c='mu',w=3,ex='')=>`<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" style="stroke:var(--${c})" stroke-width="${w}" stroke-linecap="round"${ex}/>`;
+function HD(x2,y2,a,c,s=16,fill=true){const p1=[x2+s*Math.cos(a+Math.PI-.45),y2+s*Math.sin(a+Math.PI-.45)],p2=[x2+s*Math.cos(a+Math.PI+.45),y2+s*Math.sin(a+Math.PI+.45)],d=`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+ return fill?`<path d="${d} Z" style="fill:var(--${c});stroke:var(--${c})" stroke-width="2" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" style="stroke:var(--${c})" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`}
+const AR=(x1,y1,x2,y2,c='mu',w=3)=>{const a=Math.atan2(y2-y1,x2-x1);return LN(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,w)+HD(x2,y2,a,c,13)};
+function wrapT(s,n){const w=String(s).split(' '),o=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){o.push(c);c=x}else c=(c+' '+x).trim()});if(c)o.push(c);return o}
+const TL=(x,y,s,n,c='tx',z=17,w=800)=>{const L=wrapT(s,n);return L.map((t,i)=>T(x,y+(i-(L.length-1)/2)*z*1.25,t,c,z,'middle',w)).join('')};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= 2.5 Maklum Balas: kategori dan tindakan (SP 2.5.2 · BT ms 95, 98) ================= */
+// b = 1: daripada buku teks ms 95; b = 0: contoh rekaan (dek guru 2.5)
+const K=[
+ {t:'Warna poster menarik.',k:'P',m:'Poster',b:1},
+ {t:'Teks poster agak kecil.',k:'B',m:'Poster',b:1,a:'Besarkan saiz teks poster'},
+ {t:'Maklumat ringkas dan mudah difahami.',k:'P',m:'Poster',b:1},
+ {t:'Susun atur kemas dan menarik.',k:'P',m:'Poster',b:1},
+ {t:'Kuantiti bahan tidak dinyatakan dengan jelas.',k:'B',m:'Poster',b:1,a:'Nyatakan kuantiti setiap bahan'},
+ {t:'Video terlalu panjang.',k:'B',m:'Video',b:0,a:'Pendekkan video'},
+ {t:'Sistem penilaian nutrisi sangat berguna.',k:'P',m:'Inovasi',b:0},
+ {t:'Tambah kiraan kalori bagi setiap menu.',k:'B',m:'Inovasi',b:0,a:'Tambah kiraan kalori'}
+];
+const ACT=['Besarkan saiz teks poster','Tukar semua warna poster','Nyatakan kuantiti setiap bahan','Buang maklumat ringkas','Pendekkan video','Tambah kiraan kalori'];
+const OKA=new Set(K.filter(x=>x.a).map(x=>x.a));
+let S;
+function baru(){S={i:0,ans:{},fase:1,act:new Set()};render()}
+function stageSVG(){
+ let g='';
+ const nP=Object.keys(S.ans).filter(j=>K[j].k==='P').length,nB=Object.keys(S.ans).filter(j=>K[j].k==='B').length;
+ if(S.fase===1&&S.i<K.length){const c=K[S.i];g+=T(240,22,`Komen ${S.i+1} / ${K.length} · ${c.m}`,'mu',15);
+  g+=BX(40,46,400,110,'tr',12,22)+`<path d="M90 156 l10 22 l22 -22z" style="fill:color-mix(in srgb,var(--tr) 12%,transparent);stroke:var(--tr)" stroke-width="2.5"/>`;
+  wrapT('"'+c.t+'"',34).forEach((l,j,A)=>g+=T(240,101+(j-(A.length-1)/2)*26,l,'tx',19));
+  g+=T(440,174,c.b?'buku teks':'contoh rekaan','mu',12,'end',600)}
+ else g+=T(240,22,S.fase===2?'Pilih tindakan yang disokong maklum balas':'Hamparan elektronik: graf kategori','mu',15);
+ // graf palang
+ const y0=370,sc=34;g+=LN(60,y0,420,y0,'mu',3);
+ [['Positif',nP,'ok',140],['Penambahbaikan',nB,'am',320]].forEach(([n,v,c,x])=>{g+=`<rect x="${x-50}" y="${y0-v*sc}" width="100" height="${v*sc}" rx="6" style="fill:color-mix(in srgb,var(--${c}) 45%,transparent);stroke:var(--${c})" stroke-width="3"/>`+T(x,y0-v*sc-14,v,c,18)+T(x,y0+18,n,c,14)});
+ if(S.fase>=2){g+=BX(40,40,400,150,'pk',8,16)+T(240,60,`Tindakan dipilih: ${S.act.size}`,'pk',14);const A=[...S.act];if(!A.length)g+=T(240,115,'Belum ada tindakan','mu',16);A.forEach((a,j)=>g+=T(240,88+j*26,'✓ '+a,'ok',16))}
+ return g}
+function infoHTML(){
+ if(S.fase===1&&S.i<K.length){const j=S.i-1;const last=j>=0&&S.ans[j]!=null?(S.ans[j]===K[j].k?'<span class="ok">Betul.</span> ':'<span class="no">Semak semula:</span> ')+`"${K[j].t}" ialah komen <b>${K[j].k==='P'?'positif':'penambahbaikan'}</b>.`:'';
+  return `<b class="t">Kategorikan komen</b>${last||'Komen ini positif atau perlu penambahbaikan?'}<div class="tip">Langkah analisis: kumpul → kategorikan → nilai ikut keperluan sebenar → buat penambahbaikan (BT ms 98).</div>`}
+ if(S.fase===2)return `<b class="t">Nilai dan tambah baik</b>Pilih tindakan yang <b>disokong</b> oleh maklum balas. Kekalkan kekuatan, baiki kelemahan.`;
+ const sc=Object.keys(S.ans).filter(j=>S.ans[j]===K[j].k).length;
+ return `<b class="t"><span class="ok">Analisis siap!</span></b>Kategori betul: <b>${sc}/${K.length}</b>. Tindakan dipilih: ${[...S.act].join(', ')}.<div class="eq">Warna dan susun atur poster dipuji, jadi dikekalkan.</div>`}
+function setCtrl(){
+ let h='';
+ if(S.fase===1)h=`<button class="chip" data-k="P">Positif</button><button class="chip" data-k="B">Penambahbaikan</button>`;
+ else if(S.fase===2)h=ACT.map(a=>`<button class="chip${S.act.has(a)?' ok':''}" data-a="${a}">${a}</button>`).join('')+`<button class="big" id="siap"${S.act.size?'':' disabled'}>Semak tindakan</button>`;
+ else h=`<button class="big" id="lagi">Mula semula</button>`;
+ ctrl.innerHTML=h;
+ ctrl.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.ans[S.i]=b.dataset.k;const ok=b.dataset.k===K[S.i].k;snd(ok?'betul':'salah');S.i++;if(S.i>=K.length){S.fase=2;snd('langkah')}render()});
+ ctrl.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(!OKA.has(a)){snd('salah');info.innerHTML=`<b class="t"><span class="no">Tidak disokong.</span></b>${a==='Tukar semua warna poster'?'Pengguna memuji warna poster, jadi warna dikekalkan.':'Pengguna memuji maklumat yang ringkas, jadi ia dikekalkan.'}`;b.classList.add('no');return}
+  S.act.has(a)?S.act.delete(a):S.act.add(a);snd('ketik');render()});
+ const s=document.getElementById('siap');if(s)s.onclick=()=>{const ok=[...OKA].every(a=>S.act.has(a));if(ok){S.fase=3;snd('menang');if(window.FX)FX.stars(document.getElementById('stage'),16)}else{snd('salah');info.innerHTML=`<b class="t"><span class="no">Belum lengkap.</span></b>Masih ada komen penambahbaikan yang belum ada tindakan.`}if(ok)render()};
+ const l=document.getElementById('lagi');if(l)l.onclick=()=>{snd('ketik');baru()};
+}
+function render(){svg.innerHTML=stageSVG();info.innerHTML=infoHTML();setCtrl()}
+baru();
+</script>
+<script src="../../teras/fx.js"></script>
+<script src="../../teras/hp.js"></script>
+<script>if(window.FX){document.getElementById('sndslot').innerHTML=FX.button()}</script>
+<script id="nozoomjs">(function(){var p=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0','_'].indexOf(e.key)>=0)e.preventDefault()});})();</script>
+</body>
+</html>

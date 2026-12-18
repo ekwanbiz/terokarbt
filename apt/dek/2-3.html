@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT T2 2.3 Reka Bentuk Elektrik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* === TEMA "VOLTAN" ===
+   VOICE: makmal elektrik yang ceria dan berani
+   IDEA: papan litar / panel suis; wayar merah & biru berliku
+   COLOUR: putih kekuningan, hitam arang, kuning elektrik, merah & biru wayar
+   TYPE: Archivo (tajuk) + Figtree (badan) */
+:root{
+  --paper:#FFFBEA; --paper2:#FFF1B8; --ink:#1A1A1A; --ink2:#4A4A4A;
+  --yellow:#FFD000; --red:#E63946; --blue:#1D6FD8; --green:#1E9E52; --grey:#E9E4CF;
+  --head:'Archivo','Arial Black','Segoe UI',system-ui,sans-serif;
+  --body:'Figtree','Segoe UI',system-ui,sans-serif;
+  --r:18px; --shadow:6px 6px 0 var(--ink);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#111;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;color:var(--ink)}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden;
+  background-image:linear-gradient(rgba(26,26,26,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(26,26,26,.05) 2px,transparent 2px);background-size:60px 60px}
+#wires{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.slide{position:absolute;inset:0;padding:84px 120px 130px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .4s ease,transform .4s ease;transform:translateY(24px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .55s both}
+.slide.active .in:nth-child(2){animation-delay:.07s}.slide.active .in:nth-child(3){animation-delay:.14s}
+.slide.active .in:nth-child(4){animation-delay:.21s}.slide.active .in:nth-child(5){animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{display:inline-flex;align-items:center;gap:10px;font:800 28px var(--body);letter-spacing:.04em;background:var(--ink);color:var(--yellow);padding:8px 22px 8px 16px;border-radius:8px;margin-bottom:20px}
+.tag:before{content:"";width:22px;height:30px;background:var(--yellow);clip-path:polygon(55% 0,0 58%,42% 58%,30% 100%,100% 38%,58% 38%)}
+h1{font:900 118px/1.0 var(--head);letter-spacing:-.02em}
+h2{font:800 72px/1.06 var(--head);letter-spacing:-.01em;margin-bottom:34px;max-width:1620px}
+h3{font:800 42px/1.15 var(--head)}
+p,li{font-size:37px;line-height:1.4}
+.big{font-size:45px}.small{font-size:31px}
+.hl{background:linear-gradient(transparent 55%,var(--yellow) 55%);padding:0 6px}
+.c-red{color:var(--red)}.c-blue{color:var(--blue)}.c-gr{color:var(--green)}
+
+/* === KOMPONEN ASAS === */
+.card{background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:32px 38px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:26px}
+.btn{font:800 33px var(--body);border:4px solid var(--ink);background:var(--yellow);border-radius:14px;padding:14px 36px;box-shadow:5px 5px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:var(--yellow)}
+.btn.on{background:var(--ink);color:var(--yellow)}
+.pill{display:inline-flex;align-items:center;gap:12px;font:800 29px var(--body);padding:9px 24px;border-radius:12px;border:3px solid var(--ink);background:#fff}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:26px 32px;background:rgba(255,255,255,.7);cursor:pointer;min-height:110px}
+.reveal .ans{opacity:0;transition:opacity .3s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:800 33px var(--body);color:var(--ink);border-radius:var(--r);background:repeating-linear-gradient(-45deg,#fff,#fff 16px,var(--paper2) 16px,var(--paper2) 32px)}
+.reveal.open{border-style:solid;border-color:var(--ink);background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:24px 30px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+.flip .hint{position:absolute;right:20px;bottom:12px;font-size:23px;opacity:.75}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:18px;min-height:100px}
+.chip{font:700 31px/1.2 var(--body);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:14px 22px;box-shadow:4px 4px 0 var(--ink);cursor:grab;touch-action:none;user-select:none}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:10px 14px 24px rgba(0,0,0,.25)}
+.chip.ok{background:#DFF5E6;border-color:var(--green);box-shadow:4px 4px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:18px;min-height:300px;display:flex;flex-direction:column;gap:12px;transition:background .2s;background:rgba(255,255,255,.5)}
+.bin.over{background:rgba(255,208,0,.4)}
+.bin h3{font-size:36px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:70px;height:70px;border-radius:50%;background:var(--yellow);border:5px solid var(--ink);font:900 34px var(--head);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--green);color:#fff;animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,208,0,.8)}70%{box-shadow:0 0 0 26px rgba(255,208,0,0)}100%{box-shadow:0 0 0 0 rgba(255,208,0,0)}}
+
+/* === PILIHAN JAWAPAN === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.opt{font:700 33px/1.3 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:14px;padding:20px 26px;box-shadow:5px 5px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:52px;height:52px;border-radius:10px;background:var(--ink);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:29px}
+.opt.right{background:#DFF5E6;border-color:var(--green);box-shadow:5px 5px 0 var(--green)}
+.opt.wrong{background:#FDE2E4;border-color:var(--red);box-shadow:5px 5px 0 var(--red)}
+.fb{font:700 33px var(--body);min-height:46px;margin-top:20px}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:18px;padding:0 40px;z-index:50}
+#bar .ctl{width:66px;height:66px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-size:29px;display:flex;align-items:center;justify-content:center;box-shadow:3px 3px 0 var(--ink)}
+#bar .ctl.main{width:80px;height:80px;background:var(--ink);color:var(--yellow);font-size:36px}
+#prog{flex:1;height:14px;background:rgba(26,26,26,.12);border-radius:4px;overflow:hidden}
+#prog i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--red) 0 30px,var(--blue) 30px 60px);transition:width .4s}
+#count{font:800 30px var(--body);min-width:110px;text-align:center}
+.secLabel{font:800 25px var(--body);color:var(--ink2);min-width:360px}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:800px;max-height:820px;overflow:auto;padding:24px}
+#menu button{display:block;width:100%;text-align:left;font:700 27px var(--body);border:none;background:none;padding:11px 16px;border-radius:10px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:780px;padding:30px 34px;background:#FFFBEA}
+#notes h4{font:800 34px var(--head);margin-bottom:12px}
+#notes div{font-size:27px;line-height:1.45}
+#notes li{font-size:26px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA & RODA === */
+.timer{font:900 160px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+#wheelWrap{position:relative;width:360px;height:360px}
+#wheelWrap:after{content:"";position:absolute;top:-16px;left:50%;margin-left:-22px;border:22px solid transparent;border-top:40px solid var(--ink)}
+#wheel{width:360px;height:360px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 27px var(--body);border:3px solid var(--ink);border-radius:12px;padding:14px;width:100%;resize:none}
+
+/* === PEMBAHAGI === */
+.divider{background:var(--yellow);background-image:none}
+.divider .num{font:900 330px/0.8 var(--head);color:var(--ink);letter-spacing:-.04em}
+.divider h2{font-size:96px}
+.divider p{color:var(--ink)}
+
+/* === SIMULASI === */
+.modebar{display:flex;gap:14px}
+.tabs{display:flex;gap:12px;margin-bottom:22px}
+.tab{font:800 31px var(--body);border:4px solid var(--ink);background:#fff;border-radius:12px;padding:12px 26px;box-shadow:4px 4px 0 var(--ink)}
+.tab.on{background:var(--ink);color:var(--yellow)}
+.live path.flow{stroke:var(--yellow);stroke-width:8;stroke-dasharray:14 22;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.dial button{font:800 30px var(--body);border:4px solid var(--ink);background:#fff;border-radius:12px;padding:10px 0;box-shadow:4px 4px 0 var(--ink)}
+.dial button.on{background:var(--yellow)}
+.objs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.objs button{font:700 27px/1.2 var(--body);text-align:left;border:3px solid var(--ink);background:#fff;border-radius:12px;padding:12px 16px;box-shadow:3px 3px 0 var(--ink)}
+.objs button.on{background:var(--paper2);outline:4px solid var(--blue)}
+table.cmp{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border:4px solid var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+table.cmp th,table.cmp td{font-size:30px;line-height:1.3;padding:16px 20px;border-bottom:3px solid var(--grey);border-right:3px solid var(--grey);text-align:left;vertical-align:top}
+table.cmp th{font:800 31px var(--body);background:var(--ink);color:var(--yellow)}
+table.cmp td.q{cursor:pointer;background:repeating-linear-gradient(-45deg,#fff,#fff 12px,var(--paper2) 12px,var(--paper2) 24px);color:transparent}
+table.cmp td.q{position:relative}table.cmp td.q:after{content:"👆 klik";color:var(--ink2);font-weight:700;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+table.cmp td.q.open{background:#fff;color:var(--ink)}
+table.cmp td.q.open:after{content:none}
+.check{display:flex;align-items:center;gap:18px;font:700 31px var(--body);padding:10px 0;cursor:pointer}
+.check i{flex:none;width:48px;height:48px;border:4px solid var(--ink);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:32px}
+.check.on i{background:var(--yellow)}
+.check.on i:after{content:"✔"}
+.cm{position:relative;width:1680px;height:520px}
+.node{position:absolute;padding:16px 24px;border:4px solid var(--ink);border-radius:14px;background:#fff;font:700 30px/1.25 var(--body);box-shadow:5px 5px 0 var(--ink);opacity:0;transform:scale(.85);transition:all .35s;text-align:center}
+.node.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<!-- motif wayar berliku di latar -->
+<svg id="wires" viewBox="0 0 1920 1080" aria-hidden="true">
+  <path d="M-20 70 C 300 10, 420 150, 700 60 S 1100 10, 1300 70" fill="none" stroke="#E63946" stroke-width="10" stroke-linecap="round" opacity=".35"/>
+  <path d="M1940 960 C 1700 1020, 1600 880, 1380 970 S 1050 1040, 900 990" fill="none" stroke="#1D6FD8" stroke-width="10" stroke-linecap="round" opacity=".3"/>
+</svg>
+
+<!-- ============ 1 TAJUK ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <div class="row" style="height:100%;align-items:center">
+    <div class="col" style="flex:1.2">
+      <span class="tag in">RBT · Tingkatan 2 · 2.3</span>
+      <h1 class="in">Reka Bentuk<br><span style="background:var(--yellow);padding:0 16px;box-shadow:6px 6px 0 var(--ink)">Elektrik</span></h1>
+      <div class="card in" style="margin-top:18px;padding:26px 34px">
+        <p class="small" style="font-weight:800;margin-bottom:6px">Selepas topik ini, saya boleh:</p>
+        <p class="small">① menyatakan elemen elektrik dan sumber AU / AT<br>② membina dan membanding litar siri, selari, siri-selari<br>③ mengira parameter elektrik (V, I, R, P)<br>④ menjejak kerosakan litar dengan meter pelbagai</p>
+      </div>
+    </div>
+    <div style="flex:.8;display:flex;justify-content:center">
+      <svg viewBox="0 0 600 620" width="640" class="in" aria-hidden="true">
+        <rect x="60" y="60" width="480" height="480" rx="40" fill="#fff" stroke="#1A1A1A" stroke-width="10"/>
+        <path d="M60 300 H170 M430 300 H540" stroke="#1A1A1A" stroke-width="10"/>
+        <circle cx="300" cy="300" r="190" fill="#FFD000" stroke="#1A1A1A" stroke-width="10"/>
+        <path d="M330 140 L210 330 H290 L260 460 L400 250 H315 Z" fill="#1A1A1A"/>
+        <path d="M20 560 C 120 600, 180 500, 300 560 S 480 610, 580 560" fill="none" stroke="#E63946" stroke-width="14" stroke-linecap="round"/>
+        <path d="M20 590 C 120 630, 200 540, 300 595 S 470 640, 580 595" fill="none" stroke="#1D6FD8" stroke-width="14" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Peruntukan DSKP untuk 2.3: <b>10 jam</b>. Dek ini dibahagi kepada 4 bahagian (lihat menu ☰):<br>A · 2.3.1–2.3.2 Asas &amp; elemen<br>B · 2.3.3–2.3.5 AU dan AT<br>C · 2.3.6–2.3.7 Litar &amp; pengiraan<br>D · 2.3.8–2.3.12 Kendalian litar, meter pelbagai &amp; laporan</div></aside>
+</section>
+
+<!-- ============ 2 SET INDUKSI ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <span class="tag in">Jom fikir!</span>
+  <h2 class="in">Lampu suluh kamu tidak menyala. Kenapa agaknya?</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="card in" style="flex:.9;display:flex;align-items:center;justify-content:center">
+      <svg viewBox="0 0 520 360" width="560">
+        <rect x="40" y="130" width="320" height="110" rx="26" fill="#1D6FD8" stroke="#1A1A1A" stroke-width="9"/>
+        <rect x="120" y="150" width="70" height="70" rx="10" fill="#FFD000" stroke="#1A1A1A" stroke-width="7"/>
+        <path d="M360 110 L470 70 V300 L360 260 Z" fill="#fff" stroke="#1A1A1A" stroke-width="9"/>
+        <circle cx="430" cy="185" r="38" fill="#E9E4CF" stroke="#1A1A1A" stroke-width="7"/>
+        <text x="200" y="330" font-family="Archivo, sans-serif" font-weight="900" font-size="54" text-anchor="middle" fill="#E63946">?!</text>
+      </svg>
+    </div>
+    <div class="col in" style="flex:1.3;gap:18px">
+      <div class="reveal" data-reveal><div class="cover">👆 Sebab 1?</div><div class="ans"><p>🔋 <b>Bateri</b> sudah lemah</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Sebab 2?</div><div class="ans"><p>〰️ <b>Wayar</b> di dalam terputus</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Sebab 3?</div><div class="ans"><p>💡 <b>Mentol</b> rosak / terbakar</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Sebab 4?</div><div class="ans"><p>🔘 <b>Suis</b> tidak bersentuh</p></div></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Minta murid teka dahulu sebelum dedah. Empat sebab ini sepadan dengan empat elemen elektrik (sumber, medium, beban, kawalan) yang akan dipelajari di slaid 5.<br><b>Soalan:</b> "Bagaimana kita boleh tahu bahagian mana yang rosak?" → meter pelbagai (Bahagian D).</div></aside>
+</section>
+
+<!-- ============ 3 PEMBAHAGI A ============ -->
+<section class="slide divider" data-sec="A · Asas reka bentuk elektrik">
+  <div class="row" style="height:100%;align-items:center;gap:70px">
+    <div class="num in">A</div>
+    <div class="col">
+      <h2 class="in">Asas Reka Bentuk Elektrik</h2>
+      <p class="in">SP 2.3.1 Mentakrifkan reka bentuk elektrik<br>SP 2.3.2 Menyatakan elemen elektrik: sumber, medium, beban dan kawalan</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian A. Cadangan masa: 1.5 jam.</div></aside>
+</section>
+
+<!-- ============ 4 TAKRIF + PARAMETER ============ -->
+<section class="slide" data-sec="A · Asas reka bentuk elektrik">
+  <span class="tag in">SP 2.3.1</span>
+  <h2 class="in" style="margin-bottom:24px">Reka bentuk elektrik bermula dengan <span class="hl">pengiraan</span></h2>
+  <div class="card in" style="margin-bottom:28px;padding:24px 34px"><p>Reka bentuk elektrik ialah merancang litar atau sistem elektrik. Kiraan parameter (<b>watt, volt, ohm dan amp</b>) perlu dilakukan untuk menentukan <b>kuasa sesuatu beban</b>.</p></div>
+  <div class="row in" style="height:400px;gap:26px">
+    <div class="flip" style="flex:1"><div class="inner"><div class="face" style="background:var(--yellow);align-items:center;text-align:center"><div style="font:900 120px var(--head)">V</div><h3>Volt</h3><span class="hint">klik ↻</span></div><div class="face back"><h3 style="margin-bottom:10px">Voltan (V)</h3><p class="small">"Tolakan" yang menggerakkan arus. Unit: <b>volt</b>.</p><p class="small" style="margin-top:10px">Contoh: sel kering 1.5 V</p></div></div></div>
+    <div class="flip" style="flex:1"><div class="inner"><div class="face" style="background:var(--red);color:#fff;align-items:center;text-align:center"><div style="font:900 120px var(--head)">I</div><h3>Amp</h3><span class="hint">klik ↻</span></div><div class="face back"><h3 style="margin-bottom:10px">Arus (I)</h3><p class="small">Kadar pengaliran cas dalam litar. Unit: <b>ampere (A)</b>.</p></div></div></div>
+    <div class="flip" style="flex:1"><div class="inner"><div class="face" style="background:var(--blue);color:#fff;align-items:center;text-align:center"><div style="font:900 120px var(--head)">R</div><h3>Ohm</h3><span class="hint">klik ↻</span></div><div class="face back"><h3 style="margin-bottom:10px">Rintangan (R)</h3><p class="small">Halangan kepada arus, contohnya oleh <b>perintang</b>. Unit: <b>ohm (Ω)</b>.</p></div></div></div>
+    <div class="flip" style="flex:1"><div class="inner"><div class="face" style="background:var(--ink);color:var(--yellow);align-items:center;text-align:center"><div style="font:900 120px var(--head)">P</div><h3 style="color:var(--yellow)">Watt</h3><span class="hint">klik ↻</span></div><div class="face back"><h3 style="margin-bottom:10px">Kuasa (P)</h3><p class="small">Kadar beban menggunakan <b>tenaga</b>. Unit: <b>watt (W)</b>.</p></div></div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Nota DSKP: kiraan parameter (watt, volt, ohm, amp) untuk menentukan kuasa beban; perintang, voltan, arus dan tenaga.<br>Huraian ringkas pada belakang kad ialah tambahan guru.<br><b>Soalan:</b> "Di mana kita boleh jumpa nilai volt dan watt sesuatu peralatan?" → plat nama (slaid 15).</div></aside>
+</section>
+
+<!-- ============ 5 ELEMEN (HOTSPOT) ============ -->
+<section class="slide" data-sec="A · Asas reka bentuk elektrik">
+  <span class="tag in">SP 2.3.2</span>
+  <h2 class="in">Empat elemen dalam setiap sistem elektrik</h2>
+  <div class="row" style="align-items:center;gap:50px">
+    <div class="in" style="position:relative;width:880px;height:560px">
+      <svg viewBox="0 0 880 560" width="880" height="560">
+        <rect width="880" height="560" rx="18" fill="#fff" stroke="#1A1A1A" stroke-width="4"/>
+        <g stroke="#1A1A1A" stroke-width="8" fill="none" stroke-linecap="round">
+          <path d="M180 140 H360 M480 140 H700 V420 H180 V320 M180 240 V140"/>
+        </g>
+        <!-- bateri -->
+        <g stroke="#1A1A1A" stroke-width="8" stroke-linecap="round"><line x1="130" y1="250" x2="230" y2="250"/><line x1="155" y1="310" x2="205" y2="310" stroke-width="14"/></g>
+        <text x="248" y="262" font-family="Figtree, sans-serif" font-weight="800" font-size="36" fill="#E63946">+</text>
+        <!-- suis terbuka -->
+        <circle cx="365" cy="140" r="9" fill="#1A1A1A"/><circle cx="475" cy="140" r="9" fill="#1A1A1A"/>
+        <line x1="365" y1="140" x2="465" y2="95" stroke="#1A1A1A" stroke-width="8" stroke-linecap="round"/>
+        <!-- mentol -->
+        <circle cx="700" cy="280" r="50" fill="#FFF1B8" stroke="#1A1A1A" stroke-width="8"/>
+        <path d="M665 245 L735 315 M735 245 L665 315" stroke="#1A1A1A" stroke-width="8"/>
+      </svg>
+      <div class="hot" data-hot="0" style="left:56px;top:244px">1</div>
+      <div class="hot" data-hot="1" style="left:405px;top:385px">2</div>
+      <div class="hot" data-hot="2" style="left:765px;top:245px">3</div>
+      <div class="hot" data-hot="3" style="left:385px;top:30px">4</div>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card" data-hotinfo style="min-height:330px"><h3 style="margin-bottom:14px">Litar ringkas</h3><p>Klik bulatan kuning untuk mengenal setiap elemen.</p></div>
+      <p class="pill" data-hotcount>0 / 4 elemen dikenal pasti</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>DSKP 2.3.2: sumber, medium, beban dan kawalan.<br>Rajah menggunakan simbol piawai: sel (garis panjang = terminal +), suis, lampu (bulatan bersilang).<br>Kaitkan semula dengan 4 sebab lampu suluh tidak menyala (slaid 2).</div></aside>
+</section>
+
+<!-- ============ 6 SERET & LEPAS ELEMEN ============ -->
+<section class="slide" data-sec="A · Asas reka bentuk elektrik">
+  <span class="tag in">Aktiviti · Seret &amp; lepas</span>
+  <h2 class="in" style="margin-bottom:22px;max-width:1260px">Seret setiap benda ke elemen yang betul.</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:22px">
+      <div class="chip" data-ans="s">🔋 Sel kering</div>
+      <div class="chip" data-ans="b">🌀 Motor kipas</div>
+      <div class="chip" data-ans="m">〰️ Wayar kuprum</div>
+      <div class="chip" data-ans="k">🔘 Suis togol</div>
+      <div class="chip" data-ans="s">☀️ Panel suria</div>
+      <div class="chip" data-ans="b">💡 Mentol</div>
+      <div class="chip" data-ans="m">🔌 Kabel sambungan</div>
+      <div class="chip" data-ans="k">⏺️ Butang tekan</div>
+    </div>
+    <div class="row" style="gap:20px">
+      <div class="bin" data-bin="s" style="border-color:var(--red)"><h3 class="c-red">Sumber</h3></div>
+      <div class="bin" data-bin="m"><h3>Medium</h3></div>
+      <div class="bin" data-bin="b" style="border-color:var(--blue)"><h3 class="c-blue">Beban</h3></div>
+      <div class="bin" data-bin="k" style="border-color:var(--green)"><h3 class="c-gr">Kawalan</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:96px;gap:18px;align-items:center"><span class="pill" data-score>0 / 8 ✅</span><button class="btn ghost" data-reset>↺ Cuba lagi</button></div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Jawapan: Sumber = sel kering, panel suria · Medium = wayar kuprum, kabel · Beban = motor kipas, mentol · Kawalan = suis togol, butang tekan.<br>Item yang salah akan melantun balik.</div></aside>
+</section>
+
+<!-- ============ 7 PEMBAHAGI B ============ -->
+<section class="slide divider" data-sec="B · Arus ulang alik &amp; arus terus">
+  <div class="row" style="height:100%;align-items:center;gap:70px">
+    <div class="num in">B</div>
+    <div class="col">
+      <h2 class="in">Arus Ulang Alik (AU) &amp; Arus Terus (AT)</h2>
+      <p class="in">SP 2.3.3 Sumber tenaga AU dan AT · SP 2.3.4 Peralatan domestik<br>SP 2.3.5 Kekuatan dan kelemahan peralatan AU dengan AT</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian B. Cadangan masa: 2 jam.</div></aside>
+</section>
+
+<!-- ============ 8 GELOMBANG AU/AT (SIMULASI) ============ -->
+<section class="slide" data-sec="B · Arus ulang alik &amp; arus terus">
+  <span class="tag in">SP 2.3.3</span>
+  <h2 class="in" style="margin-bottom:22px">Tekan untuk lihat bagaimana arus mengalir</h2>
+  <div class="row" style="gap:46px;align-items:flex-start">
+    <div class="col in" style="flex:none;width:980px">
+      <div class="modebar" data-wavebtns><button class="btn on" data-w="at">⎓ Arus terus (AT)</button><button class="btn ghost" data-w="au">∿ Arus ulang alik (AU)</button></div>
+      <div class="card" style="padding:12px"><canvas data-wave width="940" height="420" style="width:940px;height:420px;display:block"></canvas></div>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card" data-waveinfo style="min-height:470px"></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Graf ialah gambaran konsep (bukan skala sebenar).<br>AT: arus mengalir satu arah sahaja. AU: arah arus berubah-ubah berulang kali (bekalan rumah di Malaysia: 240 V, 50 Hz).<br><b>Soalan:</b> "Telefon dicas daripada soket (AU), tetapi bateri telefon menyimpan AT. Apa yang berlaku di dalam pengecas?" → AU ditukar kepada AT.</div></aside>
+</section>
+
+<!-- ============ 9 ISIH PERALATAN (TAP-SORT) ============ -->
+<section class="slide" data-sec="B · Arus ulang alik &amp; arus terus">
+  <span class="tag in">SP 2.3.4 · Cabaran pantas</span>
+  <h2 class="in" style="margin-bottom:26px">Peralatan ini guna AU atau AT?</h2>
+  <div class="row in" data-sort style="gap:50px;align-items:center">
+    <div class="card" style="flex:1;height:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+      <div data-sortemo style="font-size:170px;line-height:1"></div>
+      <h3 data-sortname style="font-size:58px;margin-top:20px"></h3>
+      <p class="small" data-sorthint style="color:var(--ink2);margin-top:8px"></p>
+    </div>
+    <div class="col" style="flex:1;gap:24px">
+      <button class="btn" data-pick="AU" style="font-size:48px;padding:30px;background:var(--red);color:#fff">∿ AU (soket dinding)</button>
+      <button class="btn" data-pick="AT" style="font-size:48px;padding:30px;background:var(--blue);color:#fff">⎓ AT (bateri / sel)</button>
+      <p class="fb" data-sortfb style="min-height:90px"></p>
+      <div class="row" style="gap:16px;align-items:center"><span class="pill" data-sortscore>0 / 8</span><button class="btn ghost" data-sortnext style="visibility:hidden">Seterusnya ▶</button></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Cadangan aktiviti DSKP: beri contoh peralatan AT dan AU dalam kehidupan seharian.<br>Minta murid tambah contoh lain selepas 8 item. Bincang peralatan yang ada pengecas/adapter (komputer riba): masuk AU, dalam AT.</div></aside>
+</section>
+
+<!-- ============ 10 BANDING BEZA AU / AT ============ -->
+<section class="slide" data-sec="B · Arus ulang alik &amp; arus terus">
+  <span class="tag in">SP 2.3.5</span>
+  <h2 class="in" style="margin-bottom:26px">Kekuatan dan kelemahan: klik setiap petak</h2>
+  <table class="cmp in" data-cmp>
+    <tr><th style="width:22%"></th><th style="width:39%">∿ Peralatan AU</th><th style="width:39%">⎓ Peralatan AT</th></tr>
+    <tr><th>Kuasa</th><td class="q">Kuasa tinggi: sesuai untuk peralatan besar (peti sejuk, mesin basuh)</td><td class="q">Kuasa rendah: sesuai untuk peralatan kecil</td></tr>
+    <tr><th>Mudah alih</th><td class="q">Kurang mudah alih: perlu dekat soket</td><td class="q">Mudah alih: boleh dibawa ke mana-mana</td></tr>
+    <tr><th>Bekalan</th><td class="q">Berterusan selagi ada bekalan elektrik</td><td class="q">Terhad: bateri perlu dicas atau diganti</td></tr>
+    <tr><th>Keselamatan</th><td class="q">Voltan tinggi (240 V): risiko renjatan elektrik</td><td class="q">Voltan rendah: lebih selamat dikendalikan</td></tr>
+  </table>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Isi jadual ialah cadangan guru untuk perbincangan (DSKP hanya menyatakan SP 2.3.5).<br>Minta murid tambah satu baris sendiri, contohnya kos atau kesan alam sekitar (bateri terpakai).</div></aside>
+</section>
+
+<!-- ============ 11 TENAGA BOLEH DIPERBAHARUI ============ -->
+<section class="slide" data-sec="B · Arus ulang alik &amp; arus terus">
+  <span class="tag in">Nota DSKP</span>
+  <h2 class="in" style="margin-bottom:24px">Tenaga boleh diperbaharui: daripada sumber semula jadi</h2>
+  <div class="row in" style="height:520px;gap:30px">
+    <div class="flip" style="flex:1"><div class="inner"><div class="face" style="background:var(--yellow);align-items:center;text-align:center"><div style="font-size:150px">☀️</div><h3 style="font-size:56px">Cahaya matahari</h3><span class="hint">klik ↻</span></div><div class="face back"><h3 style="margin-bottom:14px">Panel suria</h3><p class="small">Menukar cahaya matahari kepada tenaga elektrik (AT). Contoh: lampu jalan solar.</p></div></div></div>
+    <div class="flip" style="flex:1"><div class="inner"><div class="face" style="background:var(--blue);color:#fff;align-items:center;text-align:center"><div style="font-size:150px">🌬️</div><h3 style="font-size:56px;color:#fff">Angin</h3><span class="hint">klik ↻</span></div><div class="face back"><h3 style="margin-bottom:14px">Turbin angin</h3><p class="small">Angin memutar bilah turbin yang menggerakkan penjana.</p></div></div></div>
+    <div class="flip" style="flex:1"><div class="inner"><div class="face" style="background:var(--red);color:#fff;align-items:center;text-align:center"><div style="font-size:150px">🌧️</div><h3 style="font-size:56px;color:#fff">Hujan</h3><span class="hint">klik ↻</span></div><div class="face back"><h3 style="margin-bottom:14px">Hidroelektrik</h3><p class="small">Air hujan dikumpul di empangan; air yang mengalir memutar turbin penjana.</p></div></div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Nota DSKP: tenaga boleh diperbaharui dijana daripada sumber semula jadi seperti cahaya matahari, angin dan hujan.<br>Cadangan aktiviti DSKP: penerangan sumber tenaga boleh diperbaharui dan tayangan video berkaitan reka bentuk elektrik.</div></aside>
+</section>
+
+<!-- ============ 12 PEMBAHAGI C ============ -->
+<section class="slide divider" data-sec="C · Litar &amp; pengiraan">
+  <div class="row" style="height:100%;align-items:center;gap:70px">
+    <div class="num in">C</div>
+    <div class="col">
+      <h2 class="in">Sambungan Litar &amp; Pengiraan</h2>
+      <p class="in">SP 2.3.6 Hasil sambungan litar siri, selari dan siri-selari<br>SP 2.3.7 Pengiraan parameter elektrik dalam reka bentuk litar</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian C. Cadangan masa: 3 jam (termasuk amali litar sebenar atau perisian simulasi).</div></aside>
+</section>
+
+<!-- ============ 13 SIMULASI LITAR ============ -->
+<section class="slide" data-sec="C · Litar &amp; pengiraan">
+  <span class="tag in">SP 2.3.6 · Makmal maya</span>
+  <h2 class="in" style="margin-bottom:18px">Bina litar: tekan suis, klik mentol untuk cabut</h2>
+  <div class="row" style="gap:40px;align-items:flex-start">
+    <div class="col in" style="flex:none;width:1000px;gap:16px">
+      <div class="modebar" data-cmode><button class="btn on" data-m="siri">Siri</button><button class="btn ghost" data-m="selari">Selari</button><button class="btn ghost" data-m="ss">Siri-selari</button></div>
+      <div class="card" style="padding:0;overflow:hidden"><svg data-circuit viewBox="0 0 1000 560" width="1000" height="560"></svg></div>
+    </div>
+    <div class="col in" style="flex:1;gap:18px">
+      <div class="card" data-cinfo style="min-height:330px"></div>
+      <div class="card" style="padding:20px 26px;background:var(--paper2)"><p class="small"><b>Cabaran:</b> Dalam litar mana, mentol lain <b>masih menyala</b> apabila satu mentol dicabut?</p></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 30 minit</h4><div>Simulasi ini model ringkas (mentol sama, bateri ideal). Kecerahan relatif dikira daripada P = I²R.<br>DSKP mencadangkan perisian simulasi seperti Edison, Tina Pro, Crocodile, Proteus dan Workbench, serta amali sebenar dengan bateri, lampu, suis dan beban.<br><b>Pemerhatian:</b> Siri — satu dicabut, semua padam, mentol lebih malap. Selari — yang lain kekal terang. Siri-selari — cabut mentol 1, semua padam; cabut mentol 2, mentol 3 kekal menyala.</div></aside>
+</section>
+
+<!-- ============ 14 BANDING BEZA 3 LITAR ============ -->
+<section class="slide" data-sec="C · Litar &amp; pengiraan">
+  <span class="tag in">SP 2.3.6 · Rumusan</span>
+  <h2 class="in" style="margin-bottom:24px">Banding beza tiga jenis litar</h2>
+  <table class="cmp in" data-cmp>
+    <tr><th style="width:18%"></th><th>Siri</th><th>Selari</th><th>Siri-selari</th></tr>
+    <tr><th>Kekuatan</th><td class="q">Mudah disambung, guna wayar sedikit</td><td class="q">Setiap beban dapat voltan penuh; satu rosak, yang lain berfungsi</td><td class="q">Boleh kawal sebahagian beban bersama; gabungan kelebihan siri dan selari</td></tr>
+    <tr><th>Kelemahan</th><td class="q">Satu beban rosak, semua terhenti; mentol semakin malap</td><td class="q">Lebih banyak wayar; arus jumlah lebih tinggi, bateri cepat habis</td><td class="q">Lebih rumit untuk disambung dan dijejak kerosakannya</td></tr>
+    <tr><th>Contoh</th><td class="q">Lampu hiasan murah (lampu lip-lap)</td><td class="q">Pendawaian lampu dan soket di rumah</td><td class="q">Lampu kenderaan dengan satu suis utama</td></tr>
+  </table>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Cadangan aktiviti DSKP: banding beza kekuatan dan kelemahan tiga litar dan buat rumusan perbandingan berdasarkan parameter. TP4.<br>Contoh dalam jadual ialah cadangan guru.</div></aside>
+</section>
+
+<!-- ============ 15 PENGIRAAN (PLAT NAMA) ============ -->
+<section class="slide" data-sec="C · Litar &amp; pengiraan">
+  <span class="tag in">SP 2.3.7</span>
+  <h2 class="in" style="margin-bottom:20px">Baca plat nama, kira arus dan rintangan</h2>
+  <div class="row" style="gap:40px;align-items:flex-start">
+    <div class="col in" style="flex:none;width:760px;gap:18px">
+      <div class="objs" data-plates style="grid-template-columns:1fr 1fr"></div>
+      <div data-plate></div>
+    </div>
+    <div class="col in" style="flex:1;gap:18px">
+      <div class="card" style="padding:20px 30px;display:flex;gap:40px;justify-content:center;background:var(--ink);color:var(--yellow)"><span style="font:900 52px var(--head)">P = V × I</span><span style="font:900 52px var(--head)">V = I × R</span></div>
+      <div class="card" data-calc style="min-height:400px"></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 30 minit</h4><div>Nota DSKP: contoh pengiraan berdasarkan peralatan sebenar dengan mengambil maklumat daripada <b>plat nama</b> peralatan. TP3.<br>Nilai pada plat nama di sini ialah contoh; minta murid salin plat nama sebenar peralatan di rumah untuk dikira.<br>I = P ÷ V, kemudian R = V ÷ I (dibundarkan 2 tempat perpuluhan).</div></aside>
+</section>
+
+<!-- ============ 16 PEMBAHAGI D ============ -->
+<section class="slide divider" data-sec="D · Kendalian litar &amp; meter pelbagai">
+  <div class="row" style="height:100%;align-items:center;gap:70px">
+    <div class="num in">D</div>
+    <div class="col">
+      <h2 class="in">Kendalian Litar &amp; Meter Pelbagai</h2>
+      <p class="in">SP 2.3.8 Istilah kendalian litar · SP 2.3.9 Menjejak kerosakan<br>SP 2.3.10 Uji litar pintas, buka, kekutuban · SP 2.3.11 Keterusan<br>SP 2.3.12 Laporan ringkas</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian D. Cadangan masa: 3.5 jam. <b>Keselamatan:</b> semua ujian keterusan dibuat pada peralatan yang <b>dicabut</b> daripada soket.</div></aside>
+</section>
+
+<!-- ============ 17 ISTILAH KENDALIAN LITAR ============ -->
+<section class="slide" data-sec="D · Kendalian litar &amp; meter pelbagai">
+  <span class="tag in">SP 2.3.8</span>
+  <h2 class="in" style="margin-bottom:22px">Enam istilah kendalian litar: klik kad</h2>
+  <div class="in" data-terms style="display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:22px;height:640px"></div>
+  <aside class="nota"><h4>Nota Guru · 20 minit</h4><div>Istilah daripada DSKP 2.3.8; huraian pada belakang kad ialah penerangan guru.<br><b>Permainan:</b> putar roda (slaid 20); kumpulan terpilih lukis litar bagi satu istilah di papan putih.<br>TP2: terangkan AU/AT dan satu daripada litar ini.</div></aside>
+</section>
+
+<!-- ============ 18 METER PELBAGAI (SIMULASI) ============ -->
+<section class="slide" data-sec="D · Kendalian litar &amp; meter pelbagai">
+  <span class="tag in">SP 2.3.9 · 2.3.11 · Makmal maya</span>
+  <h2 class="in" style="margin-bottom:18px">Meter pelbagai: pilih fungsi, kemudian uji</h2>
+  <div class="row" style="gap:40px;align-items:flex-start">
+    <div class="in" style="flex:none;width:520px">
+      <div style="background:var(--yellow);border:5px solid var(--ink);border-radius:30px;padding:26px;box-shadow:var(--shadow)">
+        <div style="background:#C9D6B0;border:5px solid var(--ink);border-radius:14px;height:150px;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;font:800 84px/1 'Courier New',monospace" data-lcd>----</div>
+        <p class="small" style="font-weight:800;margin:18px 0 10px">Fungsi (dail):</p>
+        <div class="dial" data-dial style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <button data-f="vdc">V ⎓</button><button data-f="vac">V ∿</button><button data-f="ohm">Ω</button><button data-f="off">OFF</button>
+        </div>
+        <div class="row" style="justify-content:space-around;margin-top:20px"><span class="pill" style="background:var(--red);color:#fff">probe +</span><span class="pill" style="background:var(--ink);color:#fff">probe −</span></div>
+      </div>
+    </div>
+    <div class="col in" style="flex:1;gap:16px">
+      <p class="small" style="font-weight:800">Sambung probe kepada:</p>
+      <div class="objs" data-objs></div>
+      <div class="card" data-mread style="min-height:230px;padding:22px 30px"><p class="small">Pilih fungsi pada dail dan satu objek untuk diuji.</p></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 30 minit</h4><div>Nota DSKP: memilih fungsi meter pelbagai untuk mendapatkan nilai parameter; menguji keterusan/rintangan litar pada peralatan elektrik domestik (seterika, periuk nasi elektrik, pembakar roti, lampu pijar, lampu pendaflour).<br>Bacaan dalam simulasi ialah anggaran contoh. Bacaan sebenar bergantung pada peralatan.<br>Cadangan aktiviti: jadual bacaan Ohm daripada uji kaji. TP6.</div></aside>
+</section>
+
+<!-- ============ 19 LANGKAH MENGUJI (TAB) ============ -->
+<section class="slide" data-sec="D · Kendalian litar &amp; meter pelbagai">
+  <span class="tag in">SP 2.3.10</span>
+  <h2 class="in" style="margin-bottom:20px">Langkah menguji dengan meter pelbagai</h2>
+  <div class="in" data-tabs>
+    <div class="tabs"><button class="tab on" data-tab="0">Litar pintas</button><button class="tab" data-tab="1">Litar buka</button><button class="tab" data-tab="2">Kesalahan kekutuban</button></div>
+    <div class="row" style="gap:36px;align-items:stretch">
+      <div class="card" style="flex:1.5" data-tabsteps></div>
+      <div class="card" style="flex:1;background:var(--ink);color:var(--yellow);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center" data-tabres></div>
+    </div>
+    <button class="btn" data-tabnext style="margin-top:22px">Langkah seterusnya ▶</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 25 minit</h4><div>Nota DSKP: langkah-langkah menggunakan meter pelbagai untuk menguji litar pintas, litar buka dan kesalahan kekutuban. TP5: buat rumusan hasil pengujian.<br>Tekankan: ujian rintangan hanya pada litar <b>tanpa bekalan</b>; laras julat sebelum menyambung probe.</div></aside>
+</section>
+
+<!-- ============ 20 AKTIVITI LAPORAN ============ -->
+<section class="slide" data-sec="D · Kendalian litar &amp; meter pelbagai">
+  <span class="tag in">Aktiviti · SP 2.3.12</span>
+  <h2 class="in" style="margin-bottom:22px">Sediakan laporan ringkas satu peralatan elektrik</h2>
+  <div class="row" style="gap:34px;align-items:flex-start">
+    <div class="card in" style="flex:1.25;padding:24px 32px" data-checks>
+      <p class="small" style="font-weight:800;margin-bottom:6px">Laporan mengandungi (tandakan):</p>
+      <div class="check"><i></i>Nama murid dan tajuk</div>
+      <div class="check"><i></i>Peralatan elektrik yang dipilih</div>
+      <div class="check"><i></i>Bagaimana peralatan itu berfungsi</div>
+      <div class="check"><i></i>Kekuatan dan kelemahan litar</div>
+      <div class="check"><i></i>Komponen yang terlibat</div>
+      <div class="check"><i></i>Cadangan penambahbaikan</div>
+    </div>
+    <div class="card in" style="flex:.9;text-align:center;padding:24px">
+      <div class="timer" data-timer>20:00</div>
+      <div class="row" style="justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="1200">20 min</button><button class="btn dark" data-tgo>▶ / ❚❚</button>
+      </div>
+    </div>
+    <div class="col in" style="align-items:center;flex:none;gap:16px">
+      <div id="wheelWrap"><canvas id="wheel" width="360" height="360"></canvas></div>
+      <div class="row" style="gap:12px"><button class="btn" data-spin>🎯 Putar</button><button class="btn ghost" data-editnames>✏️</button></div>
+      <div class="pill" data-winner style="min-width:340px;justify-content:center">Siapa bentang?</div>
+    </div>
+  </div>
+  <div class="panel" id="namesPanel" style="right:120px;top:150px;width:600px;padding:26px">
+    <h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3>
+    <textarea rows="8" data-names></textarea>
+    <button class="btn" style="margin-top:14px" data-savenames>Simpan</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 60 minit (boleh disambung di rumah)</h4><div>Kandungan laporan mengikut cadangan aktiviti DSKP: nama murid, tajuk, peralatan elektrik yang dipilih, bagaimana peralatan itu berfungsi, kekuatan dan kelemahan litar, komponen yang terlibat, dan cadangan penambahbaikan berdasarkan pandangan murid.<br>Sertakan jadual bacaan Ohm daripada ujian keterusan. TP6.</div></aside>
+</section>
+
+<!-- ============ 21 KUIZ ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Kuiz akhir</span>
+  <div data-quiz class="in">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:18px"><span class="pill" data-qnum>Soalan 1 / 5</span><span class="pill" data-qscore>Markah: 0</span></div>
+    <h2 data-qtext style="font-size:60px;min-height:150px"></h2>
+    <div class="opts" data-qopts></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Jawab secara kelas (angkat tangan A/B/C/D) atau individu. Butang "Ulang kuiz" muncul di akhir.</div></aside>
+</section>
+
+<!-- ============ 22 RUMUSAN + REFLEKSI ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Rumusan</span>
+  <div class="row in" style="justify-content:space-between;align-items:flex-start;margin-bottom:6px"><h2 style="margin-bottom:0">Peta konsep 2.3</h2><button class="btn" data-cmbtn>Tambah ▶</button></div>
+  <div class="cm in" data-cm><svg width="1680" height="520" style="position:absolute;inset:0" data-cmlines></svg></div>
+  <div class="row in" data-rate style="gap:20px;align-items:center;margin-top:6px">
+    <p class="small" style="font-weight:800">Sejauh mana kamu faham?</p>
+    <button class="btn ghost" style="font-size:52px;padding:4px 26px">😕</button><button class="btn ghost" style="font-size:52px;padding:4px 26px">🙂</button><button class="btn ghost" style="font-size:52px;padding:4px 26px">😃</button><button class="btn ghost" style="font-size:52px;padding:4px 26px">🤩</button>
+    <p class="fb small" data-ratefb style="margin:0"></p>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div><b>Standard Prestasi 2.3:</b><ol><li>TP1 Menyenaraikan elemen yang terdapat dalam sistem elektrik</li><li>TP2 Menerangkan AU atau AT dan satu daripada litar: tertutup/lengkap, buka, pintas, salah kekutuban, bocor atau bypass</li><li>TP3 Membuat pengiraan parameter elektrik bagi memastikan sumber, medium, beban dan kawalan sesuai dalam reka bentuk litar</li><li>TP4 Membanding beza kekuatan dan kelemahan litar selari, siri dan siri-selari berdasarkan parameter</li><li>TP5 Membuat rumusan hasil pengujian litar pintas, litar buka dan kesalahan kekutuban menggunakan meter pelbagai</li><li>TP6 Membuat laporan hasil kajian keterusan litar ke atas peralatan elektrik domestik yang dipilih</li></ol></div></aside>
+</section>
+
+<!-- ============ BAR KAWALAN ============ -->
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid">☰</button>
+  <button class="ctl main" id="bPrev" title="Sebelum">◀</button>
+  <span id="count">1/22</span>
+  <button class="ctl main" id="bNext" title="Seterusnya">▶</button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)">📝</button>
+  <button class="ctl" id="bSound" title="Bunyi">🔊</button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini">↺</button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)">⛶</button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+
+</div></div>
+
+<script>
+{
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* === BUNYI === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+function click(){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='square';o.frequency.setValueAtTime(120,t);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.09)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊'};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').trim().slice(0,62)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+window.go=go;
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}catch(e){}}
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.hot,input,textarea,canvas,svg[data-circuit],.panel,.opt,td,.check';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=original[cur];initSlide(slides[cur])};
+
+/* === KLIK DEDAH, KAD IMBAS, JADUAL DEDAH, SENARAI SEMAK === */
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}})}
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>f.onclick=()=>{f.classList.toggle('on');click()})}
+function initCmp(root){root.querySelectorAll('[data-cmp] td.q').forEach(td=>td.onclick=()=>{if(!td.classList.contains('open')){td.classList.add('open');beep(true)}})}
+function initChecks(root){root.querySelectorAll('[data-checks] .check').forEach(c=>c.onclick=()=>{c.classList.toggle('on');click()})}
+
+/* === SERET & LEPAS === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{const n=dd.querySelectorAll('.chip.ok').length;if(score)score.textContent=n===total?`${total} / ${total} 🎉 Hebat!`:`${n} / ${total} ✅`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);ch.style.transformOrigin='0 0';
+    const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd()};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click()})}
+
+/* === HOTSPOT ELEMEN === */
+const hotData=[['Sumber','Bekalan tenaga elektrik kepada litar.','Contoh: sel kering, bateri, soket dinding, panel suria.'],['Medium','Laluan untuk arus mengalir.','Contoh: wayar kuprum, kabel.'],['Beban','Menukar tenaga elektrik kepada bentuk lain (cahaya, haba, gerakan).','Contoh: mentol, motor, pemanas.'],['Kawalan','Menyambung atau memutuskan litar.','Contoh: suis, butang tekan.']];
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();
+  root.querySelectorAll('[data-hot]').forEach(h=>h.onclick=()=>{const d=hotData[h.dataset.hot];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:12px">Elemen ${+h.dataset.hot+1}</span><h3 style="margin-bottom:10px;font-size:52px">${d[0]}</h3><p>${d[1]}</p><p class="small" style="margin-top:10px;color:var(--ink2)">${d[2]}</p>`;
+    cnt.textContent=`${seen.size} / 4 elemen dikenal pasti`+(seen.size===4?' 🎉':'')})}
+
+/* === GELOMBANG AU / AT === */
+const waveInfo={at:'<h3 style="margin-bottom:12px" class="c-blue">⎓ Arus terus (AT)</h3><p>Arus mengalir <b>satu arah sahaja</b>. Nilainya tetap.</p><p class="small" style="margin-top:14px"><b>Sumber:</b> sel kering, bateri, panel suria.</p>',
+  au:'<h3 style="margin-bottom:12px" class="c-red">∿ Arus ulang alik (AU)</h3><p>Arah arus <b>berubah-ubah</b> (ke depan dan ke belakang) berulang kali.</p><p class="small" style="margin-top:14px"><b>Sumber:</b> stesen janakuasa → soket dinding di rumah.</p>'};
+let waveRAF=null;
+function initWave(root){const c=root.querySelector('[data-wave]');if(!c)return;const x=c.getContext('2d'),info=root.querySelector('[data-waveinfo]');let mode='at',ph=0;
+  const btns=root.querySelectorAll('[data-wavebtns] button');
+  const set=m=>{mode=m;btns.forEach(b=>{const on=b.dataset.w===m;b.classList.toggle('on',on);b.classList.toggle('ghost',!on)});info.innerHTML=waveInfo[m];click()};
+  btns.forEach(b=>b.onclick=()=>set(b.dataset.w));info.innerHTML=waveInfo.at;
+  const draw=()=>{const W=940,H=420,mid=H/2;x.clearRect(0,0,W,H);x.strokeStyle='#E9E4CF';x.lineWidth=2;for(let gx=0;gx<W;gx+=60){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke()}
+    x.strokeStyle='#1A1A1A';x.lineWidth=4;x.beginPath();x.moveTo(40,mid);x.lineTo(W-10,mid);x.stroke();x.beginPath();x.moveTo(40,20);x.lineTo(40,H-20);x.stroke();
+    x.font='700 26px Figtree, sans-serif';x.fillStyle='#1A1A1A';x.fillText('arus',52,40);x.fillText('masa →',W-110,mid+36);x.fillText('+',16,70);x.fillText('−',16,H-50);
+    x.lineWidth=9;x.strokeStyle=mode==='at'?'#1D6FD8':'#E63946';x.beginPath();
+    for(let px=40;px<W-10;px+=3){const t=(px-40)/120-ph;const y=mode==='at'?mid-120:mid-140*Math.sin(t*Math.PI);px===40?x.moveTo(px,y):x.lineTo(px,y)}x.stroke();
+    // titik cas bergerak
+    const k=(ph*120)%120;x.fillStyle='#FFD000';x.strokeStyle='#1A1A1A';x.lineWidth=3;
+    for(let i=0;i<7;i++){let px=mode==='at'?40+((i*120+k*1.5)%(W-60)):490+Math.sin(ph*Math.PI)*120+(i-3)*55;const y=mode==='at'?mid-120:mid;x.beginPath();x.arc(px,y,11,0,7);x.fill();x.stroke()}
+    if(mode==='au'){x.font='800 28px Figtree, sans-serif';x.fillStyle='#E63946';x.fillText(Math.sin(ph*Math.PI)>0?'arah → ':'arah ←',420,H-24)}
+    ph+=0.012;};
+  const loop=()=>{if(root.classList.contains('active'))draw();waveRAF=requestAnimationFrame(loop)};
+  if(waveRAF)cancelAnimationFrame(waveRAF);if(reduce){draw()}else loop()}
+
+/* === ISIH AU / AT === */
+const sortItems=[['📺','Televisyen','AU'],['🧮','Kalkulator','AT'],['🔦','Lampu suluh','AT'],['🧊','Peti sejuk','AU'],['⏰','Jam dinding bateri','AT'],['👕','Seterika','AU'],['📡','Alat kawalan jauh TV','AT'],['🍚','Periuk nasi elektrik','AU']];
+function initSort(root){const s=root.querySelector('[data-sort]');if(!s)return;let i=0,sc=0,done=false;const E=s.querySelector('[data-sortemo]'),N=s.querySelector('[data-sortname]'),H=s.querySelector('[data-sorthint]'),F=s.querySelector('[data-sortfb]'),S=s.querySelector('[data-sortscore]'),X=s.querySelector('[data-sortnext]');
+  const show=()=>{const it=sortItems[i];E.textContent=it[0];N.textContent=it[1];H.textContent=`Item ${i+1} daripada ${sortItems.length}`;F.textContent='';X.style.visibility='hidden';done=false};
+  s.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(done||i>=sortItems.length)return;done=true;const ok=b.dataset.pick===sortItems[i][2];if(ok)sc++;beep(ok);
+    F.innerHTML=ok?`✅ Betul! ${sortItems[i][1]} guna <b>${sortItems[i][2]}</b>.`:`❌ ${sortItems[i][1]} sebenarnya guna <b>${sortItems[i][2]}</b>.`;S.textContent=`${sc} / ${sortItems.length}`;X.style.visibility='visible';X.textContent=i<sortItems.length-1?'Seterusnya ▶':'Keputusan ▶'});
+  X.onclick=()=>{i++;if(i<sortItems.length)show();else{E.textContent=sc>=7?'🏆':sc>=5?'👍':'💪';N.textContent=`Markah: ${sc} / ${sortItems.length}`;H.textContent='Tekan ↺ untuk main semula';F.textContent='';X.style.visibility='hidden'}};
+  S.textContent='0 / '+sortItems.length;show()}
+
+/* === SIMULASI LITAR === */
+function initCircuit(root){const svg=root.querySelector('[data-circuit]');if(!svg)return;const info=root.querySelector('[data-cinfo]');
+  let mode='siri',sw=false,out=[false,false,false];
+  const mbtns=root.querySelectorAll('[data-cmode] button');
+  mbtns.forEach(b=>b.onclick=()=>{mode=b.dataset.m;out=[false,false,false];mbtns.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.classList.toggle('ghost',!on)});click();render()});
+  const lamp=(i,cx,cy,b)=>{const g=out[i]?'':`<circle cx="${cx}" cy="${cy}" r="${40+60*b}" fill="#FFD000" opacity="${(.15+.6*b).toFixed(2)}"/>`;
+    return `<g data-lamp="${i}" style="cursor:pointer">${g}<circle cx="${cx}" cy="${cy}" r="42" fill="${out[i]?'#ddd':(b>0?'#FFF1B8':'#fff')}" stroke="#1A1A1A" stroke-width="7" ${out[i]?'stroke-dasharray="8 8"':''}/>${out[i]?`<text x="${cx}" y="${cy+12}" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="800" font-size="30" fill="#E63946">✕</text>`:`<path d="M${cx-29} ${cy-29}L${cx+29} ${cy+29}M${cx+29} ${cy-29}L${cx-29} ${cy+29}" stroke="#1A1A1A" stroke-width="7"/>`}<text x="${cx}" y="${cy-58}" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="800" font-size="28">M${i+1}</text><circle cx="${cx}" cy="${cy}" r="60" fill="transparent"/></g>`};
+  const battery=`<g stroke="#1A1A1A" stroke-linecap="round"><line x1="70" y1="250" x2="170" y2="250" stroke-width="8"/><line x1="95" y1="300" x2="145" y2="300" stroke-width="14"/></g><rect x="60" y="250" width="120" height="50" fill="none"/><text x="190" y="262" font-family="Figtree, sans-serif" font-weight="800" font-size="34" fill="#E63946">+</text><text x="20" y="290" font-family="Figtree, sans-serif" font-weight="800" font-size="26">3 V</text>`;
+  const swG=(x,y)=>`<g data-sw style="cursor:pointer"><rect x="${x-20}" y="${y-80}" width="160" height="110" fill="transparent"/><circle cx="${x}" cy="${y}" r="10" fill="#1A1A1A"/><circle cx="${x+120}" cy="${y}" r="10" fill="#1A1A1A"/><line x1="${x}" y1="${y}" x2="${sw?x+118:x+106}" y2="${sw?y:y-56}" stroke="${sw?'#1E9E52':'#E63946'}" stroke-width="9" stroke-linecap="round"/><text x="${x+60}" y="${y+56}" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="800" font-size="26">${sw?'suis: TUTUP':'suis: BUKA'}</text></g>`;
+  function solve(){const R=1,V=3,P0=9;let p=[0,0,0],I=0;if(!sw)return{p,I};
+    if(mode==='siri'){if(out.some(o=>o))return{p,I};I=V/(3*R);p=[1,1,1].map(()=>I*I*R)}
+    else if(mode==='selari'){out.forEach((o,i)=>{if(!o){p[i]=V*V/R;I+=V/R}})}
+    else{if(out[0])return{p,I};const k=(!out[1])+(!out[2]);if(!k)return{p,I};I=V/(R+R/k);p[0]=I*I*R;[1,2].forEach(i=>{if(!out[i])p[i]=(I/k)**2*R})}
+    return{p:p.map(v=>v/P0),I}}
+  function render(){const {p,I}=solve();const live=I>0;let w='',lamps='',flow='';
+    if(mode==='siri'){w='M120 250 V110 H300 M420 110 H880 V470 H120 V300';flow='M120 250 V110 H880 V470 H120 V300';lamps=lamp(0,520,110,p[0])+lamp(1,720,110,p[1])+lamp(2,880,290,p[2])}
+    else if(mode==='selari'){w='M120 250 V110 H300 M420 110 H880 M120 300 V470 H880 M520 110 V470 M700 110 V470 M880 110 V470';flow='M120 250 V110 H880 V470 H120 V300 M520 110 V470 M700 110 V470';lamps=lamp(0,520,290,p[0])+lamp(1,700,290,p[1])+lamp(2,880,290,p[2])}
+    else{w='M120 250 V110 H300 M420 110 H700 H880 M120 300 V470 H880 M700 110 V470 M880 110 V470';flow='M120 250 V110 H880 V470 H120 V300 M700 110 V470';lamps=lamp(0,540,110,p[0])+lamp(1,700,290,p[1])+lamp(2,880,290,p[2])}
+    svg.innerHTML=`<rect width="1000" height="560" fill="#fff"/><path d="${w}" fill="none" stroke="#1A1A1A" stroke-width="8" stroke-linejoin="round"/>${live?`<g class="live"><path class="flow" d="${flow}" fill="none"/></g>`:''}<rect x="50" y="230" width="140" height="90" fill="#fff"/>${battery}${swG(300,110)}${lamps}`;
+    // tutup wayar di belakang mentol & suis
+    const names=['Mentol 1','Mentol 2','Mentol 3'];const lit=p.map((v,i)=>out[i]?'dicabut':v>0.9?'terang':v>0.2?'sederhana':v>0?'malap':'padam');
+    info.innerHTML=`<h3 style="margin-bottom:12px">${mode==='siri'?'Litar siri':mode==='selari'?'Litar selari':'Litar siri-selari'}</h3><p class="small">${!sw?'🔴 Suis terbuka: <b>litar buka</b>, tiada arus.':live?'🟢 Litar lengkap: arus mengalir.':'🔴 Laluan arus terputus: tiada arus.'}</p><p class="small" style="margin-top:12px">${names.map((n,i)=>`${n}: <b>${lit[i]}</b>`).join('<br>')}</p>`;
+    svg.querySelectorAll('[data-lamp]').forEach(g=>g.onclick=()=>{const i=+g.dataset.lamp;out[i]=!out[i];click();render()});
+    svg.querySelector('[data-sw]').onclick=()=>{sw=!sw;click();render();if(sw&&solve().I>0)beep(true)}}
+  render()}
+
+/* === PLAT NAMA & PENGIRAAN === */
+const plates=[['Cerek elektrik',240,2200],['Seterika',240,1000],['Pembakar roti',240,800],['Lampu pijar',240,60]];
+function initPlates(root){const box=root.querySelector('[data-plates]');if(!box)return;const plate=root.querySelector('[data-plate]'),calc=root.querySelector('[data-calc]');
+  box.innerHTML=plates.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+  const sel=i=>{const [n,V,P]=plates[i];box.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));click();
+    plate.innerHTML=`<div style="background:linear-gradient(135deg,#d9d9d9,#f6f6f6 45%,#cfcfcf);border:5px solid var(--ink);border-radius:16px;padding:22px 30px;box-shadow:var(--shadow);font-family:'Courier New',monospace;font-weight:800">
+      <div style="font-size:34px;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:10px">${n.toUpperCase()} · MODEL RB-${100+i*7}</div>
+      <div style="font-size:42px;line-height:1.35">${V} V ∿ 50 Hz<br>${P} W</div><div style="font-size:24px;margin-top:6px">BUATAN MALAYSIA</div></div>`;
+    const I=P/V,R=V/I,opts=[I,I*2,V/P].map(v=>+v.toFixed(2));const order=[0,1,2].sort(()=>Math.random()-.5);
+    calc.innerHTML=`<h3 style="margin-bottom:14px">Berapakah arus (I)?</h3><div class="opts" style="grid-template-columns:1fr 1fr 1fr;gap:14px">${order.map(k=>`<button class="opt" data-k="${k}" style="justify-content:center;font-size:34px">${opts[k]} A</button>`).join('')}</div>
+      <div data-work style="margin-top:20px;display:none"><p class="small">I = P ÷ V = ${P} ÷ ${V} = <b>${I.toFixed(2)} A</b></p><p class="small">R = V ÷ I = ${V} ÷ ${I.toFixed(2)} = <b>${R.toFixed(2)} Ω</b></p></div><p class="fb small" data-cf></p>`;
+    calc.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const ok=o.dataset.k==='0';o.classList.add(ok?'right':'wrong');beep(ok);calc.querySelector('[data-cf]').textContent=ok?'✅ Betul! Lihat jalan kiraan.':'❌ Cuba lagi: arus = kuasa ÷ voltan.';if(ok)calc.querySelector('[data-work]').style.display='block'})};
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>sel(+b.dataset.i));sel(0)}
+
+/* === ISTILAH LITAR === */
+const terms=[['🔁','Litar tertutup / lengkap','Laluan arus lengkap dari terminal + ke terminal −. Arus mengalir dan beban berfungsi.','var(--green)','#fff'],
+ ['✂️','Litar buka','Laluan arus terputus (suis dibuka atau wayar putus). Tiada arus mengalir.','var(--ink)','var(--yellow)'],
+ ['⚡','Litar pintas','Arus mengambil laluan rintangan sangat rendah tanpa melalui beban. Arus sangat tinggi, wayar panas dan berbahaya.','var(--red)','#fff'],
+ ['🔄','Litar salah kekutuban','Terminal positif (+) dan negatif (−) disambung terbalik. Komponen berkutub seperti LED tidak berfungsi atau rosak.','var(--blue)','#fff'],
+ ['💧','Litar bocor','Arus keluar daripada litar ke badan peralatan atau bumi, misalnya kerana penebat rosak. Boleh menyebabkan renjatan.','var(--yellow)','var(--ink)'],
+ ['↪️','Litar bypass','Arus memintas sesuatu komponen melalui laluan lain, jadi komponen itu tidak berfungsi.','#fff','var(--ink)']];
+function initTerms(root){const g=root.querySelector('[data-terms]');if(!g)return;
+  g.innerHTML=terms.map(t=>`<div class="flip"><div class="inner"><div class="face" style="background:${t[3]};color:${t[4]};align-items:center;text-align:center"><div style="font-size:72px;line-height:1">${t[0]}</div><h3 style="color:${t[4]};font-size:40px;margin-top:10px">${t[1]}</h3><span class="hint">klik ↻</span></div><div class="face back"><div style="font:800 30px var(--head);margin-bottom:8px">${t[1]}</div><div style="font-size:28px;line-height:1.35">${t[2]}</div></div></div></div>`).join('');initFlip(g)}
+
+/* === METER PELBAGAI === */
+const mObjs=[
+ {n:'🔋 Sel kering 1.5 V',vdc:'1.50',note:'Voltan AT sel kering. Probe merah pada +, hitam pada −.'},
+ {n:'🔋 Sel kering (probe terbalik)',vdc:'-1.50',note:'Tanda negatif (−) menunjukkan <b>kesalahan kekutuban</b>: probe disambung terbalik.'},
+ {n:'👕 Seterika (baik)',ohm:'57.6',note:'Ada bacaan rintangan: <b>litar lengkap</b>, elemen pemanas baik.'},
+ {n:'👕 Seterika (elemen putus)',ohm:'OL',note:'OL (tiada had): <b>litar buka</b>. Elemen pemanas atau wayar terputus.'},
+ {n:'🍞 Pembakar roti (baik)',ohm:'72.0',note:'Ada bacaan rintangan: litar lengkap.'},
+ {n:'🍚 Periuk nasi (baik)',ohm:'82.3',note:'Ada bacaan rintangan: litar lengkap.'},
+ {n:'💡 Lampu pijar (filamen putus)',ohm:'OL',note:'OL: <b>litar buka</b>. Filamen terputus, lampu perlu diganti.'},
+ {n:'🔌 Kabel (wayar bersentuh)',ohm:'0.0',note:'Bacaan hampir 0 Ω antara dua konduktor: <b>litar pintas</b>. Berbahaya jika disambung ke bekalan!'}];
+function initMeter(root){const d=root.querySelector('[data-dial]');if(!d)return;const lcd=root.querySelector('[data-lcd]'),ob=root.querySelector('[data-objs]'),rd=root.querySelector('[data-mread]');let f=null,o=null;
+  ob.innerHTML=mObjs.map((m,i)=>`<button data-o="${i}">${m.n}</button>`).join('');
+  const upd=()=>{d.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));ob.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.o===o));
+    if(!f||f==='off'){lcd.textContent=f==='off'?'':'----';rd.innerHTML='<p class="small">Pilih fungsi pada dail (V ⎓, V ∿ atau Ω).</p>';return}
+    if(o===null){lcd.textContent=f==='ohm'?'OL':'0.00';rd.innerHTML='<p class="small">Sekarang pilih objek untuk diuji.</p>';return}
+    const m=mObjs[o];let val,msg;
+    if(m.vdc!==undefined){if(f==='vdc'){val=m.vdc;msg='✅ '+m.note}else if(f==='vac'){val='0.00';msg='⚠️ Sel kering membekalkan <b>AT</b>. Tukar dail kepada <b>V ⎓</b>.'}else{val='Err';msg='⚠️ Jangan ukur rintangan pada sumber yang ada voltan. Pilih <b>V ⎓</b>.'}}
+    else{if(f==='ohm'){val=m.ohm;msg='✅ '+m.note+(m.ohm!=='OL'?' <span style="color:var(--ink2)">(Ω)</span>':'')}else{val='0.00';msg='⚠️ Peralatan dicabut daripada soket, jadi tiada voltan. Untuk uji keterusan, pilih <b>Ω</b>.'}}
+    lcd.textContent=val;rd.innerHTML=`<p class="small">${msg}</p>`;beep(msg.startsWith('✅'))};
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{f=b.dataset.f;click();upd()});
+  ob.querySelectorAll('button').forEach(b=>b.onclick=()=>{o=+b.dataset.o;upd()});upd()}
+
+/* === TAB LANGKAH UJIAN === */
+const tabData=[
+ {s:['Pastikan litar / peralatan <b>tidak bersambung</b> dengan bekalan.','Laras dail meter pelbagai ke <b>Ω</b>.','Sentuhkan kedua-dua probe: bacaan ~0 Ω (meter berfungsi).','Letak probe pada dua titik yang <b>tidak sepatutnya bersambung</b>.','Baca nilai pada skrin.'],r:'≈ 0 Ω',t:'Bacaan hampir sifar = <b>litar pintas</b>'},
+ {s:['Pastikan litar / peralatan <b>tidak bersambung</b> dengan bekalan.','Laras dail meter pelbagai ke <b>Ω</b>.','Sentuhkan kedua-dua probe untuk semak meter.','Letak probe pada dua hujung laluan (contoh: pin palam).','Baca nilai pada skrin.'],r:'OL',t:'OL / tiada had = <b>litar buka</b> (laluan terputus)'},
+ {s:['Laras dail meter pelbagai ke <b>V ⎓</b> (julat sesuai).','Sambung probe <b>merah</b> ke terminal yang dijangka <b>positif (+)</b>.','Sambung probe <b>hitam</b> ke terminal <b>negatif (−)</b>.','Baca nilai voltan pada skrin.','Semak tanda di hadapan nombor.'],r:'−1.50 V',t:'Tanda negatif = <b>kesalahan kekutuban</b> (sambungan terbalik)'}];
+function initTabs(root){const t=root.querySelector('[data-tabs]');if(!t)return;const S=t.querySelector('[data-tabsteps]'),R=t.querySelector('[data-tabres]'),N=t.querySelector('[data-tabnext]');let cur=0,k=0;
+  const render=()=>{const d=tabData[cur];S.innerHTML='<ol style="margin-left:40px">'+d.s.map((x,i)=>`<li class="small" style="margin-bottom:10px;opacity:${i<k?1:.12};transition:opacity .3s">${x}</li>`).join('')+'</ol>';
+    R.innerHTML=k>=d.s.length?`<div style="font:900 96px var(--head)">${d.r}</div><p class="small" style="color:#fff;margin-top:12px">${d.t}</p>`:'<p class="small" style="color:#fff">Bacaan meter akan muncul selepas langkah terakhir…</p>';
+    N.textContent=k>=d.s.length?'Selesai ✅':'Langkah seterusnya ▶'};
+  t.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{cur=+b.dataset.tab;k=0;t.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));click();render()});
+  N.onclick=()=>{if(k<tabData[cur].s.length){k++;beep(true);render()}};render()}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;let left=parseInt(el.textContent)*60,run=null;
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,S=360,C=S/2,cols=['#FFD000','#E63946','#1D6FD8','#1A1A1A'];x.clearRect(0,0,S,S);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n,col=cols[i%cols.length];x.beginPath();x.moveTo(C,C);x.arc(C,C,C-6,a0,a1);x.closePath();x.fillStyle=col;x.fill();x.lineWidth=5;x.strokeStyle='#1A1A1A';x.stroke();
+    x.save();x.translate(C,C);x.rotate((a0+a1)/2);x.fillStyle=col==='#FFD000'?'#1A1A1A':col==='#1A1A1A'?'#FFD000':'#fff';x.font='800 '+(n>10?16:22)+'px Figtree, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,14),C-18,8);x.restore()}
+  x.beginPath();x.arc(C,C,24,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n),seg=360/n;const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;
+    c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';setTimeout(()=>{win.textContent='🎉 '+names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === KUIZ AKHIR === */
+const quiz=[
+ {q:'Wayar kuprum dalam litar ialah elemen…',o:['Sumber','Medium','Beban','Kawalan'],a:1,w:'Medium ialah laluan arus, seperti wayar dan kabel.'},
+ {q:'Peralatan manakah menggunakan arus terus (AT)?',o:['Peti sejuk','Seterika','Kalkulator','Mesin basuh'],a:2,w:'Kalkulator menggunakan sel / bateri, iaitu AT.'},
+ {q:'Satu mentol dicabut, mentol lain masih menyala. Litar ini ialah…',o:['Litar siri','Litar selari','Litar buka','Litar pintas'],a:1,w:'Dalam litar selari, setiap mentol ada laluan sendiri.'},
+ {q:'Cerek 240 V, 1200 W. Berapakah arus yang mengalir?',o:['0.2 A','5 A','288 A','1440 A'],a:1,w:'I = P ÷ V = 1200 ÷ 240 = 5 A.'},
+ {q:'Meter pelbagai (Ω) menunjukkan "OL" pada elemen seterika. Maksudnya…',o:['Litar pintas','Litar buka','Kesalahan kekutuban','Litar lengkap'],a:1,w:'OL bermaksud tiada laluan: litar buka (elemen putus).'}];
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.innerHTML=(ok?'✅ ':'❌ ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="hl">${sc} / ${quiz.length}</span> ${sc===5?'🏆':sc>=3?'👍':'💪'}`;O.innerHTML='';F.textContent=sc===5?'Cemerlang! Kamu kuasai 2.3.':sc>=3?'Bagus! Ulang kaji bahagian yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='↺ Ulang kuiz';N.onclick=()=>initQuiz(root)}};show()}
+
+/* === PETA KONSEP === */
+const cmNodes=[[620,0,440,'Reka Bentuk Elektrik',null,'var(--yellow)'],[0,170,390,'Elemen: sumber · medium · beban · kawalan',0],[430,170,390,'Arus: AU dan AT · tenaga boleh diperbaharui',0],[860,170,390,'Litar siri · selari · siri-selari',0],[1290,170,390,'Kira parameter: V, I, R, P',0],
+ [215,360,560,'Kendalian litar: tertutup · buka · pintas · salah kekutuban · bocor · bypass',0],[905,360,560,'Meter pelbagai: jejak kerosakan · uji keterusan · laporan',0]];
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');cm.querySelectorAll('.node').forEach(n=>n.remove());svg.innerHTML='';
+  const els=cmNodes.map(([x,y,w,t,p,bg])=>{const d=document.createElement('div');d.className='node';d.style.cssText=`left:${x}px;top:${y}px;width:${w}px`+(bg?`;background:${bg};font:900 40px var(--head)`:'');d.textContent=t;cm.appendChild(d);return d});
+  els[0].classList.add('on');let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],a=els[0];el.classList.add('on');
+    const x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+    svg.insertAdjacentHTML('beforeend',`<path d="M${x1} ${y1} C ${x1} ${(y1+y2)/2}, ${x2} ${(y1+y2)/2}, ${x2} ${y2}" fill="none" stroke="${k%2?'#E63946':'#1D6FD8'}" stroke-width="7" stroke-linecap="round"/>`);
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✅'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa! Tanya cikgu bahagian yang kurang jelas.','Bagus, teruskan ulang kaji!','Hebat! Cuba ajar kawan kamu.','Luar biasa! ⚡'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background='var(--yellow)';fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN === */
+function initSlide(s){[initReveal,initFlip,initCmp,initChecks,initDD,initHot,initWave,initSort,initCircuit,initPlates,initTerms,initMeter,initTabs,initTimer,initWheel,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h=parseInt(location.hash.slice(1));go(h>0?h-1:0);
+}
+</script>
+</body>
+</html>

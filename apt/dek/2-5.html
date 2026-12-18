@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT T2 2.5: Reka Bentuk Sistem Akuaponik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* === TOKEN REKA BENTUK: TEMA "KOLAM & KEBUN" === */
+:root{
+  --paper:#EFF8FA; --paper2:#D9EEF3; --ink:#0B3140; --ink2:#36586A;
+  --water:#1E88C7; --leaf:#3FA34D; --fish:#FF7A29; --sun:#FFD24A; --red:#D8343F; --green:#2E8B3E; --deep:#0E5A87;
+  --head:'Fredoka','Segoe UI',system-ui,sans-serif;
+  --body:'Lexend','Segoe UI',system-ui,sans-serif;
+  --r:32px; --shadow:0 10px 0 rgba(11,49,64,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#06212b;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;color:inherit}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden}
+#stage:before{content:"";position:absolute;left:0;right:0;bottom:0;height:170px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='170'%3E%3Cpath d='M0 60 Q60 20 120 60 T240 60 T360 60 T480 60 V170 H0z' fill='%231E88C7' opacity='.10'/%3E%3Cpath d='M0 100 Q60 60 120 100 T240 100 T360 100 T480 100 V170 H0z' fill='%231E88C7' opacity='.10'/%3E%3C/svg%3E") repeat-x bottom/480px 170px}
+.slide{position:absolute;inset:0;padding:84px 120px 130px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease, transform .45s ease;transform:translateY(30px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .6s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;font:600 28px var(--body);background:var(--leaf);color:#fff;padding:8px 24px 8px 18px;border-radius:999px 999px 999px 8px;margin-bottom:22px}
+.tag:before{content:"🌱"}
+h1{font:700 118px/1.0 var(--head);letter-spacing:-.01em}
+h2{font:700 74px/1.08 var(--head);margin-bottom:34px;max-width:1600px}
+h3{font:700 44px/1.15 var(--head)}
+p,li{font-size:38px;line-height:1.4}
+.big{font-size:46px}.small{font-size:32px}
+.hl{background:linear-gradient(transparent 58%,var(--sun) 58%);padding:0 6px}
+.c-wa{color:var(--water)}.c-le{color:var(--leaf)}.c-fi{color:var(--fish)}.c-red{color:var(--red)}
+
+/* === KOMPONEN ASAS === */
+.card{background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:34px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:28px}
+.btn{font:600 34px var(--body);border:4px solid var(--ink);background:var(--sun);color:var(--ink);border-radius:999px;padding:16px 40px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:#fff}.btn.on{background:var(--leaf);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:12px;font:600 30px var(--body);padding:10px 26px;border-radius:999px;border:3px solid var(--ink);background:#fff}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:28px 36px;background:rgba(255,255,255,.6);cursor:pointer;min-height:120px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:600 34px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(-45deg,#fff,#fff 18px,var(--paper2) 18px,var(--paper2) 36px)}
+.reveal.open{border-style:solid;background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:30px 36px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+.flip .hint{position:absolute;right:24px;bottom:16px;font-size:24px;opacity:.75}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:20px;min-height:100px}
+.chip{font:600 30px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:22px;padding:16px 24px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:540px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.chip.ok{background:#DFF3E2;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:22px;min-height:300px;display:flex;flex-direction:column;gap:14px;transition:background .2s}
+.bin.over{background:rgba(255,210,74,.35)}
+.bin h3{display:flex;align-items:center;gap:14px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+.order .bin{min-height:250px;padding:16px;align-items:stretch}
+.order .bin h3{font-size:64px;color:var(--water);justify-content:center}
+.order .chip{max-width:none;font-size:26px;padding:12px 16px}
+
+/* === PADANAN === */
+.match{display:grid;grid-template-columns:.8fr 1.2fr;gap:24px 140px;position:relative}
+.m-item{font:600 33px/1.25 var(--body);background:#fff;border:4px solid var(--ink);border-radius:24px;padding:20px 28px;box-shadow:var(--shadow);display:flex;align-items:center;gap:18px;cursor:pointer;position:relative;z-index:2}
+.m-item.sel{background:var(--sun)}
+.m-item.done{background:#DFF3E2;border-color:var(--green);cursor:default}
+.m-item .emo{font-size:48px}
+.mline{position:absolute;inset:0;pointer-events:none;z-index:1;width:100%;height:100%}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:66px;height:66px;border-radius:50%;background:var(--fish);border:5px solid #fff;box-shadow:0 0 0 4px var(--ink);font:700 32px var(--head);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite;z-index:3}
+.hot.seen{background:var(--leaf);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(255,122,41,.6)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 26px rgba(255,122,41,0)}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(255,122,41,0)}}
+
+/* === PILIHAN JAWAPAN === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{font:600 33px/1.3 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:24px;padding:20px 28px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.opt.right{background:#DFF3E2;border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:#FCE3E5;border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:600 33px/1.35 var(--body);min-height:50px;margin-top:20px}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:18px;padding:0 40px;z-index:50}
+#bar .ctl{width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink)}
+#bar .ctl.main{width:84px;height:84px;background:var(--water);color:#fff;font-size:38px}
+#prog{flex:1;height:14px;background:rgba(11,49,64,.12);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:linear-gradient(90deg,var(--water),var(--leaf));border-radius:99px;transition:width .4s}
+#count{font:600 30px var(--body);min-width:110px;text-align:center}
+.secLabel{font:600 26px var(--body);color:var(--ink2);min-width:360px}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:28px}
+#menu button{display:block;width:100%;text-align:left;font:400 28px var(--body);border:none;background:none;padding:12px 16px;border-radius:14px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:780px;padding:32px 36px;background:#F3FBEA}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:28px;line-height:1.45}
+#notes li{font-size:27px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA & RODA === */
+.timer{font:700 170px/1 var(--head);font-variant-numeric:tabular-nums}
+.timer.end{color:var(--red);animation:shake .5s 3}
+#wheelWrap{position:relative;width:440px;height:440px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--ink)}
+#wheel{width:440px;height:440px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:400 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none}
+
+/* === SIMULASI KITARAN === */
+.sim{position:relative;width:1040px;height:640px;background:#fff;border:4px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.flow{stroke-dasharray:14 16;animation:flow 1s linear infinite}
+.sim.off .flow{animation-play-state:paused;opacity:.25}
+@keyframes flow{to{stroke-dashoffset:-30}}
+.fishy{animation:swim 6s ease-in-out infinite}
+.fishy.b{animation-duration:8s;animation-delay:-3s}
+@keyframes swim{0%,100%{transform:translateX(0)}50%{transform:translateX(150px)}}
+.stage-hl{stroke:var(--sun);stroke-width:12;fill:none;opacity:0;transition:opacity .3s}
+.stage-hl.on{opacity:1}
+.meter{height:30px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}
+.meter i{display:block;height:100%;transition:width .6s,background .6s}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:700px}
+.node{position:absolute;padding:20px 26px;border:4px solid var(--ink);border-radius:26px;background:#fff;font:600 31px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.on{opacity:1;transform:none}
+
+/* === GELANGSAR === */
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;border-radius:99px;background:var(--paper2);border:3px solid var(--ink);outline:none;width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:62px;height:62px;border-radius:50%;background:var(--fish);border:5px solid var(--ink);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:54px;height:54px;border-radius:50%;background:var(--fish);border:5px solid var(--ink);cursor:pointer}
+
+/* === SENARAI SEMAK (TOGOL) === */
+.tog{display:flex;align-items:center;gap:18px;font:600 30px var(--body);background:#fff;border:4px solid var(--ink);border-radius:22px;padding:12px 22px;box-shadow:0 5px 0 var(--ink);text-align:left;width:100%}
+.tog i{flex:none;width:46px;height:46px;border:4px solid var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px}
+.tog.on{background:#DFF3E2;border-color:var(--green)}
+.tog.on i{background:var(--leaf);color:#fff;border-color:var(--green)}
+.ann{opacity:0;transition:opacity .4s}.ann.on{opacity:1}
+
+/* === PEMBAHAGI === */
+.divider{background:var(--deep);color:#fff}
+.divider .num{font:700 330px/0.85 var(--head);color:var(--sun)}
+.divider h2{color:#fff;font-size:100px}
+.divider p{color:#CFE8F3}
+.divider .tag{background:var(--sun);color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ============ SLAID 1: TAJUK ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <div class="row" style="height:100%;align-items:center">
+    <div class="col" style="flex:1.1">
+      <span class="tag in">RBT · Tingkatan 2 · 2.5</span>
+      <h1 class="in">Reka Bentuk<br>Sistem<br><span class="c-wa">Akua</span><span class="c-le">ponik</span></h1>
+      <div class="card in" style="padding:26px 34px">
+        <p class="small" style="font-weight:600;margin-bottom:8px">Selepas topik ini, saya boleh:</p>
+        <p class="small">① menyatakan maksud dan kelebihan akuaponik<br>② mengenal pasti komponen sistem akuaponik<br>③ melakar, membina dan menilai reka bentuk baharu</p>
+      </div>
+    </div>
+    <div style="flex:.9;display:flex;justify-content:center" class="in">
+      <svg viewBox="0 0 640 640" width="700" aria-hidden="true">
+        <circle cx="320" cy="320" r="300" fill="#D9EEF3"/>
+        <!-- bekas tanaman -->
+        <rect x="120" y="200" width="400" height="80" rx="18" fill="#B98B5E" stroke="#0B3140" stroke-width="9"/>
+        <g fill="#3FA34D" stroke="#0B3140" stroke-width="7">
+          <path d="M170 200c-10-60 20-90 40-100 10 40 0 80-40 100z"/><path d="M210 200c20-50 60-60 80-55-10 35-40 55-80 55z"/>
+          <path d="M300 200c-15-70 25-110 50-115 10 50-10 95-50 115z"/><path d="M350 200c20-55 65-70 90-62-12 40-50 62-90 62z"/>
+          <path d="M440 200c-8-55 22-85 42-92 6 40-8 75-42 92z"/>
+        </g>
+        <!-- paip -->
+        <path d="M480 280v60" stroke="#0B3140" stroke-width="22" stroke-linecap="round"/><path d="M480 280v60" stroke="#1E88C7" stroke-width="10" class="flow"/>
+        <path d="M150 380V300" stroke="#0B3140" stroke-width="22" stroke-linecap="round"/><path d="M150 380V300" stroke="#1E88C7" stroke-width="10" class="flow"/>
+        <!-- tangki ikan -->
+        <rect x="100" y="340" width="440" height="200" rx="26" fill="#1E88C7" stroke="#0B3140" stroke-width="9"/>
+        <path d="M108 380 q40-20 80 0 t80 0 t80 0 t80 0 t80 0 v150 h-400z" fill="#5FB3E6" opacity=".6"/>
+        <g class="fishy"><path d="M180 450c30-30 80-30 100 0-20 30-70 30-100 0z" fill="#FF7A29" stroke="#0B3140" stroke-width="6"/><path d="M180 450l-30-22v44z" fill="#FF7A29" stroke="#0B3140" stroke-width="6"/><circle cx="255" cy="444" r="6" fill="#0B3140"/></g>
+        <g class="fishy b"><path d="M300 500c22-22 60-22 76 0-16 22-54 22-76 0z" fill="#FFD24A" stroke="#0B3140" stroke-width="6"/><path d="M300 500l-24-16v32z" fill="#FFD24A" stroke="#0B3140" stroke-width="6"/><circle cx="356" cy="496" r="5" fill="#0B3140"/></g>
+        <rect x="440" y="470" width="60" height="50" rx="10" fill="#0B3140"/><text x="470" y="503" fill="#FFD24A" font-size="26" font-family="Fredoka, sans-serif" text-anchor="middle">PAM</text>
+      </svg>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Peruntukan DSKP untuk 2.5: <b>10 jam</b>. Bahagian A (slaid 3–12) ialah teori: 2.5.1–2.5.3. Bahagian B (slaid 13–17) ialah projek: 2.5.4–2.5.8.<br>Guna menu ☰ untuk lompat ikut waktu.</div></aside>
+</section>
+
+<!-- ============ SLAID 2: SET INDUKSI ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <span class="tag in">Jom fikir!</span>
+  <h2 class="in">Boleh tak ikan dan sayur "tolong-menolong" untuk hidup?</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="card in" style="flex:.8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center">
+      <div style="font-size:150px;line-height:1">🐟 🤝 🥬</div>
+      <p class="big" style="font-weight:600">Ikan + sayur<br>dalam <span class="hl">satu sistem</span></p>
+    </div>
+    <div class="col in" style="flex:1.3">
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Apa masalah air kolam ikan?</div>
+        <div class="ans"><p>Najis ikan mengotorkan air. Air perlu ditukar selalu. 💧</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Apa yang sayur perlukan untuk tumbuh?</div>
+        <div class="ans"><p>Air dan <b>nutrien</b> (baja). 🌱</p></div></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik: Jadi, apa idea bijaknya?</div>
+        <div class="ans"><p>Guna air kolam untuk menyiram sayur! Ini idea <span class="hl"><b>akuaponik</b></span>.</p></div></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tanya murid dahulu sebelum klik. Tanya: "Siapa pernah bela ikan di rumah? Berapa kerap tukar air?"<br>Cadangan Aktiviti DSKP: tayangkan klip video sistem akuaponik selepas slaid ini.</div></aside>
+</section>
+
+<!-- ============ SLAID 3: PEMBAHAGI A ============ -->
+<section class="slide divider" data-sec="A · Mengenali akuaponik">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">A</div>
+    <div class="col">
+      <span class="tag in">Bahagian A</span>
+      <h2 class="in">Mengenali Sistem Akuaponik</h2>
+      <p class="in">SP 2.5.1 Maksud dan reka bentuk sistem akuaponik<br>SP 2.5.2 Kelebihan reka bentuk akuaponik<br>SP 2.5.3 Komponen akuaponik</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian A: cadangan 3 jam.</div></aside>
+</section>
+
+<!-- ============ SLAID 4: MAKSUD ============ -->
+<section class="slide" data-sec="A · Mengenali akuaponik">
+  <span class="tag in">SP 2.5.1</span>
+  <h2 class="in">Akuaponik = gabungan dua sistem. Klik setiap kad.</h2>
+  <div class="row in" style="height:430px;align-items:center;gap:26px">
+    <div class="flip" style="flex:1;height:100%"><div class="inner">
+      <div class="face" style="background:var(--water);color:#fff;align-items:center;text-align:center"><div style="font-size:110px">🐟</div><h3 style="color:#fff;font-size:58px">Akuakultur</h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 class="c-wa" style="margin-bottom:14px">Akuakultur</h3><p>Sistem <b>menternak hidupan akuatik</b> seperti ikan di dalam air.</p></div>
+    </div></div>
+    <div style="font:700 100px var(--head)">+</div>
+    <div class="flip" style="flex:1;height:100%"><div class="inner">
+      <div class="face" style="background:var(--leaf);color:#fff;align-items:center;text-align:center"><div style="font-size:110px">🥬</div><h3 style="color:#fff;font-size:58px">Hidroponik</h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 class="c-le" style="margin-bottom:14px">Hidroponik</h3><p>Sistem <b>menanam tumbuhan tanpa tanah</b>, menggunakan air bernutrien.</p></div>
+    </div></div>
+    <div style="font:700 100px var(--head)">=</div>
+    <div class="flip" style="flex:1.15;height:100%"><div class="inner">
+      <div class="face" style="background:var(--fish);color:#fff;align-items:center;text-align:center"><div style="font-size:110px">🐟🥬</div><h3 style="color:#fff;font-size:58px">Akuaponik</h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 class="c-fi" style="margin-bottom:14px">Reka bentuk akuaponik</h3><p style="font-size:33px"><b>Susunan komponen dan bahan</b> yang menggabungkan sistem akuakultur dengan sistem hidroponik.</p></div>
+    </div></div>
+  </div>
+  <div class="card in" style="margin-top:34px;background:#FFF8DC;padding:22px 34px"><p class="small">🏪 Ada juga <b>sistem akuaponik komersial</b> yang dijual sebagai kit, seperti <b>urbankit</b>.</p></div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Maksud reka bentuk akuaponik dan contoh urbankit diambil daripada nota DSKP 2.5.1.<br><b>Soalan:</b> "Apa beza hidroponik dengan menanam biasa?" → tanpa tanah.<br>TP1: menyatakan maksud reka bentuk sistem akuaponik.</div></aside>
+</section>
+
+<!-- ============ SLAID 5: SIMULASI KITARAN ============ -->
+<section class="slide" data-sec="A · Mengenali akuaponik">
+  <span class="tag in">Simulasi · SP 2.5.1</span>
+  <h2 class="in" style="margin-bottom:22px">Bagaimana sistem akuaponik berfungsi?</h2>
+  <div class="row" style="gap:40px;align-items:flex-start">
+    <div class="sim in" data-sim>
+      <svg viewBox="0 0 1040 640" width="1032" height="632">
+        <rect width="1040" height="640" fill="#F7FCFD"/>
+        <!-- rak -->
+        <g stroke="#0B3140" stroke-width="8"><line x1="470" y1="250" x2="470" y2="600"/><line x1="960" y1="250" x2="960" y2="600"/></g>
+        <!-- bekas tanaman -->
+        <rect x="440" y="170" width="550" height="90" rx="18" fill="#C9A27A" stroke="#0B3140" stroke-width="7"/>
+        
+        <g data-gravel fill="#9C8068"><circle cx="480" cy="235" r="10"/><circle cx="520" cy="242" r="9"/><circle cx="560" cy="232" r="11"/><circle cx="610" cy="240" r="10"/><circle cx="660" cy="234" r="9"/><circle cx="710" cy="242" r="11"/><circle cx="760" cy="233" r="10"/><circle cx="810" cy="241" r="9"/><circle cx="860" cy="235" r="11"/><circle cx="910" cy="240" r="10"/><circle cx="950" cy="234" r="9"/></g>
+        <g data-bact fill="#3FA34D"><circle cx="500" cy="222" r="6"/><circle cx="590" cy="218" r="6"/><circle cx="690" cy="222" r="6"/><circle cx="780" cy="218" r="6"/><circle cx="880" cy="222" r="6"/></g>
+        <g data-plants transform-origin="715 170" style="transition:transform 1s, filter 1s">
+          <g fill="#3FA34D" stroke="#0B3140" stroke-width="6">
+            <path d="M500 172c-12-60 18-95 40-102 8 42-4 82-40 102z"/><path d="M540 172c22-50 60-62 82-56-10 36-42 56-82 56z"/>
+            <path d="M650 172c-14-70 22-110 48-116 10 50-8 96-48 116z"/><path d="M700 172c22-56 66-70 92-62-12 40-50 62-92 62z"/>
+            <path d="M830 172c-12-60 20-92 42-100 8 42-6 80-42 100z"/><path d="M872 172c20-48 58-58 80-52-10 34-40 52-80 52z"/>
+          </g>
+        </g>
+        <!-- paip naik (pam ke bekas tanaman) -->
+        <path d="M330 520 H400 V120 H600 V170" fill="none" stroke="#0B3140" stroke-width="26" stroke-linejoin="round"/>
+        <path d="M330 520 H400 V120 H600 V170" fill="none" stroke="#8B6A3E" stroke-width="12" class="flow" stroke-linejoin="round"/>
+        <!-- paip balik -->
+        <path d="M940 260 V300 H1010 V620 H120 V560" fill="none" stroke="#0B3140" stroke-width="26" stroke-linejoin="round"/>
+        <path d="M940 260 V300 H1010 V620 H120 V560" fill="none" stroke="#1E88C7" stroke-width="12" class="flow" stroke-linejoin="round"/>
+        <!-- tangki -->
+        <rect x="40" y="380" width="380" height="190" rx="22" fill="#1E88C7" stroke="#0B3140" stroke-width="7" data-tank style="transition:fill 1s"/>
+        <path d="M46 410 q30-16 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 v150 h-360z" fill="#fff" opacity=".18"/>
+        <g data-waste fill="#6B4A2B"><circle cx="90" cy="545" r="7"/><circle cx="150" cy="552" r="6"/><circle cx="230" cy="548" r="7"/><circle cx="300" cy="553" r="6"/><circle cx="120" cy="520" r="5"/><circle cx="260" cy="525" r="5"/></g>
+        <g class="fishy"><path d="M80 460c26-26 70-26 88 0-18 26-62 26-88 0z" fill="#FF7A29" stroke="#0B3140" stroke-width="5"/><path d="M80 460l-26-18v36z" fill="#FF7A29" stroke="#0B3140" stroke-width="5"/><circle cx="146" cy="455" r="5" fill="#0B3140"/></g>
+        <g class="fishy b"><path d="M110 510c20-20 54-20 68 0-14 20-48 20-68 0z" fill="#FFD24A" stroke="#0B3140" stroke-width="5"/><path d="M110 510l-22-14v28z" fill="#FFD24A" stroke="#0B3140" stroke-width="5"/><circle cx="160" cy="506" r="4" fill="#0B3140"/></g>
+        <rect x="300" y="490" width="70" height="60" rx="12" fill="#0B3140"/><text x="335" y="530" fill="#FFD24A" font-size="26" font-family="Fredoka, sans-serif" text-anchor="middle">PAM</text>
+        <!-- sorotan langkah -->
+        <rect class="stage-hl" data-hl="1" x="30" y="370" width="400" height="210" rx="28"/>
+        <rect class="stage-hl" data-hl="2" x="285" y="100" width="340" height="460" rx="28"/>
+        <rect class="stage-hl" data-hl="3" x="430" y="200" width="570" height="70" rx="20"/>
+        <rect class="stage-hl" data-hl="4" x="470" y="50" width="510" height="130" rx="28"/>
+        <rect class="stage-hl" data-hl="5" x="100" y="250" width="930" height="390" rx="28"/>
+        <g font-family="Lexend, sans-serif" font-weight="600" font-size="26" fill="#0B3140">
+          <text x="50" y="360">Tangki ikan</text><text x="560" y="300">Bekas tanaman + media</text>
+        </g>
+      </svg>
+    </div>
+    <div class="col in" style="flex:1;gap:22px">
+      <button class="btn on" data-pump style="align-self:flex-start">⚙️ Pam: HIDUP</button>
+      <div class="card" data-simtext style="min-height:270px;padding:26px 30px"><p class="small">Tekan <b>Langkah ▶</b> untuk ikut perjalanan air. Cuba juga <b>matikan pam</b>.</p></div>
+      <div><p class="small" style="font-weight:600">💧 Kebersihan air tangki</p><div class="meter"><i data-m1 style="width:90%;background:var(--water)"></i></div></div>
+      <div><p class="small" style="font-weight:600">🌱 Kesihatan tumbuhan</p><div class="meter"><i data-m2 style="width:90%;background:var(--leaf)"></i></div></div>
+      <button class="btn" data-simstep style="align-self:flex-start">Langkah ▶</button>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 12 minit</h4><div>Simulasi ini ialah gambaran ringkas guru untuk menerangkan kitaran akuaponik (Cadangan Aktiviti DSKP: proses dalam kitaran akuaponik).<br><b>Cuba:</b> matikan pam dan tunggu 5 saat. Tanya: "Kenapa air jadi kotor dan sayur layu?" → pam ialah <b>komponen utama</b> (DSKP).</div></aside>
+</section>
+
+<!-- ============ SLAID 6: SUSUN KITARAN ============ -->
+<section class="slide" data-sec="A · Mengenali akuaponik">
+  <span class="tag in">Aktiviti · Susun</span>
+  <h2 class="in" style="margin-bottom:24px;max-width:1260px">Seret langkah kitaran mengikut urutan 1 hingga 5.</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:24px">
+      <div class="chip" data-ans="3">🦠 Bakteria dalam media menukar najis kepada nutrien</div>
+      <div class="chip" data-ans="5">💧 Air bersih mengalir semula ke tangki ikan</div>
+      <div class="chip" data-ans="1">🐟 Ikan menghasilkan najis dalam air tangki</div>
+      <div class="chip" data-ans="4">🌱 Tumbuhan menyerap nutrien melalui akar</div>
+      <div class="chip" data-ans="2">⚙️ Pam mengepam air kotor ke bekas tanaman</div>
+    </div>
+    <div class="row order" style="gap:18px">
+      <div class="bin" data-bin="1"><h3>1</h3></div><div class="bin" data-bin="2"><h3>2</h3></div><div class="bin" data-bin="3"><h3>3</h3></div><div class="bin" data-bin="4"><h3>4</h3></div><div class="bin" data-bin="5"><h3>5</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:96px;gap:20px;align-items:center"><span class="pill" data-score>0 / 5 ✅</span><button class="btn ghost" data-reset>↺ Cuba lagi</button></div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Urutan betul: Ikan → Pam → Bakteria → Tumbuhan → Air bersih kembali.<br>Langkah yang salah akan melantun balik. Panggil 5 murid, setiap seorang satu langkah.</div></aside>
+</section>
+
+<!-- ============ SLAID 7: KELEBIHAN ============ -->
+<section class="slide" data-sec="A · Mengenali akuaponik">
+  <span class="tag in">SP 2.5.2</span>
+  <h2 class="in">Kenapa reka bentuk akuaponik bagus? Klik untuk dedah.</h2>
+  <div class="in" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+    <div class="reveal" data-reveal style="min-height:250px"><div class="cover">💧 Kelebihan 1</div><div class="ans"><h3 class="c-wa">Jimat air</h3><p class="small">Air dikitar semula, tidak perlu ditukar selalu.</p></div></div>
+    <div class="reveal" data-reveal style="min-height:250px"><div class="cover">🧪 Kelebihan 2</div><div class="ans"><h3 class="c-le">Tiada baja kimia</h3><p class="small">Najis ikan menjadi nutrien untuk tumbuhan.</p></div></div>
+    <div class="reveal" data-reveal style="min-height:250px"><div class="cover">🧺 Kelebihan 3</div><div class="ans"><h3 class="c-fi">Dua hasil</h3><p class="small">Dapat ikan dan sayur daripada satu sistem.</p></div></div>
+    <div class="reveal" data-reveal style="min-height:250px"><div class="cover">🏙️ Kelebihan 4</div><div class="ans"><h3 class="c-wa">Jimat ruang</h3><p class="small">Boleh dibina di rumah, sekolah atau bandar.</p></div></div>
+    <div class="reveal" data-reveal style="min-height:250px"><div class="cover">🌿 Kelebihan 5</div><div class="ans"><h3 class="c-le">Tiada tanah</h3><p class="small">Kurang rumpai dan kerja menggembur tanah.</p></div></div>
+    <div class="reveal" data-reveal style="min-height:250px"><div class="cover">🌍 Kelebihan 6</div><div class="ans"><h3 class="c-fi">Mesra alam</h3><p class="small">Kurang sisa air kotor dibuang ke longkang.</p></div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>DSKP 2.5.2: murid menjelaskan kelebihan reka bentuk akuaponik. Enam kelebihan ini ialah contoh guru.<br><b>Cabaran:</b> minta setiap kumpulan pilih satu kelebihan dan terangkan kaitannya dengan kitaran (slaid 5).<br>TP2: menerangkan kelebihan reka bentuk sistem akuaponik.</div></aside>
+</section>
+
+<!-- ============ SLAID 8: KOMPONEN (HOTSPOT) ============ -->
+<section class="slide" data-sec="A · Mengenali akuaponik">
+  <span class="tag in">SP 2.5.3</span>
+  <h2 class="in" style="margin-bottom:24px">Kenali komponen sistem akuaponik</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="in" style="position:relative;width:1000px;height:600px">
+      <svg viewBox="0 0 1040 640" width="1000" height="615" style="border:4px solid var(--ink);border-radius:32px;background:#fff">
+        <g stroke="#0B3140" stroke-width="8"><line x1="470" y1="250" x2="470" y2="600"/><line x1="960" y1="250" x2="960" y2="600"/></g>
+        <rect x="440" y="170" width="550" height="90" rx="18" fill="#C9A27A" stroke="#0B3140" stroke-width="7"/>
+        <g fill="#9C8068"><circle cx="480" cy="235" r="10"/><circle cx="530" cy="242" r="9"/><circle cx="590" cy="232" r="11"/><circle cx="660" cy="240" r="10"/><circle cx="730" cy="234" r="9"/><circle cx="800" cy="242" r="11"/><circle cx="870" cy="233" r="10"/><circle cx="940" cy="240" r="9"/></g>
+        <g fill="#3FA34D" stroke="#0B3140" stroke-width="6"><path d="M560 172c-12-60 18-95 40-102 8 42-4 82-40 102z"/><path d="M700 172c-14-70 22-110 48-116 10 50-8 96-48 116z"/><path d="M850 172c-12-60 20-92 42-100 8 42-6 80-42 100z"/></g>
+        <path d="M330 520 H400 V120 H600 V170" fill="none" stroke="#0B3140" stroke-width="26" stroke-linejoin="round"/><path d="M330 520 H400 V120 H600 V170" fill="none" stroke="#8B6A3E" stroke-width="12" stroke-linejoin="round"/>
+        <path d="M940 260 V300 H1010 V620 H120 V560" fill="none" stroke="#0B3140" stroke-width="26" stroke-linejoin="round"/><path d="M940 260 V300 H1010 V620 H120 V560" fill="none" stroke="#1E88C7" stroke-width="12" stroke-linejoin="round"/>
+        <rect x="40" y="380" width="380" height="190" rx="22" fill="#1E88C7" stroke="#0B3140" stroke-width="7"/>
+        <path d="M80 460c26-26 70-26 88 0-18 26-62 26-88 0z" fill="#FF7A29" stroke="#0B3140" stroke-width="5"/><path d="M80 460l-26-18v36z" fill="#FF7A29" stroke="#0B3140" stroke-width="5"/>
+        <rect x="300" y="490" width="70" height="60" rx="12" fill="#0B3140"/><text x="335" y="530" fill="#FFD24A" font-size="26" font-family="Fredoka, sans-serif" text-anchor="middle">PAM</text>
+      </svg>
+      <div class="hot" data-hot="0" style="left:170px;top:470px">1</div>
+      <div class="hot" data-hot="1" style="left:290px;top:420px">2</div>
+      <div class="hot" data-hot="2" style="left:350px;top:230px">3</div>
+      <div class="hot" data-hot="3" style="left:500px;top:150px">4</div>
+      <div class="hot" data-hot="4" style="left:760px;top:240px">5</div>
+      <div class="hot" data-hot="5" style="left:930px;top:400px">6</div>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card" data-hotinfo style="min-height:400px"><h3 style="margin-bottom:14px">🔍 Komponen</h3><p>Klik bulatan oren untuk kenali setiap komponen dan fungsinya.</p></div>
+      <p class="pill" data-hotcount>0 / 6 komponen dikenal pasti</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>DSKP 2.5.3: mengenal pasti komponen akuaponik. Nota DSKP menekankan <b>pam ialah komponen utama</b>.<br>Senarai komponen dan fungsi ialah contoh guru berdasarkan sistem bekas media (media bed). Minta murid salin jadual komponen–fungsi.</div></aside>
+</section>
+
+<!-- ============ SLAID 9: PADANAN ============ -->
+<section class="slide" data-sec="A · Mengenali akuaponik">
+  <span class="tag in">Aktiviti · Padankan</span>
+  <h2 class="in" style="max-width:1300px">Klik komponen, kemudian klik fungsinya.</h2>
+  <div class="match in" data-match>
+    <svg class="mline"></svg>
+    <div class="m-item" data-l="1"><span class="emo">⚙️</span>Pam</div><div class="m-item" data-r="3">Tempat ikan hidup dan menghasilkan najis</div>
+    <div class="m-item" data-l="2"><span class="emo">🪨</span>Media tanaman</div><div class="m-item" data-r="1">Menolak air dari tangki ke bekas tanaman</div>
+    <div class="m-item" data-l="3"><span class="emo">🐟</span>Tangki ikan</div><div class="m-item" data-r="4">Mengalirkan air bersih kembali ke tangki</div>
+    <div class="m-item" data-l="4"><span class="emo">🔁</span>Paip air balik</div><div class="m-item" data-r="2">Menyokong akar dan menjadi rumah bakteria</div>
+  </div>
+  <p class="fb" data-matchfb style="text-align:center"></p>
+  <div class="row" style="position:absolute;right:120px;top:96px"><button class="btn ghost" data-matchreset>↺ Cuba lagi</button></div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Selepas setiap padanan, minta murid sebut ayat: "[Komponen] berfungsi untuk …".</div></aside>
+</section>
+
+<!-- ============ SLAID 10: PAM ROSAK ============ -->
+<section class="slide" data-sec="A · Mengenali akuaponik">
+  <span class="tag in">Fikir lebih dalam</span>
+  <h2 class="in">⚠️ Pam rosak dan berhenti. Apa akan berlaku pada sistem?</h2>
+  <div class="opts in" data-q='{"a":1,"why":["❌ Ikan tidak membesar lebih cepat. Air yang makin kotor boleh menjejaskan ikan.","✅ Tepat! Air tidak sampai ke tumbuhan, dan najis berkumpul dalam tangki. Inilah sebab pam ialah komponen utama.","❌ Sistem bergantung pada aliran air. Tanpa pam, kitaran berhenti.","❌ Tumbuhan perlukan air bernutrien daripada tangki. Tanpa pam, tumbuhan kekurangan air."]}' style="grid-template-columns:1fr">
+    <button class="opt"><b>A</b>Ikan membesar lebih cepat kerana air tenang</button>
+    <button class="opt"><b>B</b>Tumbuhan tidak dapat air bernutrien dan air tangki makin kotor</button>
+    <button class="opt"><b>C</b>Tiada apa berlaku kerana sistem masih penuh air</button>
+    <button class="opt"><b>D</b>Tumbuhan tumbuh lebih subur kerana tidak diganggu</button>
+  </div>
+  <p class="fb in" data-qfb></p>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Kaitkan dengan nota DSKP: <b>pam merupakan komponen utama dalam akuaponik</b>.<br>Soalan susulan: "Bagaimana kita boleh elakkan sistem gagal jika pam rosak?" (cth: pam simpanan, pemeriksaan berkala).</div></aside>
+</section>
+
+<!-- ============ SLAID 11: JENIS SISTEM ============ -->
+<section class="slide" data-sec="A · Mengenali akuaponik">
+  <span class="tag in">Bandingkan sistem</span>
+  <h2 class="in" style="margin-bottom:26px">Tiga model sistem akuaponik. Klik kad untuk lihat ciri.</h2>
+  <div class="row in" style="height:520px;gap:30px">
+    <div class="flip" style="flex:1;height:100%"><div class="inner">
+      <div class="face" style="background:#B98B5E;color:#fff;align-items:center;text-align:center"><svg viewBox="0 0 240 150" width="300"><rect x="10" y="40" width="220" height="70" rx="12" fill="#C9A27A" stroke="#0B3140" stroke-width="6"/><g fill="#9C8068"><circle cx="40" cy="85" r="10"/><circle cx="80" cy="90" r="10"/><circle cx="120" cy="84" r="10"/><circle cx="160" cy="90" r="10"/><circle cx="200" cy="85" r="10"/></g><g fill="#3FA34D" stroke="#0B3140" stroke-width="4"><path d="M60 42c-8-30 10-45 22-50 4 22-2 40-22 50z"/><path d="M150 42c-8-30 10-45 22-50 4 22-2 40-22 50z"/></g></svg><h3 style="color:#fff">Bekas media<br><span style="font-size:30px">(media bed)</span></h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 style="margin-bottom:12px">Bekas media</h3><p class="small">Bekas diisi media seperti <b>kelikir</b>. Akar tumbuh dalam media. Mudah dibina, sesuai untuk sekolah.</p></div>
+    </div></div>
+    <div class="flip" style="flex:1;height:100%"><div class="inner">
+      <div class="face" style="background:var(--water);color:#fff;align-items:center;text-align:center"><svg viewBox="0 0 240 150" width="300"><rect x="10" y="70" width="220" height="40" rx="20" fill="#fff" stroke="#0B3140" stroke-width="6"/><path d="M20 98h200" stroke="#1E88C7" stroke-width="8"/><g fill="#3FA34D" stroke="#0B3140" stroke-width="4"><path d="M60 72c-8-30 10-45 22-50 4 22-2 40-22 50z"/><path d="M120 72c-8-30 10-45 22-50 4 22-2 40-22 50z"/><path d="M180 72c-8-30 10-45 22-50 4 22-2 40-22 50z"/></g></svg><h3 style="color:#fff">Saluran nipis<br><span style="font-size:30px">(NFT)</span></h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 style="margin-bottom:12px">Saluran nipis (NFT)</h3><p class="small">Lapisan air yang <b>nipis</b> mengalir dalam paip atau saluran. Akar menyentuh air. Jimat ruang, boleh disusun menegak.</p></div>
+    </div></div>
+    <div class="flip" style="flex:1;height:100%"><div class="inner">
+      <div class="face" style="background:var(--leaf);color:#fff;align-items:center;text-align:center"><svg viewBox="0 0 240 150" width="300"><rect x="10" y="60" width="220" height="80" rx="12" fill="#1E88C7" stroke="#0B3140" stroke-width="6"/><rect x="25" y="52" width="190" height="20" rx="6" fill="#fff" stroke="#0B3140" stroke-width="5"/><g fill="#3FA34D" stroke="#0B3140" stroke-width="4"><path d="M70 54c-8-30 10-45 22-50 4 22-2 40-22 50z"/><path d="M150 54c-8-30 10-45 22-50 4 22-2 40-22 50z"/></g><g stroke="#fff" stroke-width="3"><path d="M80 72v40M160 72v40"/></g></svg><h3 style="color:#fff">Rakit terapung<br><span style="font-size:30px">(DWC)</span></h3><span class="hint">klik ↻</span></div>
+      <div class="face back"><h3 style="margin-bottom:12px">Rakit terapung (DWC)</h3><p class="small">Tumbuhan diletak atas <b>rakit yang terapung</b>. Akar terendam terus dalam air. Sesuai untuk sayur berdaun.</p></div>
+    </div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Cadangan Aktiviti DSKP: sumbangsaran tentang model akuaponik dan <b>perbandingan sistem</b> yang boleh digunakan. Tiga model ini ialah contoh guru.<br>Minta murid bina jadual banding: ruang, kos, kesesuaian tanaman.</div></aside>
+</section>
+
+<!-- ============ SLAID 12: AKTIVITI KUMPULAN ============ -->
+<section class="slide" data-sec="A · Mengenali akuaponik">
+  <span class="tag in">Aktiviti kumpulan</span>
+  <h2 class="in" style="margin-bottom:28px">Sumbangsaran: teknologi dalam akuaponik</h2>
+  <div class="row" style="align-items:flex-start;gap:60px">
+    <div class="col in" style="flex:1">
+      <div class="card" style="padding:26px 34px"><p class="small">Bincang dan catat dalam peta minda:<br>① <b>ciri</b> sistem ② <b>komponen</b> yang digunakan<br>③ <b>kelebihan</b> ④ <b>proses</b> dalam kitaran akuaponik</p></div>
+      <div class="card" style="text-align:center;padding:24px">
+        <div class="timer" data-timer>10:00</div>
+        <div class="row" style="justify-content:center;gap:16px;margin-top:14px"><button class="btn ghost" data-t="300">5 min</button><button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="900">15 min</button><button class="btn dark" data-tgo>▶ / ❚❚</button></div>
+      </div>
+    </div>
+    <div class="col in" style="align-items:center;flex:none">
+      <div id="wheelWrap"><canvas id="wheel" width="560" height="560"></canvas></div>
+      <div class="row" style="gap:16px"><button class="btn" data-spin>🎯 Putar!</button><button class="btn ghost" data-editnames>✏️ Nama</button></div>
+      <div class="pill" data-winner style="min-width:380px;justify-content:center">Siapa bentang dulu?</div>
+    </div>
+  </div>
+  <div class="panel" id="namesPanel" style="right:120px;top:150px;width:620px;padding:28px">
+    <h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3>
+    <textarea rows="8" data-names></textarea>
+    <button class="btn" style="margin-top:16px" data-savenames>Simpan</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 30 minit</h4><div>Cadangan Aktiviti DSKP: mengumpul dan berbincang tentang teknologi akuaponik dari segi ciri, komponen, kelebihan dan proses kitaran.<br>Klik ✏️ Nama untuk masukkan nama kumpulan sebenar.</div></aside>
+</section>
+
+<!-- ============ SLAID 13: PEMBAHAGI B ============ -->
+<section class="slide divider" data-sec="B · Projek reka bentuk baharu">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">B</div>
+    <div class="col">
+      <span class="tag in">Bahagian B · Projek</span>
+      <h2 class="in">Reka Bentuk Baharu Sistem Akuaponik</h2>
+      <p class="in">SP 2.5.4 Lakar · SP 2.5.5 Analisis lakaran · SP 2.5.6 Bina model<br>SP 2.5.7 Nilai model · SP 2.5.8 Cadang penambahbaikan</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian B: cadangan 7 jam (projek). Hasil akhir: model reka bentuk baharu dan <b>laporan projek</b> (Cadangan Aktiviti DSKP).</div></aside>
+</section>
+
+<!-- ============ SLAID 14: LAKARAN BERMAKLUMAT ============ -->
+<section class="slide" data-sec="B · Projek reka bentuk baharu">
+  <span class="tag in">SP 2.5.4</span>
+  <h2 class="in" style="margin-bottom:24px">Apa yang menjadikan lakaran "bermaklumat"? Tandakan satu per satu.</h2>
+  <div class="row" style="gap:46px;align-items:flex-start">
+    <div class="in" style="width:1000px">
+      <svg viewBox="0 0 1000 600" width="1000" height="600" data-sketch style="background:#FFFEF7;border:4px solid var(--ink);border-radius:32px">
+        <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#D9EEF3" stroke-width="2"/></pattern>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1E88C7"/></marker></defs>
+        <rect width="1000" height="600" fill="url(#grid)" rx="30"/>
+        <g fill="none" stroke="#0B3140" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M120 360 L480 360 L480 520 L120 520 Z"/><path d="M118 362 L482 358"/>
+          <path d="M520 220 L880 220 L880 290 L520 290 Z"/><path d="M540 290 L540 520 M860 290 L860 520"/>
+          <path d="M420 480 L440 480 L440 180 L640 180 L640 220"/><path d="M840 290 L840 330 L900 330 L900 550 L160 550 L160 520"/>
+          <path d="M600 220 q-10-40 20-60 M700 220 q-10-50 20-70 M800 220 q-10-40 20-60"/>
+        </g>
+        <g class="ann" data-ann="0" font-family="Lexend, sans-serif" font-weight="600" font-size="24" fill="#0B3140">
+          <text x="170" y="440">Tangki ikan</text><text x="560" y="262">Bekas tanaman</text><text x="380" y="470" font-size="20">Pam</text><text x="560" y="140">Sayur</text>
+        </g>
+        <g class="ann" data-ann="1" font-family="Lexend, sans-serif" font-size="22" fill="#D8343F" stroke-width="3">
+          <path d="M120 395 v-20 M480 395 v-20 M120 385 H480" stroke="#D8343F"/><text x="260" y="376" stroke="none">60 cm</text>
+          <path d="M520 205 v-14 M880 205 v-14 M520 198 H880" stroke="#D8343F"/><text x="660" y="190" stroke="none">80 cm</text>
+          <path d="M95 360 h14 M95 520 h14 M102 360 V520" stroke="#D8343F"/><text x="20" y="450" stroke="none">40 cm</text>
+        </g>
+        <g class="ann" data-ann="2" font-family="Lexend, sans-serif" font-size="22" fill="#0E5A87">
+          <text x="140" y="500">Bahan: bekas plastik terpakai</text><text x="620" y="320">Media: kelikir</text><text x="460" y="170">Paip PVC</text>
+        </g>
+        <g class="ann" data-ann="3" stroke="#1E88C7" stroke-width="6" fill="none" marker-end="url(#ar)">
+          <path d="M455 400 V240"/><path d="M520 180 H600"/><path d="M900 420 V500"/><path d="M600 565 H330"/>
+        </g>
+        <g class="ann" data-ann="4" font-family="Fredoka, sans-serif" font-size="34" fill="#0B3140">
+          <text x="40" y="60">Akuaponik Mini Kelas 2 Bestari</text><text x="40" y="96" font-family="Lexend, sans-serif" font-size="22">Pereka: Kumpulan 3 · Pandangan hadapan</text>
+        </g>
+      </svg>
+    </div>
+    <div class="col in" style="flex:1;gap:16px" data-togs>
+      <button class="tog" data-t="0"><i></i>Label komponen</button>
+      <button class="tog" data-t="1"><i></i>Ukuran (dimensi)</button>
+      <button class="tog" data-t="2"><i></i>Bahan yang digunakan</button>
+      <button class="tog" data-t="3"><i></i>Arah aliran air</button>
+      <button class="tog" data-t="4"><i></i>Tajuk, nama &amp; pandangan</button>
+      <p class="fb" data-togfb style="margin-top:6px">0 / 5 maklumat</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>SP 2.5.4: melakar reka bentuk baharu sistem akuaponik <b>bermaklumat</b>. Lakaran dan ukuran di sini ialah contoh guru.<br>TP3: membuat lakaran reka bentuk baharu sistem akuaponik.</div></aside>
+</section>
+
+<!-- ============ SLAID 15: ANALISIS (IMBANGAN) ============ -->
+<section class="slide" data-sec="B · Projek reka bentuk baharu">
+  <span class="tag in">SP 2.5.5 · Analisis</span>
+  <h2 class="in" style="margin-bottom:24px">Analisis reka bentuk: adakah ikan dan tanaman seimbang?</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="card in" style="width:960px;padding:24px">
+      <svg viewBox="0 0 900 360" width="900" height="360" data-bal>
+        <rect x="20" y="20" width="400" height="320" rx="24" fill="#1E88C7" stroke="#0B3140" stroke-width="6" data-baltank style="transition:fill .6s"/>
+        <g data-fishes></g>
+        <rect x="480" y="200" width="400" height="140" rx="24" fill="#C9A27A" stroke="#0B3140" stroke-width="6"/>
+        <g data-plantsb></g>
+      </svg>
+      <div class="row" style="gap:40px;margin-top:16px">
+        <div style="flex:1"><p class="small" style="font-weight:600">🐟 Bilangan ikan</p><input type="range" min="1" max="10" value="5" data-fishr></div>
+        <div style="flex:1"><p class="small" style="font-weight:600">🌱 Kawasan tanaman</p><input type="range" min="1" max="10" value="5" data-plantr></div>
+      </div>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card" data-balmsg style="min-height:330px"></div>
+      <p class="small" style="color:var(--ink2)">Gerakkan kedua-dua gelangsar dan perhatikan kesannya.</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>SP 2.5.5: menganalisis lakaran reka bentuk baharu. Simulasi ini menunjukkan secara kualitatif (tanpa angka sebenar) bahawa bilangan ikan dan saiz kawasan tanaman perlu seimbang.<br><b>Soalan:</b> "Jika kumpulan kamu mahu tanam lebih banyak sayur, apa perlu diubah?"</div></aside>
+</section>
+
+<!-- ============ SLAID 16: BINA & NILAI MODEL ============ -->
+<section class="slide" data-sec="B · Projek reka bentuk baharu">
+  <span class="tag in">SP 2.5.6 &amp; 2.5.7</span>
+  <h2 class="in" style="margin-bottom:22px;font-size:64px;max-width:1700px">Bina model, uji, kemudian nilai dengan senarai semak ini.</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="col in" style="flex:1.4;gap:10px" data-rubric>
+      <button class="tog"><i></i>Pam berfungsi, air mengalir tanpa henti</button>
+      <button class="tog"><i></i>Tiada kebocoran pada paip dan sambungan</button>
+      <button class="tog"><i></i>Air kembali ke tangki dengan lancar</button>
+      <button class="tog"><i></i>Tumbuhan kekal segar selepas beberapa hari</button>
+      <button class="tog"><i></i>Ikan aktif dan sihat</button>
+      <button class="tog"><i></i>Kemas, stabil dan menarik (estetik)</button>
+      <button class="tog"><i></i>Guna bahan terpakai / kitar semula</button>
+    </div>
+    <div class="col in" style="flex:1;align-items:center">
+      <svg viewBox="0 0 300 300" width="380" height="380"><circle cx="150" cy="150" r="120" fill="none" stroke="#D9EEF3" stroke-width="34"/><circle data-ring cx="150" cy="150" r="120" fill="none" stroke="#3FA34D" stroke-width="34" stroke-linecap="round" stroke-dasharray="0 754" opacity="0" transform="rotate(-90 150 150)" style="transition:stroke-dasharray .5s"/><text data-ringtxt x="150" y="168" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="64" fill="#0B3140">0/7</text></svg>
+      <div class="card" data-rubfb style="text-align:center;padding:24px 30px;width:100%"><p class="small">Tandakan kriteria yang dicapai oleh model kumpulan kamu.</p></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 2 waktu projek + 20 minit penilaian</h4><div>SP 2.5.6 membina model; SP 2.5.7 menilai model. Kriteria ini ialah contoh guru dan boleh diubah.<br>TP4: menganalisis model selepas <b>pengujian</b>. TP5: justifikasi berdasarkan <b>elemen dan prinsip reka bentuk</b>. TP6: membina model reka bentuk baharu.</div></aside>
+</section>
+
+<!-- ============ SLAID 17: PENAMBAHBAIKAN ============ -->
+<section class="slide" data-sec="B · Projek reka bentuk baharu">
+  <span class="tag in">SP 2.5.8</span>
+  <h2 class="in" style="margin-bottom:24px;max-width:1260px">Cadangan mana yang menjadikan sistem lebih efisien?</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:24px">
+      <div class="chip" data-ans="y">☀️ Pam dikuasakan panel solar</div>
+      <div class="chip" data-ans="n">🐟 Masukkan ikan sebanyak mungkin</div>
+      <div class="chip" data-ans="y">⏱️ Pemasa automatik untuk pam</div>
+      <div class="chip" data-ans="n">🪣 Bekas tanaman tanpa lubang saliran</div>
+      <div class="chip" data-ans="y">🪜 Rak bertingkat untuk jimat ruang</div>
+      <div class="chip" data-ans="n">🌀 Paip dibuat panjang berliku-liku tanpa sebab</div>
+    </div>
+    <div class="row">
+      <div class="bin" data-bin="y" style="border-color:var(--leaf)"><h3 class="c-le">✅ Lebih efisien</h3></div>
+      <div class="bin" data-bin="n" style="border-color:var(--red)"><h3 class="c-red">❌ Kurang efisien</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:96px;gap:20px;align-items:center"><span class="pill" data-score>0 / 6 ✅</span><button class="btn ghost" data-reset>↺ Cuba lagi</button></div>
+  <aside class="nota"><h4>Nota Guru · 15 minit</h4><div>SP 2.5.8: mencadangkan penambahbaikan reka bentuk yang lebih efisien. Cadangan di sini ialah contoh guru.<br>Akhiri projek dengan <b>laporan projek</b> (Cadangan Aktiviti DSKP): lakaran, gambar model, keputusan pengujian, cadangan penambahbaikan.</div></aside>
+</section>
+
+<!-- ============ SLAID 18: KUIZ ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Kuiz akhir</span>
+  <div data-quiz class="in">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1 / 5</span><span class="pill" data-qscore>Markah: 0</span></div>
+    <h2 data-qtext style="font-size:60px;min-height:150px"></h2>
+    <div class="opts" data-qopts></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf style="flex:1"></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Boleh dijawab secara kelas (angkat tangan A/B/C/D) atau individu.</div></aside>
+</section>
+
+<!-- ============ SLAID 19: RUMUSAN ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Rumusan</span>
+  <h2 class="in" style="margin-bottom:10px">Peta konsep 2.5</h2>
+  <div class="cm in" data-cm><svg width="1680" height="700" style="position:absolute;inset:0" data-cmlines></svg></div>
+  <button class="btn" data-cmbtn style="position:absolute;right:120px;top:96px">Tambah ▶</button>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tekan "Tambah ▶" dan minta murid teka nod seterusnya.</div></aside>
+</section>
+
+<!-- ============ SLAID 20: REFLEKSI ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Refleksi</span>
+  <h2 class="in">Hari ini saya belajar…</h2>
+  <div class="card in" style="margin-bottom:40px"><p class="big" style="color:var(--ink2)">"…akuaponik menggabungkan ikan dan tanaman, pam ialah komponen utama, dan reka bentuk boleh terus ditambah baik."</p></div>
+  <p class="in" style="font-weight:600;margin-bottom:20px">Sejauh mana kamu faham topik ini?</p>
+  <div class="row in" data-rate style="gap:30px">
+    <button class="btn ghost" style="font-size:80px;padding:10px 40px">😕</button><button class="btn ghost" style="font-size:80px;padding:10px 40px">🙂</button><button class="btn ghost" style="font-size:80px;padding:10px 40px">😃</button><button class="btn ghost" style="font-size:80px;padding:10px 40px">🤩</button>
+  </div>
+  <p class="fb in" data-ratefb></p>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div><b>Standard Prestasi 2.5:</b><ol><li>TP1 Menyatakan maksud reka bentuk sistem akuaponik</li><li>TP2 Menerangkan kelebihan reka bentuk sistem akuaponik</li><li>TP3 Membuat lakaran reka bentuk baharu sistem akuaponik</li><li>TP4 Menganalisis model reka bentuk baharu selepas pengujian dibuat</li><li>TP5 Memberi justifikasi model berdasarkan elemen dan prinsip reka bentuk</li><li>TP6 Membina model reka bentuk baharu sistem akuaponik</li></ol></div></aside>
+</section>
+
+<!-- ============ BAR KAWALAN ============ -->
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid">☰</button>
+  <button class="ctl main" id="bPrev" title="Sebelum">◀</button>
+  <span id="count">1/20</span>
+  <button class="ctl main" id="bNext" title="Seterusnya">▶</button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)">📝</button>
+  <button class="ctl" id="bSound" title="Bunyi">🔊</button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini">↺</button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)">⛶</button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+
+</div></div>
+
+<script>
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+
+/* === BUNYI (WEB AUDIO) === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊'};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()}catch(e){}}
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.m-item,.hot,input,textarea,.sim,canvas,.panel,.opt';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=original[cur];initSlide(slides[cur])};
+
+/* === KLIK UNTUK DEDAH & KAD IMBAS === */
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}})}
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'))}
+
+/* === SERET & LEPAS (Pointer Events) === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} ✅`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width}px;height:${r.height}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} 🎉 Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;let left=parseInt(el.textContent)*60,run=null;
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cols=['#1E88C7','#3FA34D','#FFD24A','#FF7A29','#0E5A87','#7BC67E'];x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length];x.fill();x.lineWidth=6;x.strokeStyle='#0B3140';x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=(i%cols.length===2||i%cols.length===5)?'#0B3140':'#fff';x.font='600 '+(n>10?20:28)+'px Lexend, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n),seg=360/n;
+    rot=rot-(rot%360)+360*6+(360-(pick*seg+seg/2));c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent='🎉 '+names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === PADANAN === */
+function initMatch(root){const m=root.querySelector('[data-match]');if(!m)return;const svg=m.querySelector('.mline'),fb=root.querySelector('[data-matchfb]');let sel=null,done=0;
+  const names={1:'Pam',2:'Media tanaman',3:'Tangki ikan',4:'Paip air balik'};
+  m.querySelectorAll('[data-l]').forEach(l=>l.onclick=()=>{if(l.classList.contains('done'))return;m.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel'));l.classList.add('sel');sel=l});
+  m.querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{if(!sel||r.classList.contains('done'))return;
+    if(sel.dataset.l===r.dataset.r){sel.classList.remove('sel');sel.classList.add('done');r.classList.add('done');beep(true);done++;
+      const mr=m.getBoundingClientRect(),a=sel.getBoundingClientRect(),b=r.getBoundingClientRect(),s=stage._s;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${(a.right-mr.left)/s}" y1="${(a.top+a.height/2-mr.top)/s}" x2="${(b.left-mr.left)/s}" y2="${(b.top+b.height/2-mr.top)/s}" stroke="#2E8B3E" stroke-width="8" stroke-linecap="round"/>`);
+      fb.innerHTML='✅ <b>'+names[r.dataset.r]+'</b>: '+r.textContent.toLowerCase()+(done===4?' · 🎉 Semua betul!':'');sel=null}
+    else{r.classList.add('shake');beep(false);setTimeout(()=>r.classList.remove('shake'),450);fb.innerHTML='❌ Cuba lagi. Fikir tentang <b>tugas</b> komponen itu.'}});
+  const rs=root.querySelector('[data-matchreset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click()}
+
+/* === HOTSPOT === */
+const hotData=[['🐟 Tangki ikan','Tempat ikan hidup. Najis ikan dalam air menjadi sumber nutrien.'],['⚙️ Pam','Komponen utama. Mengepam air dari tangki ke bekas tanaman.'],['🚰 Paip penghantar','Membawa air dari pam ke bekas tanaman.'],['🪴 Bekas tanaman','Tempat tumbuhan ditanam tanpa tanah.'],['🪨 Media tanaman','Contohnya kelikir. Menyokong akar dan menjadi tempat bakteria hidup.'],['🔁 Paip air balik','Mengalirkan air yang telah ditapis oleh tumbuhan kembali ke tangki.']];
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]'),seen=new Set();
+  root.querySelectorAll('[data-hot]').forEach(h=>h.onclick=()=>{const d=hotData[h.dataset.hot];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">Komponen ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${d[0]}</h3><p>${d[1]}</p>`;
+    cnt.textContent=`${seen.size} / 6 komponen dikenal pasti`+(seen.size===6?' 🎉':'')})}
+
+/* === SIMULASI KITARAN AKUAPONIK === */
+const simSteps=[['1 · Ikan','Ikan makan dan menghasilkan <b>najis</b>. Air tangki menjadi kotor.'],['2 · Pam','<b>Pam</b> menolak air kotor naik melalui paip ke bekas tanaman.'],['3 · Bakteria','<b>Bakteria</b> dalam media tanaman menukar najis kepada <b>nutrien</b>.'],['4 · Tumbuhan','Akar tumbuhan <b>menyerap nutrien</b>. Air menjadi lebih bersih.'],['5 · Air bersih','Air bersih mengalir semula ke tangki. <b>Kitaran berulang!</b> 🔁']];
+let simTimer=null;
+function initSim(root){const sim=root.querySelector('[data-sim]');if(!sim)return;let pump=true,q1=90,q2=90,k=-1;
+  const txt=root.querySelector('[data-simtext]'),m1=root.querySelector('[data-m1]'),m2=root.querySelector('[data-m2]'),pb=root.querySelector('[data-pump]'),plants=sim.querySelector('[data-plants]'),tank=sim.querySelector('[data-tank]'),waste=sim.querySelector('[data-waste]');
+  const render=()=>{m1.style.width=q1+'%';m1.style.background=q1>60?'var(--water)':q1>30?'var(--sun)':'var(--red)';m2.style.width=q2+'%';m2.style.background=q2>60?'var(--leaf)':q2>30?'var(--sun)':'var(--red)';
+    plants.style.transform=`scaleY(${.55+q2/200})`;plants.style.filter=q2<50?'saturate(.3) sepia(.6)':'';tank.style.fill=q1>60?'#1E88C7':q1>30?'#4E8A7A':'#6B6A3E';waste.style.opacity=(1.15-q1/100).toFixed(2)};
+  pb.onclick=()=>{pump=!pump;sim.classList.toggle('off',!pump);pb.classList.toggle('on',pump);pb.textContent=pump?'⚙️ Pam: HIDUP':'⛔ Pam: MATI';beep(pump);
+    txt.innerHTML=pump?'<p class="small">✅ Pam hidup semula. Air mengalir, nutrien sampai ke tumbuhan.</p>':'<p class="small">⛔ Pam mati! Air tidak mengalir. Perhatikan meter di bawah…</p>'};
+  root.querySelector('[data-simstep]').onclick=()=>{k=(k+1)%simSteps.length;sim.querySelectorAll('.stage-hl').forEach(h=>h.classList.toggle('on',+h.dataset.hl===k+1));txt.innerHTML=`<h3 style="margin-bottom:10px">${simSteps[k][0]}</h3><p class="small">${simSteps[k][1]}</p>`;beep(true)};
+  clearInterval(simTimer);simTimer=setInterval(()=>{if(pump){q1=Math.min(92,q1+6);q2=Math.min(92,q2+5)}else{q1=Math.max(8,q1-9);q2=Math.max(10,q2-7)}render()},1000);render()}
+
+/* === SOALAN PILIHAN TUNGGAL === */
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const cfg=JSON.parse(q.dataset.q),fb=root.querySelector('[data-qfb]');
+  q.querySelectorAll('.opt').forEach((o,i)=>o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(i===cfg.a?'right':'wrong');beep(i===cfg.a);fb.textContent=cfg.why[i]})})}
+
+/* === LAKARAN BERMAKLUMAT (TOGOL ANOTASI) === */
+function initSketch(root){const sk=root.querySelector('[data-sketch]');if(!sk)return;const fb=root.querySelector('[data-togfb]');
+  root.querySelectorAll('[data-togs] .tog').forEach(t=>t.onclick=()=>{t.classList.toggle('on');t.querySelector('i').textContent=t.classList.contains('on')?'✓':'';sk.querySelector(`[data-ann="${t.dataset.t}"]`).classList.toggle('on',t.classList.contains('on'));
+    const n=root.querySelectorAll('[data-togs] .tog.on').length;fb.innerHTML=n===5?'🎉 <b>Lakaran bermaklumat!</b> Semua maklumat penting ada.':`${n} / 5 maklumat`;beep(true)})}
+
+/* === IMBANGAN IKAN–TANAMAN === */
+function initBal(root){const svg=root.querySelector('[data-bal]');if(!svg)return;const fr=root.querySelector('[data-fishr]'),pr=root.querySelector('[data-plantr]'),msg=root.querySelector('[data-balmsg]'),F=svg.querySelector('[data-fishes]'),P=svg.querySelector('[data-plantsb]'),T=svg.querySelector('[data-baltank]');
+  const fish=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0c16-16 44-16 56 0-12 16-40 16-56 0z" fill="#FF7A29" stroke="#0B3140" stroke-width="4"/><path d="M0 0l-16-11v22z" fill="#FF7A29" stroke="#0B3140" stroke-width="4"/></g>`;
+  const plant=(x,s,ok)=>`<g transform="translate(${x} 200) scale(${s})"><path d="M0 0c-10-50 15-80 34-86 7 36-4 68-34 86z" fill="${ok?'#3FA34D':'#B5A642'}" stroke="#0B3140" stroke-width="4"/></g>`;
+  const upd=()=>{const f=+fr.value,p=+pr.value,r=f/p;let st;
+    if(r>1.6)st={t:'🟥 Terlalu banyak ikan',d:'Najis terlalu banyak untuk diserap oleh tumbuhan. Air menjadi kotor dan ikan boleh stres.',c:'#6B6A3E',ok:true};
+    else if(r<0.6)st={t:'🟨 Terlalu sedikit ikan',d:'Najis tidak mencukupi. Tumbuhan kekurangan nutrien dan daun menjadi kekuningan.',c:'#1E88C7',ok:false};
+    else st={t:'🟩 Seimbang',d:'Najis ikan cukup untuk tumbuhan, dan tumbuhan sempat membersihkan air. Reka bentuk yang baik!',c:'#1E88C7',ok:true};
+    T.style.fill=st.c;let fh='';for(let i=0;i<f;i++)fh+=fish(60+(i%3)*120,80+Math.floor(i/3)*64);F.innerHTML=fh;
+    let ph='';for(let i=0;i<p;i++)ph+=plant(500+i*38,st.ok?1:.8,st.ok);P.innerHTML=ph;
+    msg.innerHTML=`<h3 style="margin-bottom:14px">${st.t}</h3><p>${st.d}</p>`};
+  fr.oninput=upd;pr.oninput=upd;upd()}
+
+/* === RUBRIK PENILAIAN === */
+function initRubric(root){const rb=root.querySelector('[data-rubric]');if(!rb)return;const ring=root.querySelector('[data-ring]'),rt=root.querySelector('[data-ringtxt]'),fb=root.querySelector('[data-rubfb]'),all=rb.querySelectorAll('.tog');
+  all.forEach(t=>t.onclick=()=>{t.classList.toggle('on');t.querySelector('i').textContent=t.classList.contains('on')?'✓':'';const n=rb.querySelectorAll('.tog.on').length;
+    ring.setAttribute('stroke-dasharray',`${754*n/all.length} 754`);ring.setAttribute('opacity',n?1:0);rt.textContent=`${n}/${all.length}`;beep(true);
+    fb.innerHTML=n===all.length?'<p class="small">🏆 <b>Cemerlang!</b> Model sedia dibentangkan.</p>':n>=4?'<p class="small">👍 <b>Baik.</b> Tambah baik kriteria yang belum dicapai.</p>':'<p class="small">🔧 <b>Perlu penambahbaikan.</b> Uji semula model.</p>'})}
+
+/* === KUIZ AKHIR === */
+const quiz=[
+ {q:'Sistem akuaponik menggabungkan sistem…',o:['Akuakultur dan hidroponik','Akuakultur dan pertanian tanah','Hidroponik dan aeroponik','Penternakan lembu dan sayur'],a:0,w:'Akuaponik = akuakultur (ikan) + hidroponik (tanaman tanpa tanah).'},
+ {q:'Komponen utama dalam sistem akuaponik ialah…',o:['Pasu bunga','Pam','Lampu','Jaring ikan'],a:1,w:'DSKP: pam merupakan komponen utama dalam akuaponik.'},
+ {q:'Dalam kitaran akuaponik, najis ikan ditukar oleh bakteria menjadi…',o:['Racun untuk tumbuhan','Air sejuk','Nutrien untuk tumbuhan','Makanan ikan'],a:2,w:'Bakteria menukar najis kepada nutrien yang diserap tumbuhan.'},
+ {q:'Yang manakah kelebihan reka bentuk akuaponik?',o:['Perlu banyak baja kimia','Air perlu ditukar setiap hari','Hanya menghasilkan ikan','Air dikitar semula, jimat air'],a:3,w:'Air dikitar semula dalam sistem, jadi lebih jimat air.'},
+ {q:'Lakaran yang bermaklumat sepatutnya mempunyai…',o:['Label, ukuran dan bahan','Warna yang banyak sahaja','Gambar ikan yang besar','Tandatangan guru'],a:0,w:'Lakaran bermaklumat ada label komponen, ukuran, bahan dan arah aliran.'}];
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.innerHTML=(ok?'✅ ':'❌ ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-fi">${sc} / ${quiz.length}</span> ${sc===5?'🏆':sc>=3?'👍':'💪'}`;O.innerHTML='';F.textContent=sc===5?'Cemerlang! Kamu kuasai topik 2.5.':sc>=3?'Bagus! Ulang kaji bahagian yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='↺ Ulang kuiz';N.onclick=()=>initQuiz(root)}};show()}
+
+/* === PETA KONSEP === */
+const cmNodes=[[590,10,500,'Reka Bentuk Sistem Akuaponik',null,'var(--sun)'],[0,230,390,'Maksud',0],[430,230,390,'Kelebihan',0],[860,230,390,'Komponen',0],[1290,230,390,'Reka bentuk baharu',0],
+ [0,440,390,'Akuakultur + hidroponik',1],[430,440,390,'Jimat air · tiada baja kimia · dua hasil',2],[860,440,390,'Pam (utama) · tangki · bekas tanaman · media',3],[1290,440,390,'Lakar → analisis → bina → nilai → tambah baik',4]];
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');cm.querySelectorAll('.node').forEach(n=>n.remove());svg.innerHTML='';
+  const els=cmNodes.map(([x,y,w,t,p,bg])=>{const d=document.createElement('div');d.className='node';d.style.cssText=`left:${x}px;top:${y}px;width:${w}px`+(bg?`;background:${bg};font:700 38px var(--head)`:'');d.textContent=t;cm.appendChild(d);return d});
+  els[0].classList.add('on');let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=cmNodes[k][4];el.classList.add('on');
+    if(p!==null){const a=els[p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1E88C7" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✅'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa! Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba terangkan kitaran akuaponik kepada kawan.','Luar biasa! Kamu sedia membina sistem sendiri. 🚀'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background='var(--sun)';fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN === */
+function initSlide(s){[initReveal,initFlip,initDD,initTimer,initWheel,initMatch,initHot,initSim,initQ,initSketch,initBal,initRubric,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h0=parseInt(location.hash.slice(1));go(h0>0?h0-1:0);
+</script>
+</body>
+</html>

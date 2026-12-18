@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TnD T1 1.5: Pelaporan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+<style>
+/* === TOKEN REKA BENTUK: TEMA "FAIL LAPORAN" === */
+:root{
+  --paper:#FBF3E0; --paper2:#F1E2BC; --ink:#14284B; --ink2:#46526F;
+  --orange:#2B59A8; --blue:#2B59A8; --teal:#1C3F7C; --yellow:#FFD166; --red:#C8102E; --green:#2E8540;
+  --head:'Zilla Slab',Georgia,serif;
+  --body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+  --mono:'Courier Prime','Courier New',monospace;
+  --r:18px; --shadow:0 8px 0 rgba(20,40,75,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0f1a30;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+
+/* === PENTAS TETAP 1920x1080 (kertas manila bergaris) === */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background-color:var(--paper);overflow:hidden;
+  background-image:linear-gradient(90deg,transparent 70px,rgba(200,16,46,.22) 70px,rgba(200,16,46,.22) 73px,transparent 73px),repeating-linear-gradient(180deg,transparent 0,transparent 58px,rgba(43,89,168,.09) 58px,rgba(43,89,168,.09) 60px)}
+.slide{position:absolute;inset:0;padding:90px 120px 130px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease, transform .45s ease;transform:translateX(40px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .6s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{display:inline-block;font:700 28px var(--body);letter-spacing:.08em;text-transform:uppercase;background:var(--blue);color:#fff;padding:10px 34px 8px;border-radius:16px 16px 0 0;margin-bottom:22px;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+h1{font:700 120px/1.0 var(--head);letter-spacing:-.01em}
+h2{font:700 76px/1.05 var(--head);letter-spacing:-.005em;margin-bottom:36px;max-width:1600px}
+h3{font:700 44px/1.15 var(--head)}
+p,li{font-size:38px;line-height:1.4}
+.big{font-size:46px}.small{font-size:32px}
+.hl{background:linear-gradient(transparent 55%,var(--yellow) 55%);padding:0 6px}
+.c-or,.c-bl{color:var(--blue)}.c-te{color:var(--teal)}.c-red{color:var(--red)}.c-gr{color:var(--green)}
+.mono{font-family:var(--mono)}
+
+/* === KOMPONEN ASAS === */
+.card{background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:36px 40px;position:relative}
+.card.pin:before{content:"";position:absolute;top:-16px;left:50%;margin-left:-16px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b7f 0 25%,var(--red) 30%);border:4px solid var(--ink)}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:28px}
+.btn{font:700 34px var(--body);border:4px solid var(--ink);background:var(--yellow);color:var(--ink);border-radius:14px;padding:14px 36px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 30px var(--body);padding:10px 26px;border-radius:999px;border:3px solid var(--ink);background:#fff}
+.sticky{background:var(--yellow);border:none;box-shadow:6px 10px 0 rgba(20,40,75,.18);transform:rotate(-1.5deg)}
+.cop{pointer-events:none;display:inline-block;font:700 70px/1 var(--mono);color:var(--red);border:7px double var(--red);border-radius:12px;padding:10px 30px;letter-spacing:.12em;transform:rotate(-12deg);background:rgba(255,255,255,.55)}
+.cop.hide{opacity:0;transform:rotate(-12deg) scale(2.2);transition:all .35s cubic-bezier(.3,1.6,.5,1)}
+.cop.hide.on{opacity:.95;transform:rotate(-12deg) scale(1)}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:30px 36px;background:rgba(255,255,255,.6);cursor:pointer;min-height:120px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 34px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(-45deg,#fff,#fff 18px,var(--paper2) 18px,var(--paper2) 36px)}
+.reveal.open{border-style:solid;background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:26px 32px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+.flip .hint{position:absolute;right:24px;bottom:14px;font-size:24px;opacity:.75}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:20px;min-height:110px}
+.chip{font:700 31px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:14px 22px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:560px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.chip.ok{background:#DDF1E1;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:24px;min-height:330px;display:flex;flex-direction:column;gap:16px;transition:background .2s}
+.bin.over{background:rgba(255,209,102,.4)}
+.bin h3{display:flex;align-items:center;gap:14px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:64px;height:64px;border-radius:50%;background:var(--red);border:5px solid #fff;box-shadow:0 0 0 4px var(--ink);font:700 32px var(--head);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite;z-index:3}
+.hot.seen{background:var(--blue);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(200,16,46,.55)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 24px rgba(200,16,46,0)}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(200,16,46,0)}}
+
+/* === PILIHAN JAWAPAN === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{font:700 34px/1.3 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:16px;padding:20px 28px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center;color:var(--ink)}
+.opt b{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.opt.right{background:#DDF1E1;border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:#FBE0E4;border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.opt .why{display:none}
+.fb{font:700 34px var(--body);min-height:50px;margin-top:22px}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:18px;padding:0 40px;z-index:50}
+#bar .ctl{width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink)}
+#bar .ctl.main{width:84px;height:84px;background:var(--ink);color:#fff;font-size:38px}
+#prog{flex:1;height:14px;background:rgba(20,40,75,.12);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--body);min-width:110px;text-align:center}
+.secLabel{font:700 26px var(--body);color:var(--ink2);min-width:330px}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:760px;max-height:820px;overflow:auto;padding:28px}
+#menu button{display:block;width:100%;text-align:left;font:700 28px var(--body);border:none;background:none;padding:12px 16px;border-radius:12px;color:var(--ink)}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:760px;padding:32px 36px;background:#FFF8DF}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:28px;line-height:1.45}
+#notes li{font-size:28px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA & RODA === */
+.timer{font:700 170px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+#wheelWrap{position:relative;width:440px;height:440px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--red)}
+#wheel{width:440px;height:440px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:700 28px var(--body);border:3px solid var(--ink);border-radius:14px;padding:16px;width:100%;resize:none}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:640px}
+.node{position:absolute;padding:18px 24px;border:4px solid var(--ink);border-radius:16px;background:#fff;font:700 31px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.on{opacity:1;transform:none}
+body.editing .node{opacity:1;transform:none}
+
+/* === SEBELUM / SELEPAS === */
+.ba{position:relative;width:860px;height:600px;border:4px solid var(--ink);border-radius:var(--r);overflow:hidden;background:#fff;touch-action:none}
+.ba .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.ba .handle{position:absolute;top:0;bottom:0;left:50%;width:8px;margin-left:-4px;background:var(--ink);cursor:ew-resize;z-index:4}
+.ba .handle:after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:var(--yellow);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:36px}
+.ba .lab{position:absolute;bottom:18px;font:700 28px var(--body);background:var(--ink);color:#fff;padding:6px 18px;border-radius:999px;z-index:3}
+
+/* === PEMBAHAGI (fail biru) === */
+.slide.divider{background-color:var(--blue);color:#fff;background-image:repeating-linear-gradient(180deg,transparent 0,transparent 58px,rgba(255,255,255,.07) 58px,rgba(255,255,255,.07) 60px)}
+.slide.divider:before{content:"";position:absolute;left:120px;top:0;width:520px;height:70px;background:#244C91;border-radius:0 0 26px 26px}
+.divider .num{font:700 300px/0.8 var(--head);color:var(--yellow)}
+.divider h2{color:#fff;font-size:100px}
+.divider p{color:#DCE6F8}
+
+/* === DOKUMEN CONTOH (hotspot) === */
+.doc{position:relative;width:820px;height:690px;background:#fff;border:4px solid var(--ink);border-radius:6px;box-shadow:12px 12px 0 rgba(20,40,75,.15);padding:22px 70px 18px 32px;font-size:21px;line-height:1.3}
+.doc .dt{font:700 24px var(--head);text-align:center;border-bottom:3px solid var(--ink);padding-bottom:8px;margin-bottom:8px}
+.doc .ds{position:relative;padding:5px 0;border-bottom:1px dashed #C9CFDB}
+.doc .ds b{display:block;font-size:20px;color:var(--blue);letter-spacing:.04em}
+.doc .ds span{display:block;color:#3b4560}
+.doc .hot{right:-58px;top:50%;margin-top:-32px;width:56px;height:56px;font-size:28px}
+
+/* === KALKULATOR KOS === */
+.kos{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:4px solid var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.kos th{background:var(--blue);color:#fff;font:700 30px var(--body);padding:16px 18px;text-align:left}
+.kos td{font-size:34px;padding:14px 18px;border-top:3px solid #E2E6EF}
+.kos tfoot td{background:var(--paper2);font-weight:700}
+.qbtn{width:56px;height:56px;border-radius:12px;border:3px solid var(--ink);background:var(--yellow);font:700 34px var(--body);box-shadow:0 4px 0 var(--ink)}
+.qty{display:inline-block;min-width:60px;text-align:center;font:700 38px var(--mono)}
+
+/* === SUSUN LAPORAN (simulasi baharu) === */
+.susun{display:flex;gap:36px;align-items:flex-start}
+.tray{width:500px;display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;min-height:640px;background:rgba(255,255,255,.5);border:4px dashed var(--ink2);border-radius:var(--r);padding:16px}
+.tray .chip{font-size:28px;padding:8px 16px;box-shadow:0 4px 0 var(--ink)}
+.chip.picked{background:var(--yellow)}
+.frame{width:560px;display:flex;flex-direction:column;gap:5px;background:var(--blue);border-radius:10px 22px 22px 22px;padding:16px;position:relative}
+.frame:before{content:"KERANGKA LAPORAN";position:absolute;top:-44px;left:0;background:var(--blue);color:#fff;font:700 22px var(--body);letter-spacing:.1em;padding:8px 26px;border-radius:14px 14px 0 0}
+.slot{display:flex;align-items:center;gap:12px;min-height:51px;background:#F4F7FD;border:3px dashed #9DB3DC;border-radius:10px;padding:2px 8px;transition:background .2s}
+.slot .no{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;font:700 22px var(--mono);display:flex;align-items:center;justify-content:center}
+.slot.over{background:#FFF1C9;border-color:var(--yellow)}
+.slot.full{border-style:solid;border-color:var(--green);background:#DDF1E1}
+.slot .chip{box-shadow:none;border:none;background:none;padding:0;font-size:27px;cursor:default}
+.pv{flex:1;height:656px;position:relative;background:#fff;border:4px solid var(--ink);border-radius:6px;box-shadow:12px 12px 0 rgba(20,40,75,.15);padding:18px 22px;overflow:hidden}
+.pv .pt{font:700 21px var(--head);text-align:center;border-bottom:3px solid var(--ink);padding-bottom:6px;margin-bottom:6px}
+.pvl{opacity:.12;filter:grayscale(1);transition:opacity .4s;padding:3px 0;font-size:18px;line-height:1.25}
+.pvl b{display:block;color:var(--blue);font-size:18px;letter-spacing:.05em}
+.pvl.on{opacity:1;filter:none;animation:rise .5s}
+body.editing .pvl{opacity:1;filter:none}
+.pv .cop{position:absolute;right:20px;bottom:40px;font-size:60px}
+
+/* === SENARAI SEMAK === */
+.cklist{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px}
+.ck{cursor:pointer;user-select:none;display:flex;align-items:center;gap:18px;font:700 31px/1.2 var(--body);text-align:left;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:12px 18px;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+.ck:before{content:"";flex:none;width:40px;height:40px;border:4px solid var(--ink);border-radius:8px;background:#fff}
+.ck.on{background:#DDF1E1}
+.ck.on:before{content:"✓";display:flex;align-items:center;justify-content:center;font:700 34px var(--body);color:#fff;background:var(--green);border-color:var(--green)}
+
+/* === INFOGRAFIK TAB FAIL === */
+.itabs{display:flex;gap:10px;padding-left:20px}
+.itab{font:700 30px var(--body);border:4px solid var(--ink);border-bottom:none;border-radius:18px 18px 0 0;padding:14px 28px;background:#E3E8F2;color:var(--ink2)}
+.itab.open{background:#fff;color:var(--ink)}
+.itab.cur{background:var(--blue);color:#fff}
+.itab.lock{opacity:.45;cursor:not-allowed}
+.iwrap{position:relative;height:560px;background:#fff;border:4px solid var(--ink);border-radius:0 var(--r) var(--r) var(--r);box-shadow:var(--shadow);padding:36px 44px}
+.ipanel{display:none}
+.ihint{font-size:36px;color:var(--ink2);text-align:center;margin-top:200px}
+.iwrap:has(.ipanel.on) .ihint{display:none}
+body.editing .ihint{display:none}
+.ipanel.on{display:flex;gap:40px;align-items:flex-start;animation:rise .5s}
+.ipanel ul{list-style:none}
+.ipanel li{font-size:35px;margin-bottom:16px;padding-left:52px;position:relative}
+.ipanel li:before{content:"▸";position:absolute;left:8px;color:var(--red);font-weight:700}
+.ipanel .bignum{flex:none;font:700 150px/0.9 var(--head);color:var(--blue)}
+body.editing .iwrap{overflow:auto}body.editing .ipanel{display:flex;margin-bottom:30px}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ============ SLAID 1: TAJUK ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <div class="row" style="height:100%;align-items:center">
+    <div class="col" style="flex:1.2">
+      <span class="tag in">TnD · Tingkatan 1 · Projek 1.0 Penyiasat Muda</span>
+      <h1 class="in">1.5 <span class="c-bl">Pelaporan</span></h1>
+      <p class="in big" style="font-family:var(--head);font-weight:700;color:var(--ink2)">Laporan kerja baik pulih</p>
+      <div class="card pin in" style="margin-top:14px;padding:30px 36px">
+        <p class="small" style="font-weight:700;margin-bottom:8px">Hari ini saya akan dapat:</p>
+        <p class="small">① menyusun <b>kandungan</b> laporan kerja baik pulih<br>② menghasilkan laporan guna <b>aplikasi pemprosesan kata</b><br>③ memuat naik laporan ke <b>storan awan</b></p>
+      </div>
+    </div>
+    <div style="flex:.8;display:flex;justify-content:center">
+      <svg viewBox="0 0 640 640" width="640" class="in" aria-hidden="true">
+        <path d="M40 120Q40 92 68 92H250Q262 92 270 102L296 132H572Q600 132 600 160V560Q600 590 572 590H68Q40 590 40 560Z" fill="#2B59A8" stroke="#14284B" stroke-width="8"/>
+        <g transform="rotate(-5 320 280)">
+          <path d="M116.0 60.0H514.0A6.0 6.0 0 0 1 520.0 66.0V494.0A6.0 6.0 0 0 1 514.0 500.0H116.0A6.0 6.0 0 0 1 110.0 494.0V66.0A6.0 6.0 0 0 1 116.0 60.0Z" fill="#fff" stroke="#14284B" stroke-width="6"/>
+          <path d="M154.0 96.0H476.0A4.0 4.0 0 0 1 480.0 100.0V118.0A4.0 4.0 0 0 1 476.0 122.0H154.0A4.0 4.0 0 0 1 150.0 118.0V100.0A4.0 4.0 0 0 1 154.0 96.0Z" fill="#14284B"/>
+          <g fill="#C9CFDB"><path d="M154.0 150.0H446.0A4.0 4.0 0 0 1 450.0 154.0V160.0A4.0 4.0 0 0 1 446.0 164.0H154.0A4.0 4.0 0 0 1 150.0 160.0V154.0A4.0 4.0 0 0 1 154.0 150.0Z" /><path d="M154.0 178.0H396.0A4.0 4.0 0 0 1 400.0 182.0V188.0A4.0 4.0 0 0 1 396.0 192.0H154.0A4.0 4.0 0 0 1 150.0 188.0V182.0A4.0 4.0 0 0 1 154.0 178.0Z" /><path d="M154.0 222.0H466.0A4.0 4.0 0 0 1 470.0 226.0V232.0A4.0 4.0 0 0 1 466.0 236.0H154.0A4.0 4.0 0 0 1 150.0 232.0V226.0A4.0 4.0 0 0 1 154.0 222.0Z" /><path d="M154.0 250.0H416.0A4.0 4.0 0 0 1 420.0 254.0V260.0A4.0 4.0 0 0 1 416.0 264.0H154.0A4.0 4.0 0 0 1 150.0 260.0V254.0A4.0 4.0 0 0 1 154.0 250.0Z" /></g>
+          <g fill="#2B59A8"><path d="M153.0 206.0H267.0A3.0 3.0 0 0 1 270.0 209.0V213.0A3.0 3.0 0 0 1 267.0 216.0H153.0A3.0 3.0 0 0 1 150.0 213.0V209.0A3.0 3.0 0 0 1 153.0 206.0Z" /></g>
+        </g>
+        <path d="M30 262H610L588 590H52Z" fill="#4A78C8" stroke="#14284B" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M208.0 330.0H432.0A8.0 8.0 0 0 1 440.0 338.0V400.0A8.0 8.0 0 0 1 432.0 408.0H208.0A8.0 8.0 0 0 1 200.0 400.0V338.0A8.0 8.0 0 0 1 208.0 330.0Z" fill="#FBF3E0" stroke="#14284B" stroke-width="6"/>
+        <text x="320" y="382" text-anchor="middle" font-family="Zilla Slab, Georgia, serif" font-weight="700" font-size="40" fill="#14284B">LAPORAN</text>
+        <g transform="rotate(-14 470 490)"><path d="M360.0 445.0H580.0A10.0 10.0 0 0 1 590.0 455.0V531.0A10.0 10.0 0 0 1 580.0 541.0H360.0A10.0 10.0 0 0 1 350.0 531.0V455.0A10.0 10.0 0 0 1 360.0 445.0Z" fill="none" stroke="#C8102E" stroke-width="7"/><path d="M368.0 457.0H572.0A6.0 6.0 0 0 1 578.0 463.0V523.0A6.0 6.0 0 0 1 572.0 529.0H368.0A6.0 6.0 0 0 1 362.0 523.0V463.0A6.0 6.0 0 0 1 368.0 457.0Z" fill="none" stroke="#C8102E" stroke-width="3"/><text x="470" y="514" text-anchor="middle" font-family="Courier Prime, monospace" font-weight="700" font-size="60" fill="#C8102E">SIAP</text></g>
+        <g transform="rotate(8 520 90)"><path d="M452.0 20.0H602.0V160.0H452.0Z" fill="#FFD166" stroke="#14284B" stroke-width="4"/><text x="527" y="78" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="26" fill="#14284B">Projek 1</text><text x="527" y="112" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-size="22" fill="#14284B">misi akhir!</text></g>
+        <circle cx="318" cy="58" r="22" fill="#C8102E" stroke="#14284B" stroke-width="5"/><circle cx="311" cy="51" r="6" fill="#ff8a9b"/>
+      </svg>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Baca objektif bersama murid. Ini subtopik terakhir Projek 1.0 Penyiasat Muda: murid merekod semua misi (1.1–1.4) dalam satu laporan.<br><b>SP 1.5.1</b> Menghasilkan laporan kerja baik pulih peralatan dan perkakasan elektrik, perpaipan dan perabot.<br>Rujukan: buku teks hlm. 56–61 (PDF 62–67). Dek ini juga menutup Projek 1 (Praktis, Refleksi, Rumusan Infografik).</div></aside>
+</section>
+
+<!-- ============ SLAID 2: SET INDUKSI ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <span class="tag in">Jom fikir!</span>
+  <h2 class="in">Plag di bengkel sudah dibaiki. Bagaimana cikgu tahu apa yang kamu buat?</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="card pin in" style="flex:.8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+      <svg viewBox="0 0 320 320" width="320" aria-hidden="true"><path d="M100.0 80.0H220.0A30.0 30.0 0 0 1 250.0 110.0V220.0A30.0 30.0 0 0 1 220.0 250.0H100.0A30.0 30.0 0 0 1 70.0 220.0V110.0A30.0 30.0 0 0 1 100.0 80.0Z" fill="#fff" stroke="#14284B" stroke-width="10"/><g fill="#C9CFDB" stroke="#14284B" stroke-width="7"><path d="M150.0 30.0H170.0A4.0 4.0 0 0 1 174.0 34.0V82.0A4.0 4.0 0 0 1 170.0 86.0H150.0A4.0 4.0 0 0 1 146.0 82.0V34.0A4.0 4.0 0 0 1 150.0 30.0Z" /><path d="M96 26H114A4 4 0 0 1 118 30V84A4 4 0 0 1 114 88H96A4 4 0 0 1 92 84V30A4 4 0 0 1 96 26Z"/><path d="M206 26H224A4 4 0 0 1 228 30V84A4 4 0 0 1 224 88H206A4 4 0 0 1 202 84V30A4 4 0 0 1 206 26Z"/></g><path d="M160 250v40q0 20 30 20h60" fill="none" stroke="#14284B" stroke-width="12" stroke-linecap="round"/><circle cx="235" cy="110" r="44" fill="#2E8540" stroke="#14284B" stroke-width="7"/><path d="M214 110l15 16 28-32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p class="big" style="font-weight:700;text-align:center">Plag 3 pin <span class="hl">siap!</span></p>
+    </div>
+    <div class="col in" style="flex:1.4">
+      <div class="reveal" data-reveal>
+        <div class="cover">👆 Klik: Tunjuk gambar sahaja, cukup?</div>
+        <div class="ans"><p>Belum. Gambar tidak tunjuk <b>langkah kerja</b>, <b>kos</b> dan <b>hasil ujian</b>.</p></div>
+      </div>
+      <div class="reveal" data-reveal>
+        <div class="cover">👆 Klik: Cerita secara lisan?</div>
+        <div class="ans"><p>Mudah lupa dan <b>tiada bukti bertulis</b> untuk disimpan.</p></div>
+      </div>
+      <div class="reveal" data-reveal>
+        <div class="cover">👆 Klik: Jadi, apa yang kita perlukan?</div>
+        <div class="ans"><p class="big">Sebuah <span class="hl"><b>laporan kerja baik pulih</b></span>! 📁</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tanya murid dahulu sebelum klik setiap kotak. Kaitkan dengan misi baik pulih yang telah dibuat (1.3).<br><b>Soalan:</b> "Kalau kamu tidak hadir semasa pembentangan, bagaimana cikgu nilai kerja kamu?"<br><b>Jangkaan:</b> gambar, video, tulis nota, laporan.<br>SP 1.5.1 · Buku teks hlm. 56 (PDF 62).</div></aside>
+</section>
+
+<!-- ============ SLAID 3: DEFINISI ============ -->
+<section class="slide" data-sec="SP 1.5.1 Laporan">
+  <span class="tag in">SP 1.5.1 · Maksud</span>
+  <h2 class="in">Apakah laporan kerja baik pulih?</h2>
+  <div class="card pin in" style="margin-bottom:40px;background:#fff"><p class="big">Dokumen <b>rasmi</b> yang <span class="hl">merekod keseluruhan proses</span> kerja pada peralatan dan perkakasan yang rosak.</p></div>
+  <p class="in" style="font-weight:700;margin-bottom:20px">Proses apa yang direkod? Klik setiap kad.</p>
+  <div class="row in" style="gap:30px">
+    <div class="reveal" data-reveal style="flex:1;text-align:center"><div class="cover">🔧 Kata kerja 1</div><div class="ans"><p class="big"><b>Membaiki</b></p><p class="small">contoh: sambung semula wayar</p></div></div>
+    <div class="reveal" data-reveal style="flex:1;text-align:center"><div class="cover">🔁 Kata kerja 2</div><div class="ans"><p class="big"><b>Mengganti</b></p><p class="small">contoh: tukar plag yang pecah</p></div></div>
+    <div class="reveal" data-reveal style="flex:1;text-align:center"><div class="cover">🧰 Kata kerja 3</div><div class="ans"><p class="big"><b>Menyelenggara</b></p><p class="small">contoh: ketatkan skru kerusi</p></div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Definisi daripada buku teks hlm. 56 (PDF 62): laporan merekod proses <b>membaiki, mengganti atau menyelenggara</b>.<br><b>Soalan:</b> "Kenapa dipanggil dokumen rasmi?" <b>Jangkaan:</b> boleh dijadikan bukti, disimpan, dinilai guru.<br>Laporan ialah langkah <b>terakhir</b> proses baik pulih (Fasa 3 Penilaian). SP 1.5.1.</div></aside>
+</section>
+
+<!-- ============ SLAID 4: KELEBIHAN APLIKASI PEMPROSESAN KATA ============ -->
+<section class="slide" data-sec="SP 1.5.1 Laporan">
+  <span class="tag in">SP 1.5.1 · Alat digital</span>
+  <h2 class="in">Kenapa guna aplikasi pemprosesan kata?</h2>
+  <p class="in small" style="margin:-20px 0 30px;color:var(--ink2)">Contoh aplikasi: Microsoft Word, Google Docs, WPS Writer</p>
+  <div class="row in" style="gap:28px;flex-wrap:wrap">
+    <div class="card step" style="flex:1 1 45%;display:flex;gap:26px;align-items:center"><div style="font-size:76px">✏️</div><p>Mudah <b>mengedit</b> dan <b>menyusun</b> laporan</p></div>
+    <div class="card step" style="flex:1 1 45%;display:flex;gap:26px;align-items:center"><div style="font-size:76px">🖼️</div><p>Masukkan <b>gambar, jadual</b> dan <b>lampiran</b> dengan kemas</p></div>
+    <div class="card step" style="flex:1 1 45%;display:flex;gap:26px;align-items:center"><div style="font-size:76px">💾</div><p>Mudah <b>disimpan</b> secara digital dan <b>dicetak</b></p></div>
+    <div class="card step" style="flex:1 1 45%;display:flex;gap:26px;align-items:center"><div style="font-size:76px">📧</div><p>Mudah <b>dikongsi</b> melalui e-mel atau pelantar pembelajaran</p></div>
+  </div>
+  <button class="btn in" data-stepbtn style="position:absolute;right:120px;top:100px">Kelebihan seterusnya ▶</button>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tekan butang untuk munculkan kelebihan satu demi satu. Minta murid teka dahulu.<br>DSKP nota 1.5.1: laporan menggunakan <b>aplikasi pemprosesan kata</b>.<br><b>Soalan:</b> "Apa susahnya jika laporan ditulis tangan?" <b>Jangkaan:</b> susah betulkan salah, tak boleh tampal gambar, susah kongsi.<br>Buku teks hlm. 56 (PDF 62).</div></aside>
+</section>
+
+<!-- ============ SLAID 5: ISTILAH ============ -->
+<section class="slide" data-sec="SP 1.5.1 Laporan">
+  <span class="tag in">Istilah penting</span>
+  <h2 class="in" style="margin-bottom:28px">Klik kad untuk lihat maksud</h2>
+  <div class="in" style="display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:300px;gap:26px">
+    <div class="flip"><div class="inner"><div class="face" style="background:var(--blue);color:#fff;align-items:center;text-align:center"><div style="font-size:64px">📁</div><h3 style="color:#fff">Laporan kerja baik pulih</h3><span class="hint">klik ↻</span></div><div class="face back"><p class="small">Dokumen rasmi yang merekod proses membaiki, mengganti atau menyelenggara.</p></div></div></div>
+    <div class="flip"><div class="inner"><div class="face" style="background:var(--yellow);align-items:center;text-align:center"><div style="font-size:64px">⌨️</div><h3>Aplikasi pemprosesan kata</h3><div style="font-size:26px;font-style:italic">word processor</div><span class="hint">klik ↻</span></div><div class="face back"><p class="small">Perisian untuk menaip, mengedit dan menyusun dokumen.</p></div></div></div>
+    <div class="flip"><div class="inner"><div class="face" style="background:var(--ink);color:#fff;align-items:center;text-align:center"><div style="font-size:64px">☁️</div><h3 style="color:#fff">Storan awan</h3><div style="font-size:26px;font-style:italic">cloud storage</div><span class="hint">klik ↻</span></div><div class="face back"><p class="small">Tempat menyimpan fail atau data yang boleh diakses melalui Internet.</p></div></div></div>
+    <div class="flip"><div class="inner"><div class="face" style="background:var(--red);color:#fff;align-items:center;text-align:center"><div style="font-size:64px">📎</div><h3 style="color:#fff">Lampiran</h3><span class="hint">klik ↻</span></div><div class="face back"><p class="small">Dokumen sokongan di hujung laporan: gambar, resit dan lain-lain.</p></div></div></div>
+    <div class="flip"><div class="inner"><div class="face" style="background:#fff;align-items:center;text-align:center"><div style="font-size:64px">💡</div><h3>Inovasi</h3><span class="hint">klik ↻</span></div><div class="face back"><p class="small">Idea baharu atau penambahbaikan supaya sesuatu menjadi lebih baik.</p></div></div></div>
+    <div class="flip"><div class="inner"><div class="face" style="background:#DCE6F8;align-items:center;text-align:center"><div style="font-size:64px">🧾</div><h3>Kos bahan</h3><span class="hint">klik ↻</span></div><div class="face back"><p class="small">Jumlah harga bahan = kuantiti × kos seunit.</p></div></div></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Maksud <b>storan awan</b> dan <b>inovasi</b> daripada glosari DSKP TnD T1. Maksud laporan daripada buku teks hlm. 56 (PDF 62). Kos bahan ikut jadual contoh laporan hlm. 57 (PDF 63).<br><b>Aktiviti pantas:</b> tutup kad, minta murid sebut maksud dengan ayat sendiri.<br>SP 1.5.1.</div></aside>
+</section>
+
+<!-- ============ SLAID 6: CONTOH LAPORAN (HOTSPOT) ============ -->
+<section class="slide" data-sec="SP 1.5.1 Laporan">
+  <span class="tag in">SP 1.5.1 · Contoh buku teks</span>
+  <h2 class="in" style="margin-bottom:24px;font-size:68px">Bedah contoh laporan: plag 3 pin 13 ampere</h2>
+  <div class="row" style="gap:90px;align-items:flex-start">
+    <div class="doc in" data-noprint>
+      <div class="dt">LAPORAN KERJA BAIK PULIH: PLAG 3 PIN 13 AMPERE</div>
+      <div class="ds"><b>NAMA · KELAS · TARIKH</b><span>Muhammad Farid · 1 Ibnu Sina · 15 Mei</span><div class="hot" data-hot="0">1</div></div>
+      <div class="ds"><b>PENGENALAN</b><span>Plag 3 pin menyambung peralatan kepada sumber kuasa…</span><div class="hot" data-hot="1">2</div></div>
+      <div class="ds"><b>OBJEKTIF BAIK PULIH</b><span>Menggantikan plag 3 pin yang pecah</span><div class="hot" data-hot="2">3</div></div>
+      <div class="ds"><b>SENARAI BAHAN · SENARAI ALATAN</b><span>Plag 3 pin · pena ujian, penjalur wayar, pemotong sisi</span><div class="hot" data-hot="3">4</div></div>
+      <div class="ds"><b>KOS BAHAN</b><span>1 unit × RM5.00 = RM5.00</span><div class="hot" data-hot="4">5</div></div>
+      <div class="ds"><b>LANGKAH-LANGKAH BAIK PULIH</b><span>1. Jalurkan wayar  2. Buka penutup  3. …</span><div class="hot" data-hot="5">6</div></div>
+      <div class="ds"><b>HASIL BAIK PULIH</b><span>Plag berfungsi dengan baik dan selamat digunakan.</span><div class="hot" data-hot="6">7</div></div>
+      <div class="ds"><b>KESIMPULAN</b><span>Pengalaman praktikal, kerjasama, toleransi…</span><div class="hot" data-hot="7">8</div></div>
+      <div class="ds" style="border:none"><b>LAMPIRAN</b><span>Gambar sebelum &amp; selepas, resit</span><div class="hot" data-hot="8">9</div></div>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card pin" data-hotinfo style="min-height:470px">
+        <h3 style="margin-bottom:16px">📄 Laporan Farid</h3>
+        <p>Klik bulatan merah 1 hingga 9. Apakah yang ditulis dalam setiap bahagian?</p>
+      </div>
+      <span class="pill" data-hotcount>0 / 9 bahagian diteroka</span>
+    </div>
+  </div>
+  <div class="print-only"><p><b>Bahagian contoh laporan (buku teks hlm. 57):</b></p><ol data-hotlist>
+    <li><b>Nama murid, kelas, tarikh</b> | Siapa yang menulis dan bila. Contoh: Muhammad Farid, 1 Ibnu Sina, 15 Mei.</li>
+    <li><b>Pengenalan</b> | Terangkan alat itu dan kenapa baik pulih penting. Contoh: plag 3 pin menyambung peralatan kepada sumber kuasa dengan selamat.</li>
+    <li><b>Objektif baik pulih</b> | Apa yang hendak dicapai. Contoh: menggantikan plag 3 pin yang pecah.</li>
+    <li><b>Senarai bahan dan alatan</b> | Bahan: plag 3 pin 13 ampere. Alatan: pena ujian, penjalur wayar, pemotong sisi.</li>
+    <li><b>Kos bahan</b> | Jadual kuantiti, kos seunit dan jumlah. Contoh: 1 unit × RM5.00 = RM5.00.</li>
+    <li><b>Langkah-langkah baik pulih</b> | Senarai bernombor ikut urutan: jalurkan wayar, buka penutup, masukkan teras pada tamatan betul, pasang penutup.</li>
+    <li><b>Hasil baik pulih</b> | Keputusan selepas diuji. Contoh: plag berfungsi dengan baik dan selamat digunakan.</li>
+    <li><b>Kesimpulan</b> | Apa yang dipelajari. Contoh: pengalaman praktikal, semangat kerjasama dan toleransi.</li>
+    <li><b>Lampiran</b> | Gambar sebelum dan selepas baik pulih, resit pembelian, dokumen rujukan.</li>
+  </ol></div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Contoh laporan diambil daripada buku teks hlm. 57 (PDF 63).<br><b>Soalan cabar:</b> "Bandingkan dengan senarai DSKP. Bahagian apa yang <b>tiada</b> dalam contoh ini?"<br><b>Jangkaan:</b> <b>cabaran dihadapi</b> dan <b>cadangan inovasi</b> (dibincang slaid 8). Laporan murid mesti ada kedua-duanya.<br>SP 1.5.1.</div></aside>
+</section>
+
+<!-- ============ SLAID 7: KALKULATOR KOS BAHAN ============ -->
+<section class="slide" data-sec="SP 1.5.1 Laporan">
+  <span class="tag in">SP 1.5.1 · Kos bahan</span>
+  <h2 class="in" style="margin-bottom:26px">Kira kos bahan: tekan − dan +</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="in" style="flex:1.45" data-cost>
+      <table class="kos">
+        <thead><tr><th>Bil.</th><th>Bahan</th><th>Kuantiti</th><th>Seunit (RM)</th><th>Jumlah (RM)</th></tr></thead>
+        <tbody>
+          <tr data-price="5.00"><td>1</td><td>Plag 3 pin 13 A</td><td style="white-space:nowrap"><button class="qbtn" data-dec>−</button> <span class="qty">1</span> <button class="qbtn" data-inc>+</button></td><td>5.00</td><td data-sub>5.00</td></tr>
+          <tr data-price="2.50"><td>2</td><td>Pita PTFE*</td><td style="white-space:nowrap"><button class="qbtn" data-dec>−</button> <span class="qty">0</span> <button class="qbtn" data-inc>+</button></td><td>2.50</td><td data-sub>0.00</td></tr>
+          <tr data-price="1.20"><td>3</td><td>Sesendal getah pili*</td><td style="white-space:nowrap"><button class="qbtn" data-dec>−</button> <span class="qty">0</span> <button class="qbtn" data-inc>+</button></td><td>1.20</td><td data-sub>0.00</td></tr>
+        </tbody>
+        <tfoot><tr><td colspan="4" style="text-align:right">Jumlah</td><td data-total style="font:700 40px var(--mono);color:var(--red)">5.00</td></tr></tfoot>
+      </table>
+      <p class="small" style="margin-top:16px;color:var(--ink2)">Baris 1: buku teks. *Baris 2–3: harga contoh rekaan.</p>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card sticky"><p><b>Cabaran:</b> Kumpulan perlu <b>2 plag</b> dan <b>1 pita PTFE</b>. Berapa jumlah kos?</p></div>
+      <div class="reveal" data-reveal><div class="cover">👆 Klik untuk semak</div><div class="ans"><p>2 × 5.00 + 1 × 2.50 = <b class="c-red">RM12.50</b></p></div></div>
+    </div>
+  </div>
+  <div class="print-only"><p>Jumlah setiap bahan = kuantiti × kos seunit. Jumlah kos = tambah semua jumlah.</p></div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Format jadual kos bahan ikut contoh buku teks hlm. 57 (PDF 63): Bil., Bahan, Kuantiti, Kos seunit, Jumlah. Plag RM5.00 daripada buku; pita PTFE dan sesendal getah ialah <b>harga contoh rekaan</b>.<br><b>Soalan:</b> "Kenapa kos perlu direkod?" <b>Jangkaan:</b> tahu belanja sebenar, banding dengan anggaran kos (1.2), simpan resit sebagai lampiran.<br>Kaitan: Pendidikan Kewangan. SP 1.5.1.</div></aside>
+</section>
+
+<!-- ============ SLAID 8: CABARAN vs CADANGAN INOVASI ============ -->
+<section class="slide" data-sec="SP 1.5.1 Laporan">
+  <span class="tag in">Aktiviti · Seret &amp; lepas</span>
+  <h2 class="in" style="margin-bottom:24px;max-width:1240px">Cabaran atau cadangan inovasi? Seret ke kotak betul.</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+      <div class="chip" data-ans="c">🔩 Skru tamatan plag terlalu kecil, sukar diketatkan</div>
+      <div class="chip" data-ans="i">💡 Plag dengan lampu penunjuk bila ada arus</div>
+      <div class="chip" data-ans="c">⏰ Masa di bengkel tidak mencukupi</div>
+      <div class="chip" data-ans="i">🚰 Pili air yang tertutup sendiri guna sensor</div>
+      <div class="chip" data-ans="c">🧻 Pita PTFE mudah tercabut semasa dibalut</div>
+      <div class="chip" data-ans="i">🪑 Kerusi dengan kaki boleh laras ketinggian</div>
+    </div>
+    <div class="row">
+      <div class="bin" data-bin="c" style="border-color:var(--red);min-height:0;height:430px"><h3 class="c-red">⚠️ Cabaran</h3></div>
+      <div class="bin" data-bin="i" style="border-color:var(--blue);min-height:0;height:430px"><h3 class="c-bl">💡 Cadangan inovasi</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:100px;gap:20px;align-items:center">
+    <span class="pill" data-score>0 / 6 ✅</span><button class="btn ghost" data-reset>↺ Cuba lagi</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Semua situasi ialah <b>contoh rekaan</b> guru. <b>Cabaran</b> = masalah semasa kerja baik pulih. <b>Cadangan inovasi</b> = idea untuk meningkatkan fungsi produk (rujuk 1.4 Inovasi dan Kecerdasan Buatan).<br><b>Soalan:</b> "Apa cabaran sebenar kumpulan kamu semasa membaiki?"<br>Kedua-dua bahagian ini wajib dalam laporan (nota DSKP 1.5.1) walaupun tiada dalam contoh buku hlm. 57.</div></aside>
+</section>
+
+<!-- ============ SLAID 9: LAPORAN BERKUALITI (SEBELUM/SELEPAS) ============ -->
+<section class="slide" data-sec="SP 1.5.1 Laporan">
+  <span class="tag in">SP 1.5.1 · Kualiti</span>
+  <h2 class="in" style="margin-bottom:24px">Laporan berkualiti: banding dua versi</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="in" style="display:flex;flex-direction:column;align-items:center">
+      <div class="ba" data-ba data-noprint>
+        <div style="position:absolute;inset:0;background:#FFFDF6;padding:40px 46px;font:400 30px/1.5 var(--body);color:#555">
+          <p style="font-size:30px;line-height:1.5">saya buka plag tu pastu masuk wayar. lepas tu tutup. <s>guna pemutar</s> guna pena ujian plag ok la kot. kos 5 ringgit. lagi satu wayar dah jalur. gambar xde sbb lupa. tq</p>
+          <p style="font-size:64px;text-align:center;margin-top:40px">😵‍💫</p>
+        </div>
+        <div class="after" style="clip-path:inset(0 0 0 88%)"><div style="position:absolute;inset:0;background:#fff;padding:26px 40px;font-size:24px;line-height:1.35">
+          <div style="font:700 26px var(--head);border-bottom:3px solid var(--ink);padding-bottom:6px;margin-bottom:10px">LAPORAN KERJA BAIK PULIH: PLAG 3 PIN</div>
+          <b style="color:var(--blue)">LANGKAH-LANGKAH</b>
+          <div style="font-size:24px">1. Jalurkan wayar tiga teras<br>2. Buka penutup plag<br>3. Masukkan teras pada tamatan betul<br>4. Pasang penutup</div>
+          <b style="color:var(--blue);display:block;margin-top:8px">KOS BAHAN</b>
+          <table style="border-collapse:collapse;font-size:22px;margin:4px 0 8px"><tr><td style="border:2px solid #14284B;padding:2px 10px">Plag 3 pin</td><td style="border:2px solid #14284B;padding:2px 10px">1 unit</td><td style="border:2px solid #14284B;padding:2px 10px">RM5.00</td></tr></table>
+          <b style="color:var(--blue)">HASIL</b><div style="font-size:24px">Plag berfungsi dengan baik dan selamat.</div>
+          <div style="position:absolute;right:36px;bottom:70px;width:170px;height:110px;border:3px solid var(--ink);border-radius:8px;background:#DCE6F8;display:flex;align-items:center;justify-content:center;font-size:48px">📷</div>
+        </div></div>
+        <span class="lab" style="left:18px">Sebelum</span><span class="lab" style="right:18px">Selepas</span>
+        <div class="handle" style="left:88%"></div>
+      </div>
+      <p class="small" style="margin-top:12px">Seret pemegang ⟷ untuk banding</p>
+    </div>
+    <div class="col in" style="flex:1;gap:16px">
+      <h3>5 tip laporan berkualiti</h3>
+      <div class="card" style="padding:18px 26px"><p class="small">① Bahasa <b>ringkas, jelas</b>, mudah difahami</p></div>
+      <div class="card" style="padding:18px 26px"><p class="small">② Susun ikut <b>urutan logik</b></p></div>
+      <div class="card" style="padding:18px 26px"><p class="small">③ Format kemas: <b>tajuk, senarai bernombor, jadual</b></p></div>
+      <div class="card" style="padding:18px 26px"><p class="small">④ Sertakan <b>gambar</b> untuk sokong teks</p></div>
+      <div class="card" style="padding:18px 26px"><p class="small">⑤ <b>Semak</b> sebelum dihantar</p></div>
+    </div>
+  </div>
+  <div class="print-only"><p>Sebelum: ayat bahasa pasar, tiada tajuk, tiada urutan, tiada gambar. Selepas: tajuk jelas, senarai bernombor, jadual kos, gambar.</p></div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>5 tip daripada buku teks hlm. 56 (PDF 62) "Bagaimanakah Menyediakan Laporan yang Berkualiti?". Versi "Sebelum" ialah <b>contoh rekaan</b> guru.<br><b>Soalan:</b> "Senaraikan 3 kesalahan dalam versi Sebelum." <b>Jangkaan:</b> bahasa pasar/singkatan (tq, xde), tiada tajuk, langkah tidak berurutan, tiada gambar, "ok la kot" tidak tepat.<br>SP 1.5.1.</div></aside>
+</section>
+
+<!-- ============ SLAID 10: PILIH AYAT TERBAIK ============ -->
+<section class="slide" data-sec="SP 1.5.1 Laporan">
+  <span class="tag in">Latihan · Pilih satu</span>
+  <h2 class="in">Ayat mana paling sesuai untuk bahagian <span class="hl">Hasil baik pulih</span>?</h2>
+  <div class="col in" style="max-width:1500px">
+    <div class="opts" data-q='{"a":1}' style="grid-template-columns:1fr">
+      <button class="opt"><b>A</b>Plag dah ok, boleh guna kot.<span class="why">❌ Bahasa tidak rasmi dan tidak menyebut cara ujian.</span></button>
+      <button class="opt"><b>B</b>Plag diuji dengan pena ujian. Plag berfungsi dengan baik dan selamat digunakan.<span class="why">✅ Tepat! Ayat rasmi, sebut cara ujian dan keputusannya.</span></button>
+      <button class="opt"><b>C</b>Saya suka kerja ini kerana seronok bersama kawan.<span class="why">❌ Ini perasaan. Lebih sesuai untuk bahagian Kesimpulan atau refleksi.</span></button>
+    </div>
+    <p class="fb" data-qfb></p>
+  </div>
+  <div class="print-only"><p>A. Plag dah ok, boleh guna kot.<br>B. Plag diuji dengan pena ujian. Plag berfungsi dengan baik dan selamat digunakan.<br>C. Saya suka kerja ini kerana seronok bersama kawan.</p></div>
+  <div class="skema">B: menyebut cara ujian dan keputusan dalam bahasa rasmi.</div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Ayat B berdasarkan contoh "Hasil baik pulih" dalam buku teks hlm. 57 (PDF 63); A dan C ialah ayat rekaan.<br><b>Susulan:</b> minta murid tulis semula ayat A supaya menjadi rasmi.<br>Kaitkan dengan 1.3: hasil baik pulih datang daripada <b>ujian kefungsian</b> mengikut prosedur keselamatan. SP 1.5.1.</div></aside>
+</section>
+
+<!-- ============ SLAID 11: SIMULASI SUSUN LAPORAN ============ -->
+<section class="slide" data-sec="SP 1.5.1 Laporan">
+  <span class="tag in">Simulasi · Susun laporan</span>
+  <h2 class="in" style="font-size:68px;margin-bottom:58px">Seret setiap bahagian ke kerangka mengikut urutan</h2>
+  <div class="susun in" data-susun>
+    <div class="tray">
+      <div class="chip schip" data-k="7">✅ Hasil</div>
+      <div class="chip schip" data-k="2">📖 Pengenalan</div>
+      <div class="chip schip" data-k="11">📎 Lampiran</div>
+      <div class="chip schip" data-k="5">🧾 Kos bahan</div>
+      <div class="chip schip" data-k="9">💡 Cadangan inovasi</div>
+      <div class="chip schip" data-k="1">🪪 Nama / kumpulan</div>
+      <div class="chip schip" data-k="6">🔢 Langkah-langkah</div>
+      <div class="chip schip" data-k="10">🏁 Kesimpulan</div>
+      <div class="chip schip" data-k="3">🎯 Objektif</div>
+      <div class="chip schip" data-k="8">⚠️ Cabaran</div>
+      <div class="chip schip" data-k="4">🧰 Alat dan bahan</div>
+    </div>
+    <div class="frame">
+      <div class="slot" data-k="1"><span class="no">1</span></div><div class="slot" data-k="2"><span class="no">2</span></div><div class="slot" data-k="3"><span class="no">3</span></div><div class="slot" data-k="4"><span class="no">4</span></div><div class="slot" data-k="5"><span class="no">5</span></div><div class="slot" data-k="6"><span class="no">6</span></div><div class="slot" data-k="7"><span class="no">7</span></div><div class="slot" data-k="8"><span class="no">8</span></div><div class="slot" data-k="9"><span class="no">9</span></div><div class="slot" data-k="10"><span class="no">10</span></div><div class="slot" data-k="11"><span class="no">11</span></div>
+    </div>
+    <div class="pv" data-noprint>
+      <div class="pt">LAPORAN KERJA BAIK PULIH: PLAG 3 PIN</div>
+      <div class="pvl" data-k="1"><b>NAMA</b>Muhammad Farid · 1 Ibnu Sina</div>
+      <div class="pvl" data-k="2"><b>PENGENALAN</b>Plag 3 pin menyambung peralatan kepada kuasa.</div>
+      <div class="pvl" data-k="3"><b>OBJEKTIF</b>Menggantikan plag 3 pin yang pecah.</div>
+      <div class="pvl" data-k="4"><b>ALAT DAN BAHAN</b>Plag 3 pin · pena ujian · penjalur wayar</div>
+      <div class="pvl" data-k="5"><b>KOS BAHAN</b>1 unit × RM5.00 = RM5.00</div>
+      <div class="pvl" data-k="6"><b>LANGKAH</b>1. Jalur wayar 2. Buka penutup 3. Pasang teras</div>
+      <div class="pvl" data-k="7"><b>HASIL</b>Plag berfungsi dan selamat.</div>
+      <div class="pvl" data-k="8"><b>CABARAN</b>Skru tamatan kecil (contoh rekaan)</div>
+      <div class="pvl" data-k="9"><b>CADANGAN INOVASI</b>Plag berlampu penunjuk (contoh rekaan)</div>
+      <div class="pvl" data-k="10"><b>KESIMPULAN</b>Belajar bekerjasama dan bertoleransi.</div>
+      <div class="pvl" data-k="11"><b>LAMPIRAN</b>📷 sebelum · 📷 selepas · 🧾 resit</div>
+      <span class="cop hide" data-cop>SIAP</span>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:100px;gap:20px;align-items:center">
+    <span class="pill" data-sscore>0 / 11</span><button class="btn ghost" data-sreset>↺ Semula</button>
+  </div>
+  <div class="print-only"><p><b>Susun bahagian laporan mengikut urutan (tulis nombor 1–11):</b> Hasil baik pulih · Pengenalan · Lampiran · Kos bahan · Cadangan inovasi · Nama murid/kumpulan · Langkah-langkah · Kesimpulan · Objektif · Cabaran dihadapi · Senarai alat dan bahan</p></div>
+  <div class="skema">1 Nama murid/kumpulan · 2 Pengenalan · 3 Objektif baik pulih · 4 Senarai alat dan bahan · 5 Kos bahan · 6 Langkah-langkah baik pulih · 7 Hasil baik pulih · 8 Cabaran dihadapi · 9 Cadangan inovasi · 10 Kesimpulan · 11 Lampiran</div>
+  <aside class="nota"><h4>Nota Guru · 10 minit</h4><div><b>Simulasi baharu:</b> seret bahagian ke slot bernombor (atau klik bahagian, kemudian klik slot). Salah akan melantun balik. Pratonton laporan di kanan terisi apabila betul; cop <b>SIAP</b> muncul bila lengkap.<br>Urutan ikut nota DSKP 1.5.1 dan Misi Pasukan buku teks hlm. 58 (PDF 64). Isi pratonton daripada contoh hlm. 57; cabaran dan inovasi ialah contoh rekaan.<br><b>Soalan:</b> "Kenapa Lampiran di hujung, bukan di awal?"</div></aside>
+</section>
+
+<!-- ============ SLAID 12: SIMPAN & STORAN AWAN ============ -->
+<section class="slide" data-sec="SP 1.5.1 Laporan">
+  <span class="tag in">SP 1.5.1 · Storan awan</span>
+  <h2 class="in">Laporan siap? Muat naik ke storan awan</h2>
+  <div class="row in" style="align-items:center;gap:22px">
+    <div class="card ch" style="flex:1;text-align:center"><div style="font-size:84px">💾</div><h3>Simpan</h3><p class="small">beri nama fail yang jelas</p></div>
+    <div class="big ch" style="font-size:70px">→</div>
+    <div class="card ch" style="flex:1;text-align:center"><div style="font-size:84px">☁️</div><h3>Muat naik</h3><p class="small">ke storan awan, cth. Google Drive / OneDrive</p></div>
+    <div class="big ch" style="font-size:70px">→</div>
+    <div class="card ch" style="flex:1;text-align:center;background:var(--yellow)"><div style="font-size:84px">🔗</div><h3>Kongsi</h3><p class="small">pautan kepada guru</p></div>
+  </div>
+  <div class="row in" style="margin-top:40px;align-items:center;gap:30px">
+    <button class="btn" data-chainbtn>Langkah seterusnya ▶</button>
+    <div class="card sticky" style="flex:1;padding:18px 28px"><p class="small">Nama fail <i>(contoh rekaan)</i>: <b class="mono">Laporan_Plag3Pin_Kump2.docx</b></p></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Nota DSKP 1.5.1: "Laporan dimuat naik ke storan awan." Buku teks hlm. 58 (PDF 64), arahan 3 Misi Pasukan.<br>Guna storan awan yang sekolah benarkan (contoh: Google Drive akaun DELIMa). Contoh nama fail ialah rekaan.<br><b>Soalan:</b> "Apa kelebihan storan awan berbanding pendrive?" <b>Jangkaan:</b> boleh buka di mana-mana dengan Internet, tidak hilang jika pendrive rosak, mudah dikongsi.</div></aside>
+</section>
+
+<!-- ============ SLAID 13: MISI PASUKAN ============ -->
+<section class="slide" data-sec="Misi Pasukan">
+  <span class="tag in">Misi Pasukan · Jejak dan Catat</span>
+  <h2 class="in" style="margin-bottom:26px">Hasilkan laporan kerja baik pulih kumpulan kamu</h2>
+  <div class="row" style="align-items:flex-start;gap:50px">
+    <div class="col in" style="flex:1">
+      <div class="card pin"><p class="small">1. Rancang laporan berdasarkan <b>semua misi</b> sebelum ini.<br>2. Taip guna aplikasi pemprosesan kata: <b>11 bahagian</b> (slaid 11).<br>3. Muat naik fail lengkap ke <b>storan awan</b>.</p></div>
+      <div class="card" style="text-align:center;padding:24px">
+        <div class="timer" data-timer>30:00</div>
+        <div class="row" style="justify-content:center;gap:14px;margin-top:16px">
+          <button class="btn ghost" data-t="900">15 min</button><button class="btn ghost" data-t="1800">30 min</button><button class="btn ghost" data-t="2400">40 min</button><button class="btn dark" data-tgo>▶ / ❚❚</button>
+        </div>
+      </div>
+    </div>
+    <div class="col in" style="align-items:center;flex:none">
+      <div id="wheelWrap"><canvas id="wheel" width="560" height="560"></canvas></div>
+      <div class="row" style="gap:16px;align-items:center"><button class="btn" data-spin>🎯 Putar!</button><button class="btn ghost" data-editnames>✏️ Nama</button></div>
+      <div class="pill" data-winner style="min-width:380px;justify-content:center">Siapa bentang dulu?</div>
+    </div>
+  </div>
+  <div class="panel" id="namesPanel" style="right:120px;top:150px;width:620px;padding:28px">
+    <h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3>
+    <textarea rows="8" data-names>Kumpulan 1&#10;Kumpulan 2&#10;Kumpulan 3&#10;Kumpulan 4&#10;Kumpulan 5&#10;Kumpulan 6</textarea>
+    <button class="btn" style="margin-top:16px" data-savenames>Simpan</button>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 40–60 minit</h4><div>Misi Pasukan "Jejak dan Catat", buku teks hlm. 58 (PDF 64). Objektif: menghasilkan laporan kerja baik pulih bagi elektrik, perpaipan atau perabot.<br>Setiap kumpulan guna data dan gambar daripada misi 1.1–1.4. Maklumat lain boleh ditambah mengikut kesesuaian.<br>Putar roda untuk pilih kumpulan yang membentang laporan. Klik ✏️ Nama untuk nama sebenar. SP 1.5.1.</div></aside>
+</section>
+
+<!-- ============ SLAID 14: SENARAI SEMAK ============ -->
+<section class="slide" data-sec="Misi Pasukan">
+  <span class="tag in">Semak sebelum hantar</span>
+  <h2 class="in" style="margin-bottom:26px">Senarai semak laporan: tanda yang sudah ada</h2>
+  <div class="cklist in" data-check>
+    <div class="ck" role="button" tabindex="0">Nama murid / kumpulan</div><div class="ck" role="button" tabindex="0">Cabaran dihadapi</div>
+    <div class="ck" role="button" tabindex="0">Pengenalan</div><div class="ck" role="button" tabindex="0">Cadangan inovasi</div>
+    <div class="ck" role="button" tabindex="0">Objektif baik pulih</div><div class="ck" role="button" tabindex="0">Kesimpulan</div>
+    <div class="ck" role="button" tabindex="0">Senarai alat dan bahan</div><div class="ck" role="button" tabindex="0">Lampiran: gambar, resit</div>
+    <div class="ck" role="button" tabindex="0">Kos bahan</div><div class="ck" role="button" tabindex="0">Ejaan dan bahasa disemak</div>
+    <div class="ck" role="button" tabindex="0">Langkah-langkah baik pulih</div><div class="ck" role="button" tabindex="0">Dimuat naik ke storan awan</div>
+    <div class="ck" role="button" tabindex="0">Hasil baik pulih</div><div class="ck" role="button" tabindex="0">Gambar sokong teks</div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:100px;gap:20px;align-items:center"><span class="pill" data-ckcount>0 / 14</span></div>
+  <span class="cop hide" data-cop style="position:absolute;right:170px;bottom:150px">SIAP</span>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Senarai semak menggabungkan kandungan laporan (nota DSKP 1.5.1, buku teks hlm. 58) dan tip kualiti (hlm. 56).<br>Minta wakil kumpulan tanda di skrin sambil menyemak laporan sendiri. Cop <b>SIAP</b> muncul bila semua ditanda.<br>Boleh dicetak sebagai senarai semak kumpulan (🖨️). SP 1.5.1.</div></aside>
+</section>
+
+<!-- ============ SLAID 15: PEMBAHAGI PENUTUP PROJEK ============ -->
+<section class="slide divider" data-sec="Penutup Projek 1">
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">P1</div>
+    <div class="col">
+      <h2 class="in">Penutup Projek 1.0<br>Penyiasat Muda</h2>
+      <p class="in">Praktis · Refleksi · Rumusan Infografik</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Bahagian ini menutup keseluruhan Projek 1 (buku teks hlm. 59–61, PDF 65–67).</div></aside>
+</section>
+
+<!-- ============ SLAID 16: PRAKTIS: TERSILAP KATA ============ -->
+<section class="slide" data-sec="Penutup Projek 1">
+  <span class="tag in">Praktis · Laporan saksi tersilap kata</span>
+  <h2 class="in" style="margin-bottom:26px">Betul atau salah? Semak laporan ini.</h2>
+  <div class="row" style="gap:40px;align-items:flex-start">
+    <div class="col in" style="flex:1">
+      <div class="card pin" style="padding:24px 30px"><p>🔌 "Saya memasang wayar cerek: <b>biru</b> (Neutral) di kiri, <b>coklat</b> (Hidup) di kanan, <b>hijau/kuning</b> (Bumi) di atas."</p></div>
+      <div class="opts" data-q='{"a":0}'>
+        <button class="opt"><b>✔</b>Betul<span class="why">✅ Betul! Sambungan wayar ini pada tamatan yang betul.</span></button>
+        <button class="opt"><b>✘</b>Salah<span class="why">❌ Semak semula: neutral kiri, hidup kanan, bumi atas ialah susunan betul.</span></button>
+      </div>
+      <p class="fb" data-qfb style="font-size:30px"></p>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card pin" style="padding:24px 30px"><p>🔥 "Saya <b>membalut fius dengan kerajang aluminium</b> supaya cerek menjadi lebih panas."</p></div>
+      <div class="opts" data-q='{"a":1}'>
+        <button class="opt"><b>✔</b>Betul<span class="why">❌ Bahaya! Fius melindungi litar daripada arus berlebihan.</span></button>
+        <button class="opt"><b>✘</b>Salah<span class="why">✅ Tepat! Kerajang memintas fius, litar tidak dilindungi: boleh terbakar.</span></button>
+      </div>
+      <p class="fb" data-qfb style="font-size:30px"></p>
+    </div>
+  </div>
+  <div class="print-only"><p>Tandakan: Kenyataan 1 Betul / Salah · Kenyataan 2 Betul / Salah</p></div>
+  <div class="skema">Kenyataan 1 betul (sambungan wayar). Kenyataan 2 salah: fius tidak boleh dibalut kerajang aluminium kerana fius melindungi litar daripada arus berlebihan.</div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Praktis "Laporan Saksi: Tersilap Kata", buku teks hlm. 59 (PDF 65). Fungsi fius rujuk buku teks 1.2 (fius melindungi litar daripada arus berlebihan).<br><b>Soalan:</b> "Apakah kesilapan saya?" <b>Jangkaan:</b> membalut fius dengan kerajang. Fius tidak lagi putus apabila arus berlebihan, risiko kebakaran dan renjatan.<br>Tekankan: laporan mesti <b>jujur dan tepat</b>; kesilapan perlu dicatat dalam <b>cabaran</b>.</div></aside>
+</section>
+
+<!-- ============ SLAID 17: RUMUSAN INFOGRAFIK ============ -->
+<section class="slide" data-sec="Penutup Projek 1">
+  <span class="tag in">Rumusan infografik · Projek 1</span>
+  <h2 class="in" style="margin-bottom:24px">Buka fail satu demi satu</h2>
+  <div class="in" data-info>
+    <div class="itabs">
+      <button class="itab" data-i="0">01 Perancangan</button><button class="itab lock" data-i="1">02 Pelaksanaan</button><button class="itab lock" data-i="2">03 Penilaian</button><button class="itab lock" data-i="3">★ Fokus Utama</button>
+      <button class="btn" data-inext style="margin-left:auto;margin-bottom:8px">Buka seterusnya ▶</button>
+    </div>
+    <div class="iwrap">
+      <p class="ihint">📂 Klik tab <b>01 Perancangan</b> atau butang <b>Buka seterusnya ▶</b></p>
+      <div class="ipanel" data-i="0"><div class="bignum">01</div><ul>
+        <li>Menilai dan merekod kerosakan dalam <b>borang digital</b> data kerosakan</li>
+        <li>Mengenal pasti punca, jenis kerosakan dan keperluan baik pulih</li>
+        <li>Menentukan langkah kerja, kemahiran, alatan, bahan dan <b>anggaran kos</b></li>
+        <li>Mengutamakan <b>keselamatan</b> sepanjang proses</li></ul></div>
+      <div class="ipanel" data-i="1"><div class="bignum">02</div><ul>
+        <li>Menyiapkan alatan, bahan dan prosedur kerja</li>
+        <li>Melaksanakan baik pulih dan <b>menguji kefungsian</b></li>
+        <li>Mencadangkan <b>penambahbaikan</b> supaya lebih berkesan</li></ul></div>
+      <div class="ipanel" data-i="2"><div class="bignum">03</div><ul>
+        <li>Menilai <b>kualiti dan keberkesanan</b> baik pulih</li>
+        <li>Menyediakan <b>laporan akhir</b> berserta dokumen sokongan</li></ul>
+        <span class="cop" style="margin:40px 0 0 auto;font-size:56px">SIAP</span></div>
+      <div class="ipanel" data-i="3"><div class="bignum">★</div><ul>
+        <li>Merekod dan menganalisis data kerosakan</li>
+        <li>Merancang kerja baik pulih</li>
+        <li>Melaksanakan kerja baik pulih</li>
+        <li>Menghasilkan <b>laporan</b> kerja baik pulih</li></ul></div>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div><b>Infografik interaktif baharu:</b> tab fail dibuka berperingkat (fasa seterusnya terkunci hingga fasa sebelumnya dibuka). Isi diringkaskan daripada Rumusan Infografik buku teks hlm. 60–61 (PDF 66–67).<br><b>Soalan:</b> "Pelaporan berada dalam fasa mana?" <b>Jangkaan:</b> Fasa 3 Penilaian.<br>Minta murid kaitkan setiap fasa dengan misi yang mereka buat.</div></aside>
+</section>
+
+<!-- ============ SLAID 18: KUIZ ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Kuiz akhir</span>
+  <ol class="qdata">
+    <li data-a="1"><b>Laporan kerja baik pulih disediakan menggunakan aplikasi…</b><i>Hamparan elektronik</i><i>Pemprosesan kata</i><i>Lukisan</i><i>Kalkulator</i><em>Nota DSKP: laporan menggunakan aplikasi pemprosesan kata.</em></li>
+    <li data-a="2"><b>Bahagian yang menyenaraikan kuantiti, kos seunit dan jumlah ialah…</b><i>Pengenalan</i><i>Kesimpulan</i><i>Kos bahan</i><i>Objektif</i><em>Kos bahan direkod dalam bentuk jadual.</em></li>
+    <li data-a="0"><b>Gambar sebelum dan selepas serta resit diletakkan dalam bahagian…</b><i>Lampiran</i><i>Pengenalan</i><i>Objektif</i><i>Langkah-langkah</i><em>Lampiran ialah dokumen sokongan di hujung laporan.</em></li>
+    <li data-a="1"><b>Laporan yang lengkap perlu dimuat naik ke…</b><i>Kertas mahjung</i><i>Storan awan</i><i>Papan kenyataan</i><i>Peti surat</i><em>Storan awan: fail boleh diakses melalui Internet.</em></li>
+    <li data-a="0"><b>Ayat manakah sesuai untuk bahagian Objektif baik pulih?</b><i>Menggantikan plag 3 pin yang pecah</i><i>Plag berfungsi dengan baik</i><i>Kami belajar bekerjasama</i><i>Pena ujian dan penjalur wayar</i><em>Objektif menyatakan apa yang hendak dicapai.</em></li>
+  </ol>
+  <div data-quiz class="in">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1 / 5</span><span class="pill" data-qscore>Markah: 0</span></div>
+    <h2 data-qtext style="font-size:62px;min-height:150px"></h2>
+    <div class="opts" data-qopts></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Boleh dijawab secara kelas (angkat tangan A/B/C/D) atau individu.<br>Soalan berdasarkan nota DSKP 1.5.1 dan contoh laporan buku teks hlm. 56–58. Butang "Ulang kuiz" muncul di akhir. Edit soalan melalui ✏️ (kotak kuning).</div></aside>
+</section>
+
+<!-- ============ SLAID 19: PETA KONSEP ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Peta konsep</span>
+  <h2 class="in" style="margin-bottom:16px">Projek 1.0 Penyiasat Muda</h2>
+  <div class="cm in" data-cm>
+    <svg width="1680" height="640" style="position:absolute;inset:0" data-cmlines></svg>
+    <div class="node" data-p="-1" style="left:590px;top:0;width:500px;background:var(--yellow);font-size:36px">Projek 1.0 Penyiasat Muda</div>
+    <div class="node" data-p="0" style="left:0;top:200px;width:310px">1.1 Teknologi dan Kelestarian</div>
+    <div class="node" data-p="0" style="left:342px;top:200px;width:310px">1.2 Perancangan</div>
+    <div class="node" data-p="0" style="left:684px;top:200px;width:310px">1.3 Membaik Pulih dan Menilai</div>
+    <div class="node" data-p="0" style="left:1026px;top:200px;width:310px">1.4 Inovasi dan Kecerdasan Buatan</div>
+    <div class="node" data-p="0" style="left:1368px;top:200px;width:310px;background:var(--blue);color:#fff">1.5 Pelaporan</div>
+    <div class="node" data-p="5" style="left:180px;top:470px;width:340px">11 bahagian kandungan laporan</div>
+    <div class="node" data-p="5" style="left:560px;top:470px;width:340px">Aplikasi pemprosesan kata</div>
+    <div class="node" data-p="5" style="left:940px;top:470px;width:340px">5 tip laporan berkualiti</div>
+    <div class="node" data-p="5" style="left:1320px;top:470px;width:340px">Muat naik ke storan awan</div>
+  </div>
+  <button class="btn" data-cmbtn style="position:absolute;right:120px;top:100px">Tambah ▶</button>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tekan "Tambah ▶" dan minta murid teka nod seterusnya. Nama subtopik 1.1–1.5 ikut DSKP TnD T1.<br>Cabar murid sebut satu perkara yang mereka buat dalam setiap subtopik (rujuk Praktis Refleksi buku teks hlm. 59).</div></aside>
+</section>
+
+<!-- ============ SLAID 20: REFLEKSI ============ -->
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Refleksi diri · Projek 1</span>
+  <h2 class="in" style="margin-bottom:26px">Fikir kembali projek kamu</h2>
+  <div class="card pin in" style="margin-bottom:30px;padding:26px 36px"><p class="small">1. Adakah kamu menghadapi masalah semasa projek?<br>2. Apakah punca utama masalah itu?<br>3. Bagaimana kamu mengatasinya?<br>4. Apakah hasil tindakan tersebut?</p></div>
+  <p class="in" style="font-weight:700;margin-bottom:18px">Projek kumpulan saya…</p>
+  <div class="row in" data-rate style="gap:30px">
+    <button class="btn ghost" data-msg="Hebat! Kongsi rahsia kejayaan kumpulan kamu.">🌟 Berjaya</button>
+    <button class="btn ghost" data-msg="Bagus! Catat penambahbaikan dalam bahagian cabaran laporan.">🙂 Kurang berjaya</button>
+    <button class="btn ghost" data-msg="Tak apa! Kenal pasti punca dan cuba lagi bersama cikgu.">💪 Tidak berjaya</button>
+  </div>
+  <p class="fb in" data-ratefb></p>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Soalan refleksi diri daripada buku teks hlm. 59 (PDF 65); murid jawab dalam buku latihan.<br><b>Pentaksiran:</b> TnD ditaksir sepenuhnya melalui <b>PBD Projek</b> (tiada ujian sumatif) menggunakan rubrik pelaksanaan projek dalam Buku Panduan Pengurusan Projek TnD T1.<br><b>Tahap Penguasaan umum (DSKP):</b><ol><li>TP1 TAHU: menyatakan</li><li>TP2 FAHAM: menerangkan</li><li>TP3 BUAT: membuat (menghasilkan laporan)</li><li>TP4 AMAL: mengamalkan secara kreatif dan inovatif</li></ol></div></aside>
+</section>
+
+<!-- ============ BAR KAWALAN ============ -->
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid">☰</button>
+  <button class="ctl main" id="bPrev" title="Sebelum">◀</button>
+  <span id="count">1/20</span>
+  <button class="ctl main" id="bNext" title="Seterusnya">▶</button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)">📝</button>
+  <button class="ctl" id="bSound" title="Bunyi">🔊</button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini">↺</button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)">⛶</button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+
+</div></div>
+
+<style>
+@media print{
+  #printArea .ipanel{display:block!important}
+  #printArea .ipanel .bignum{font-size:14pt!important}
+  #printArea .opt .why{display:none!important}
+  #printArea .cop{display:none!important}
+  #printArea .itab{border:1px solid #444!important;padding:1mm 3mm!important}
+  #printArea .ck:before{border:1px solid #000!important;width:4mm!important;height:4mm!important;display:inline-block;margin-right:2mm}
+  #printArea .kos td,#printArea .kos th{font-size:10pt!important;padding:1mm 2mm!important;border:1px solid #444!important;color:#000!important;background:#fff!important}
+  #printArea .frame:before,#printArea .card.pin:before,#printArea #wheelWrap:after,#printArea .divider:before{display:none!important}
+  #printArea .ihint{display:none!important}
+  #printArea .qty{font-size:11pt!important}
+  #printArea .node{color:#000!important;background:#fff!important}
+  #printArea .ck{display:block!important}
+  #printArea .slot{border:1px solid #444!important;min-height:8mm!important;margin:1mm 0!important}
+}
+</style>
+<script>
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+const sx=e=>{const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/stage._s,y:(e.clientY-r.top)/stage._s}};
+
+/* === BUNYI (WEB AUDIO) === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊'};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+/* swipe: hanya jika bermula di kawasan bukan interaktif */
+let sw=null;const INTER='button,.chip,.flip,.reveal,.m-item,.hot,input,textarea,.ba,.fl,canvas,.panel,.opt,.slot,.tray';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA (simpan HTML asal setiap slaid) === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=slides[cur].dataset.editedHtml||original[cur];initSlide(slides[cur])};
+
+/* === KLIK UNTUK DEDAH === */
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}})}
+/* === KAD IMBAS === */
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'))}
+
+/* === SERET & LEPAS (Pointer Events: tetikus + sentuhan) === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} ✅`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} 🎉 Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === LANGKAH BERPERINGKAT === */
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach(s=>{s.style.opacity=.12;s.style.transition='opacity .35s'});let k=0;
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;if(items[k+1]&&items[k+1].tagName==='SPAN'){k++;items[k].style.opacity=1}k++;beep(true)}if(k>=items.length)btn.textContent='Selesai ✅'}}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;let left=parseInt(el.textContent)*60,run=null;
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cols=['#2B59A8','#FFD166','#C8102E','#14284B','#9DB3DC','#F1E2BC'],dark=[1,4,5];x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n,ci=i%cols.length;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[ci];x.fill();x.lineWidth=6;x.strokeStyle='#14284B';x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=dark.includes(ci)?'#14284B':'#fff';x.font='700 '+(n>10?20:28)+'px Atkinson Hyperlegible, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n);const seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;c.style.transition='';void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent='🎉 '+names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === HOTSPOT (data dibaca daripada senarai .print-only [data-hotlist]) === */
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();
+  const list=[...root.querySelectorAll('[data-hotlist] li')],hots=root.querySelectorAll('[data-hot]'),N=hots.length;
+  hots.forEach(h=>h.onclick=()=>{const li=list[+h.dataset.hot];if(!li)return;const t=li.querySelector('b'),rest=li.textContent.split('|').slice(1).join('|').trim();
+    root.querySelectorAll('.doc .ds').forEach(d=>d.style.background='');h.parentNode.style.background='#FFF1C9';
+    h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">Bahagian ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${t?t.textContent:''}</h3><p class="small" style="font-size:34px">${rest}</p>`;
+    cnt.textContent=`${seen.size} / ${N} bahagian diteroka`+(seen.size===N?' 🎉':'')})}
+
+/* === RANTAI (aliran berperingkat) === */
+function initChain(root){const btn=root.querySelector('[data-chainbtn]');if(!btn)return;const items=[...root.querySelectorAll('.ch')];
+  items.forEach((s,i)=>{if(i>0){s.style.opacity=.1;s.style.transition='opacity .4s'}});let k=1;btn.textContent='Langkah seterusnya ▶';
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;if(items[k+1])items[k+1].style.opacity=1;k+=2;beep(true)}if(k>=items.length){btn.textContent='Selesai ☁️✅'}}}
+
+/* === SOALAN PILIHAN (maklum balas daripada .why dalam setiap pilihan) === */
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const a=JSON.parse(q.dataset.q).a,fb=q.parentNode.querySelector('[data-qfb]');
+  q.querySelectorAll('.opt').forEach((o,i)=>o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(i===a?'right':'wrong');beep(i===a);const w=o.querySelector('.why');if(fb)fb.textContent=w?w.textContent:''})})}
+
+/* === GELANGSAR SEBELUM/SELEPAS === */
+function initBA(root){const ba=root.querySelector('[data-ba]');if(!ba)return;const after=ba.querySelector('.after'),h=ba.querySelector('.handle');
+  const set=e=>{const r=ba.getBoundingClientRect();let p=(e.clientX-r.left)/r.width*100;p=Math.max(2,Math.min(98,p));after.style.clipPath=`inset(0 0 0 ${p}%)`;h.style.left=p+'%'};
+  ba.onpointerdown=e=>{ba.setPointerCapture(e.pointerId);set(e);ba.onpointermove=set};ba.onpointerup=()=>ba.onpointermove=null}
+
+/* === KALKULATOR KOS BAHAN === */
+function initCost(root){const t=root.querySelector('[data-cost]');if(!t)return;const tot=t.querySelector('[data-total]');
+  const calc=()=>{let s=0;t.querySelectorAll('tr[data-price]').forEach(tr=>{const q=+tr.querySelector('.qty').textContent,v=q*parseFloat(tr.dataset.price);tr.querySelector('[data-sub]').textContent=v.toFixed(2);s+=v});tot.textContent=s.toFixed(2)};
+  t.querySelectorAll('tr[data-price]').forEach(tr=>{const q=tr.querySelector('.qty');
+    tr.querySelector('[data-inc]').onclick=()=>{q.textContent=Math.min(20,+q.textContent+1);calc();beep(true)};
+    tr.querySelector('[data-dec]').onclick=()=>{q.textContent=Math.max(0,+q.textContent-1);calc()}});calc()}
+
+/* === SIMULASI BAHARU: SUSUN LAPORAN === */
+function initSusun(root){const box=root.querySelector('[data-susun]');if(!box)return;
+  const slots=[...box.querySelectorAll('.slot')],chips=[...box.querySelectorAll('.schip')],N=slots.length,sc=root.querySelector('[data-sscore]'),cop=box.querySelector('[data-cop]');let picked=null;
+  const done=()=>box.querySelectorAll('.slot.full').length;
+  const upd=()=>{const d=done();sc.textContent=d===N?`${N} / ${N} 🎉 Laporan SIAP!`:`${d} / ${N}`;if(d===N&&cop&&!cop.classList.contains('on')){cop.classList.add('on');beep(true);setTimeout(()=>beep(true),300)}};
+  const tryPlace=(ch,sl)=>{if(sl&&!sl.classList.contains('full')&&sl.dataset.k===ch.dataset.k){sl.appendChild(ch);sl.classList.add('full');ch.classList.remove('picked');ch.classList.add('ok');
+      const pv=box.querySelector(`.pvl[data-k="${ch.dataset.k}"]`);if(pv)pv.classList.add('on');beep(true);upd();return true}
+    if(sl){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}return false};
+  slots.forEach(sl=>sl.onclick=()=>{if(picked){const p=picked;picked=null;if(!tryPlace(p,sl))p.classList.remove('picked')}});
+  chips.forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top,x0=e.clientX,y0=e.clientY;let moving=false,ph=null;
+    const hit=ev=>slots.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};
+    const mv=ev=>{if(!moving){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<8)return;moving=true;ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+        ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';ch.style.transformOrigin='0 0';document.body.appendChild(ch)}
+      place(ev);slots.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);slots.forEach(b=>b.classList.remove('over'));
+      if(!moving){if(picked&&picked!==ch)picked.classList.remove('picked');picked=ch.classList.toggle('picked')?ch:null;return}
+      ch.classList.remove('drag');ch.style.cssText='';const sl=hit(ev);home.insertBefore(ch,ph);ph.remove();if(picked){picked.classList.remove('picked');picked=null}tryPlace(ch,sl)};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=root.querySelector('[data-sreset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();upd()}
+
+/* === SENARAI SEMAK === */
+function initCheck(root){const c=root.querySelector('[data-check]');if(!c)return;const it=[...c.querySelectorAll('.ck')],cnt=root.querySelector('[data-ckcount]'),cop=root.querySelector('[data-cop]');
+  const upd=()=>{const n=c.querySelectorAll('.ck.on').length;cnt.textContent=`${n} / ${it.length}`+(n===it.length?' 🎉':'');if(cop)cop.classList.toggle('on',n===it.length)};
+  it.forEach(b=>b.onclick=()=>{b.classList.toggle('on');beep(b.classList.contains('on'));upd()});upd()}
+
+/* === INFOGRAFIK TAB FAIL (dibuka berperingkat) === */
+function initInfo(root){const w=root.querySelector('[data-info]');if(!w)return;const tabs=[...w.querySelectorAll('.itab')],pans=[...w.querySelectorAll('.ipanel')],nx=w.querySelector('[data-inext]');let opened=-1;
+  const show=i=>{if(i>opened+1)return;tabs.forEach((t,j)=>{t.classList.toggle('cur',j===i);t.classList.toggle('open',j<=Math.max(opened,i));t.classList.toggle('lock',j>Math.max(opened,i)+1)});pans.forEach((p,j)=>p.classList.toggle('on',j===i));
+    if(i>opened){opened=i;beep(true)}tabs.forEach((t,j)=>t.classList.toggle('lock',j>opened+1));nx.textContent=opened>=tabs.length-1?'Lengkap ✅':'Buka seterusnya ▶';nx._i=i};
+  tabs.forEach((t,j)=>{t.classList.remove('cur','open');t.classList.toggle('lock',j>0);t.onclick=()=>{if(j>opened+1){t.classList.add('shake');beep(false);setTimeout(()=>t.classList.remove('shake'),450);return}show(j)}});
+  pans.forEach(p=>p.classList.remove('on'));nx.textContent='Buka seterusnya ▶';nx.onclick=()=>{if(opened<tabs.length-1)show(opened+1)}}
+
+/* === KUIZ AKHIR (dibaca daripada .qdata) === */
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const qd=root.querySelector('.qdata');if(!qd)return;const quiz=[...qd.children].map(li=>({q:(li.querySelector('b')||{}).textContent||'',o:[...li.querySelectorAll('i')].map(x=>x.textContent),a:+li.dataset.a,w:(li.querySelector('em')||{}).textContent||''}));const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.innerHTML=(ok?'✅ ':'❌ ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-red">${sc} / ${quiz.length}</span> ${sc===quiz.length?'🏆':sc>=3?'👍':'💪'}`;O.innerHTML='';F.textContent=sc===quiz.length?'Cemerlang! Laporan kamu pasti SIAP.':sc>=3?'Bagus! Ulang kaji bahagian yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='↺ Ulang kuiz';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+
+/* === PETA KONSEP (nod statik dalam HTML) === */
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');svg.innerHTML='';
+  const els=[...cm.querySelectorAll('.node')];els.forEach((n,j)=>n.classList.toggle('on',j===0));let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=+el.dataset.p;el.classList.add('on');
+    if(p>=0&&els[p]){const a=els[p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#14284B" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✅'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]');
+  r.querySelectorAll('button').forEach(b=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background='var(--yellow)';fb.textContent=b.dataset.msg||'';beep(true)})}
+
+/* === MULAKAN SETIAP SLAID === */
+function initSlide(s){[initReveal,initFlip,initDD,initSteps,initTimer,initWheel,initHot,initChain,initQ,initBA,initCost,initSusun,initCheck,initInfo,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h=parseInt(location.hash.slice(1));go(h>0?h-1:0);
+</script>
+<!-- ============ ADDON: EDIT / PADAM / SIMPAN / CETAK (slidebljr) ============ -->
+<style>
+/* === ADDON: skrin === */
+.print-only,.skema{display:none!important}
+#toast{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 30px var(--body);padding:14px 30px;border-radius:999px;z-index:120;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#editBar{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:none;gap:14px;z-index:110;background:#fff;border:4px solid var(--ink);border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);align-items:center}
+body.editing #editBar{display:flex}
+#editBar button{font:700 26px var(--body);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;background:#fff}
+#editBar button.pri{background:var(--yellow)}
+#editBar span{font:700 24px var(--body);color:var(--ink2)}
+body.editing [contenteditable=true]{outline:3px dashed rgba(47,111,222,.55);outline-offset:4px;cursor:text}
+body.editing [contenteditable=true]:focus{outline:4px solid var(--blue);background:rgba(47,111,222,.06)}
+body.editing .sel-del{outline:5px solid var(--red)!important;background:rgba(214,40,57,.08)!important}
+body.editing .reveal .ans{opacity:1}body.editing .reveal .cover{display:none}
+body.editing .flip .inner{transform:none!important}
+body.editing .flip .face{position:relative;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;height:auto;margin-bottom:10px}
+body.editing .flip{overflow:auto}
+#printPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:900px;overflow:auto;padding:36px 42px;z-index:130}
+#printPanel label{display:flex;align-items:center;gap:16px;font:600 30px var(--body);padding:8px 0;cursor:pointer}
+#printPanel input[type=checkbox]{width:34px;height:34px;accent-color:var(--orange)}
+#printArea{display:none}
+.qdata{display:none}
+body.editing .slide .qdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:#FFFBE6;border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .qdata li{font-size:24px;margin-bottom:12px}body.editing .qdata b,body.editing .qdata i,body.editing .qdata em{display:block}
+body.editing .qdata:before{content:"Soalan kuiz (edit di sini; data-a = nombor jawapan betul, 0 = A)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+/* === ADDON: cetak === */
+@media print{
+  #printArea .qdata{display:block!important;padding-left:6mm}#printArea .qdata li{margin-bottom:3mm}#printArea .qdata b{display:block}#printArea .qdata i{display:block;font-style:normal;margin-left:4mm}#printArea .qdata em{display:none}#printArea.with-skema .qdata em.skema{display:block!important}
+  @page{size:A4;margin:14mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #viewport{display:none!important}
+  #printArea{display:block!important;font-family:var(--body);color:#000}
+  #printArea .ph{border-bottom:3px solid #000;margin-bottom:10mm;padding-bottom:4mm}
+  #printArea .ph h1{font:800 22pt/1.1 var(--head)}#printArea .ph p{font-size:11pt}
+  #printArea .pslide{break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px dashed #999}
+  #printArea .pslide *:not(svg *){position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;animation:none!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;height:auto!important;width:auto!important}
+  #printArea .seclabel{font:700 9pt var(--body);text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #printArea h1,#printArea .divider .num{font:800 20pt/1.15 var(--head)!important;color:#000!important}
+  #printArea h2{font:800 16pt/1.2 var(--head)!important;margin:2mm 0 3mm!important;color:#000!important}
+  #printArea h3{font:800 12.5pt/1.25 var(--head)!important;color:#000!important}
+  #printArea p,#printArea li,#printArea .chip,#printArea .pill,#printArea .opt,#printArea .m-item,#printArea .node,#printArea td,#printArea th,#printArea div{font-size:11pt!important;line-height:1.4!important}
+  #printArea .tag{font-size:8pt!important;padding:1mm 3mm!important;margin-bottom:2mm!important}
+  #printArea .card,#printArea .reveal,#printArea .flip .face,#printArea .bin,#printArea .chip,#printArea .opt,#printArea .m-item{border:1px solid #444!important;border-radius:3mm!important;padding:2.5mm 4mm!important;margin:1.5mm 0!important;background:#fff!important;color:#000!important}
+  #printArea .row,#printArea .opts,#printArea .chips,#printArea .match{display:flex!important;flex-wrap:wrap!important;gap:3mm!important}
+  #printArea .row>*,#printArea .opts>*{flex:1 1 45%!important}
+  #printArea svg{max-height:70mm!important;width:auto!important;max-width:100%!important}
+  #printArea .flip .inner{display:block!important}
+  #printArea .flip .back{border-style:dashed!important}
+  #printArea .flip .face{color:#000!important}#printArea .flip .face *{color:#000!important}
+  #printArea .reveal .cover,#printArea button,#printArea input,#printArea textarea,#printArea canvas,#printArea .hot,#printArea .timer,#printArea .ba .handle,#printArea .nota,#printArea .stopno,#printArea .hint,#printArea [data-noprint]{display:none!important}
+  #printArea .ans-line{display:block!important;border-bottom:1px solid #000;height:9mm;margin:1mm 0}
+  #printArea .print-only{display:block!important}
+  #printArea.with-skema .skema{display:block!important;border:1.5px solid #0a7;background:#effaf4!important;padding:2mm 4mm!important;margin-top:2mm!important;border-radius:2mm}
+  #printArea.with-skema .skema::before{content:"Skema: ";font-weight:800}
+}
+@media print{#wheelWrap:after,.wheelWrap:after{display:none!important}}
+</style>
+<div id="addonUI">
+  <div id="toast"></div>
+  <div id="editBar"><span>Mod Edit: klik teks untuk ubah</span><button data-ed="del">🗑️ Padam dipilih</button><button data-ed="slide">🗑️ Padam slaid</button><button class="pri" data-ed="save">💾 Simpan</button><button data-ed="done">✔ Selesai</button></div>
+  <div class="panel" id="printPanel">
+    <h3 style="margin-bottom:14px">🖨️ Cetak nota</h3>
+    <p class="small" style="margin-bottom:10px">Pilih bahagian:</p>
+    <div data-secs></div>
+    <hr style="margin:16px 0;border:none;border-top:3px dashed var(--ink2)">
+    <label><input type="checkbox" data-skema> Sertakan skema jawapan</label>
+    <div class="row" style="gap:16px;margin-top:20px"><button class="btn" data-doprint>🖨️ Cetak</button><button class="btn ghost" data-closeprint>Tutup</button></div>
+    <p class="small" style="margin-top:14px;color:var(--ink2);font-size:24px">Jika tetingkap cetak tidak muncul, buka fail HTML ini terus dalam Chrome.</p>
+  </div>
+</div>
+<div id="printArea"></div>
+<script>
+/* === ADDON: EDIT / PADAM / SIMPAN / CETAK === */
+{
+const KEY='slaid-edit:'+document.title;
+const stageEl=document.getElementById('stage'),bar=document.getElementById('bar'),ui=document.getElementById('addonUI');
+stageEl.appendChild(ui);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+/* butang tambahan dalam bar */
+const mk=(ic,title,fn)=>{const b=document.createElement('button');b.className='ctl';b.textContent=ic;b.title=title;b.onclick=fn;bar.insertBefore(b,document.getElementById('bFull'));return b};
+const EDITABLE='h1,h2,h3,h4,p,li,td,th,.qdata b,.qdata i,.qdata em,.chip,.pill:not([data-score]):not([data-hotcount]),.m-item,.node,.tag,.opt,.sit span,.face>div,.ans,.card>div:not(:has(*))';
+let editing=false,selected=null;
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);
+  slides.forEach(s=>s.querySelectorAll(EDITABLE).forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')}));
+  if(!on&&selected){selected.classList.remove('sel-del');selected=null}}
+/* pilih elemen untuk dipadam */
+stageEl.addEventListener('click',e=>{if(!editing)return;const t=e.target.closest('.slide.active *');if(!t||t.closest('#editBar,#bar'))return;
+  const blk=t.closest('.card,.chip,.reveal,.flip,.opt,.m-item,.sit,.pill,li,p,h2,h3,.node,svg')||t;if(selected)selected.classList.remove('sel-del');selected=blk;blk.classList.add('sel-del')},true);
+/* sekat interaksi biasa semasa edit (kecuali menaip) */
+['pointerdown'].forEach(ev=>stageEl.addEventListener(ev,e=>{if(editing&&e.target.closest('.flip,.chip,[data-reveal]')&&!e.target.isContentEditable){e.stopPropagation()}},true));
+const clean=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));d.querySelectorAll('.sel-del').forEach(x=>x.classList.remove('sel-del'));return d.innerHTML};
+function save(){const wasEdit=editing;if(wasEdit)setEdit(false);
+  const data={v:1,slides:slides.map(s=>s.dataset.deleted?null:(s.dataset.editedHtml||null)),deleted:slides.map(s=>!!s.dataset.deleted)};
+  if(ls.set(data))toast('Disimpan ✓');else toast('Tidak dapat simpan dalam pelayar ini');if(wasEdit)setEdit(true)}
+/* simpan HTML yang diedit: ambil semasa edit selesai supaya keadaan interaktif tak tersimpan */
+function snapshot(){slides.forEach((s,i)=>{s.dataset.editedHtml=clean(s.innerHTML)})}
+document.querySelector('[data-ed="del"]').onclick=()=>{if(!selected){toast('Klik dahulu elemen yang hendak dipadam');return}selected.remove();selected=null;toast('Dipadam. Tekan 💾 untuk simpan')};
+document.querySelector('[data-ed="slide"]').onclick=()=>{if(slides.filter(s=>!s.dataset.deleted).length<=1)return;const s=slides[cur];s.dataset.deleted='1';s.style.display='none';toast('Slaid dipadam. Tekan 💾 untuk simpan');nextAlive(1)};
+document.querySelector('[data-ed="save"]').onclick=()=>{snapshot();save()};
+document.querySelector('[data-ed="done"]').onclick=()=>{snapshot();setEdit(false);slides.forEach(initSlide);go(cur)};
+function nextAlive(d){let i=cur;for(let k=0;k<slides.length;k++){i+=d;if(i<0||i>=slides.length)break;if(!slides[i].dataset.deleted){go(i);return}}for(let j=0;j<slides.length;j++)if(!slides[j].dataset.deleted){go(j);return}}
+/* langkau slaid dipadam semasa navigasi */
+const _go=go;window.go=go=function(i){if(slides[i]&&slides[i].dataset.deleted){const d=i>=cur?1:-1;let j=i;while(slides[j]&&slides[j].dataset.deleted)j+=d;if(!slides[j])return;i=j}_go(i)};
+mk('✏️','Edit isi (E)',()=>{if(editing){snapshot();setEdit(false);slides.forEach(initSlide);go(cur)}else{slides.forEach((s,i)=>{s.innerHTML=s.dataset.editedHtml||original[i]});setEdit(true);toast('Mod Edit aktif')}});
+mk('💾','Simpan',()=>{snapshot();save()});
+mk('↩️','Pulih isi asal',()=>{ls.del();slides.forEach((s,i)=>{s.innerHTML=original[i];delete s.dataset.editedHtml;delete s.dataset.deleted;s.style.display='';initSlide(s)});setEdit(false);go(0);toast('Isi asal dipulihkan')});
+mk('🖨️','Cetak (P)',()=>{document.getElementById('printPanel').classList.toggle('show')});
+/* muat suntingan tersimpan */
+const saved=ls.get();
+if(saved&&saved.slides&&saved.slides.length===slides.length){slides.forEach((s,i)=>{if(saved.deleted&&saved.deleted[i]){s.dataset.deleted='1';s.style.display='none'}else if(saved.slides[i]){s.innerHTML=saved.slides[i];s.dataset.editedHtml=saved.slides[i];initSlide(s)}});
+  const hh=parseInt(location.hash.slice(1));go(hh>0?hh-1:0);if(slides[cur].dataset.deleted)nextAlive(1);toast('Suntingan tersimpan dimuatkan')}
+/* === CETAK === */
+const secs=[...new Set(slides.map(s=>s.dataset.sec||'Umum'))],box=document.querySelector('[data-secs]');
+box.innerHTML=secs.map((s,i)=>`<label><input type="checkbox" checked data-sec-i="${i}"> ${s.replace(/</g,'&lt;')}</label>`).join('');
+document.querySelector('[data-closeprint]').onclick=()=>document.getElementById('printPanel').classList.remove('show');
+document.querySelector('[data-doprint]').onclick=()=>{const pick=new Set([...box.querySelectorAll('input:checked')].map(c=>secs[+c.dataset.secI]));const sk=document.querySelector('[data-skema]').checked;
+  const pa=document.getElementById('printArea');pa.className=sk?'with-skema':'';
+  const h1=slides[0].querySelector('h1'),title=h1?h1.innerText.replace(/\s+/g,' ').trim():document.title;
+  let html=`<div class="ph"><h1>${title.replace(/</g,'&lt;')}</h1><p>${document.title.replace(/</g,'&lt;')}${sk?' · dengan skema jawapan':''}</p><p>Nama: ______________________ &nbsp; Kelas: __________ &nbsp; Tarikh: __________</p></div>`;
+  slides.forEach((s,i)=>{if(s.dataset.deleted||!pick.has(s.dataset.sec||'Umum'))return;const c=document.createElement('div');c.innerHTML=s.dataset.editedHtml||original[i];
+    c.querySelectorAll('.reveal').forEach(r=>{const a=r.querySelector('.ans');if(a){a.classList.add('skema');r.insertAdjacentHTML('beforeend','<span class="ans-line"></span><span class="ans-line"></span>')}});
+    c.querySelectorAll('[data-qtext],[data-qopts],[data-qf],[data-qnext],[data-qnum],[data-qscore]').forEach(x=>x.remove());
+    c.querySelectorAll('.qdata li').forEach(li=>{const is=[...li.querySelectorAll('i')];is.forEach((x,k)=>x.textContent='ABCDEFG'[k]+'. '+x.textContent);const a=+li.dataset.a,ex=li.querySelector('em');const t=(is[a]?is[a].textContent:'')+(ex?' — '+ex.textContent:'');if(ex)ex.remove();li.insertAdjacentHTML('beforeend',`<em class="skema">${t.replace(/</g,'&lt;')}</em>`)});
+    c.querySelectorAll('.chip').forEach(ch=>{const b=ch.closest('[data-dd]');if(b&&ch.dataset.ans){const bin=b.querySelector(`[data-bin="${ch.dataset.ans}"] h3`);if(bin)ch.insertAdjacentHTML('beforeend',` <span class="skema">${bin.textContent.trim()}</span>`)}});
+    html+=`<div class="pslide ${s.classList.contains('divider')?'divider':''}"><div class="seclabel">${(s.dataset.sec||'').replace(/</g,'&lt;')}</div>${c.innerHTML}</div>`});
+  pa.innerHTML=html;document.getElementById('printPanel').classList.remove('show');toast('Membuka tetingkap cetak…');setTimeout(()=>{try{window.print()}catch(e){toast('Buka fail dalam Chrome untuk cetak')}},400)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable){e.stopImmediatePropagation();return}if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if(e.key==='e'||e.key==='E')bar.querySelector('[title^="Edit"]').click();if(e.key==='p'||e.key==='P')document.getElementById('printPanel').classList.toggle('show')},true);
+}
+</script>
+<!-- ============ TAMAT ADDON ============ -->
+
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script src="../../teras/kunci.js"></script><meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pinggan Sihat · Projek 2 Promo Saji</title>
+<script>(function(){try{var m=localStorage.getItem('mathmotion-mode');if(m==='cerah'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}})();</script>
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url('../../teras/fonts/inter-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url('../../teras/fonts/inter-latin-700-normal.woff2') format('woff2')}
+:root{--bg:#0B1220;--sf:#131C2E;--sf2:#1A2540;--sf3:#0E1626;--bd:#22304A;--bd2:#2E3E5C;--tx:#E6EDF7;--mu:#94A3B8;--dim:#334155;--te:#2DD4BF;--pa:#FB923C;--tr:#38BDF8;--am:#FBBF24;--pu:#A78BFA;--ok:#34D399;--gr:#34D399;--pk:#F472B6;--rd:#F87171;--bad:#F87171;--on:#0B1220;--grid:#ffffff07;
+ font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--tx);background:var(--bg)}
+html.light{--bg:#F4F6FB;--sf:#FFFFFF;--sf2:#EEF2F8;--sf3:#FAFBFE;--bd:#D5DCE8;--bd2:#C3CBDA;--tx:#14152B;--mu:#55607A;--dim:#C3CBDA;--te:#0D9488;--pa:#EA580C;--tr:#0284C7;--am:#B45309;--pu:#7C3AED;--ok:#059669;--gr:#059669;--pk:#DB2777;--rd:#DC2626;--bad:#DC2626;--on:#FFFFFF;--grid:#14152B08;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));max-width:1200px;width:100%;margin:0 auto}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.top .ttl{font-weight:800;font-size:15px;color:var(--mu);letter-spacing:.04em}
+.top .snd-btn{height:auto;min-height:44px;border-radius:16px}
+.stage{min-height:0;background:var(--sf3);border:1px solid var(--bd);border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage svg{width:100%;height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.info{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 14px;min-height:74px;line-height:1.5;font-size:15px}
+.info b.t{display:block;font-size:19px;color:var(--am);margin-bottom:2px}
+.info .tip{color:var(--mu);font-size:13px;margin-top:4px}
+.info .ok{color:var(--ok);font-weight:800}.info .no{color:var(--bad);font-weight:800}
+.info .eq{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--sf2);border:1px solid var(--bd2);font-weight:700}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{background:var(--sf);border:2px solid var(--bd2);border-radius:13px;padding:12px 6px;font-weight:800;font-size:15px;line-height:1.25}
+.chip.on{background:var(--am);border-color:var(--am);color:#2a1d03}
+.chip.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}.chip.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.chip:disabled{cursor:default}
+.big{background:var(--tr);border:0;color:var(--on);border-radius:13px;padding:13px 6px;font-weight:900;font-size:15px;grid-column:1/-1}
+.big.alt{background:var(--sf);border:2px solid var(--bd2);color:var(--tx)}
+.big:disabled{opacity:.45;cursor:not-allowed}
+.step{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:6px 10px}
+.step input{flex:1;accent-color:var(--am);height:30px}
+.step b{min-width:96px;text-align:center;font-size:16px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:6px;background:var(--dim)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--am)}
+.full{grid-column:1/-1}
+@media(min-width:900px) and (min-aspect-ratio:4/3){
+ .wrap{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"m m" "s i" "s c"}
+ .top{grid-area:m}.stage{grid-area:s}.info{grid-area:i;align-self:start;font-size:16px;padding:18px}.ctrl{grid-area:c;align-self:end}
+ .info b.t{font-size:23px}.info .eq{font-size:16px}
+}
+@media(max-height:620px){.wrap{gap:7px;padding-top:8px}.chip{padding:9px 4px;font-size:14px}.info{padding:8px 11px;min-height:62px;font-size:14px}.info b.t{font-size:17px}.big{padding:10px 4px}}
+@media(max-width:420px){.chip,.big{font-size:13.5px}}
+.hp-i{display:none}
+@media(max-width:600px) and (orientation:portrait){.top .ttl{display:none}.ctrl .chip.full,.ctrl .dots.full{flex:1 1 100%}.ctrl .step .sb{min-width:44px;height:38px;border-radius:10px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px}}
+.step .sb{width:44px;height:40px;border-radius:11px;border:2px solid var(--bd2);background:var(--sf2);font-weight:900;font-size:20px;flex:none}
+</style>
+<link rel="stylesheet" href="../../teras/hp.css">
+<style id="nozoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+</head>
+<body>
+<div id="backAL" style="padding:calc(14px + env(safe-area-inset-top)) 12px 0;position:relative;z-index:50;max-width:1200px;width:100%;margin:0 auto"><a href="../#/teroka" style="display:inline-flex;align-items:center;gap:10px;background:#FBBF24;color:#2a1d03;border-radius:14px;padding:12px 22px;font:900 17px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 22px #fbbf2444">&#8592; Kembali</a></div><script>if(window.top!==window.self)document.getElementById("backAL").style.display="none"</script>
+<div class="wrap">
+ <div class="top"><span class="ttl">2.1 PINGGAN SUKU-SUKU SEPARUH</span><span id="sndslot" style="display:flex"></span></div>
+ <div class="stage" id="stage"><svg id="svg" data-hp-txt="1.3" viewBox="0 0 480 400" aria-label="Pinggan Sihat"></svg></div>
+ <div class="info" id="info" aria-live="polite"></div>
+ <div class="ctrl" id="ctrl"></div>
+</div>
+<script>
+'use strict';
+const svg=document.getElementById('svg'),info=document.getElementById('info'),ctrl=document.getElementById('ctrl');
+const snd=n=>{if(window.FX)FX.play(n)};
+const T=(x,y,t,c='tx',z=18,a='middle',w=800)=>`<text x="${x}" y="${y}" style="fill:var(--${c})" font-size="${z}" font-weight="${w}" text-anchor="${a}" dominant-baseline="central" font-family="Inter,Arial,sans-serif">${t}</text>`;
+const BX=(x,y,w,h,c,f=14,rx=14,sw=2.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="fill:color-mix(in srgb,var(--${c}) ${f}%,transparent);stroke:var(--${c})" stroke-width="${sw}"/>`;
+const LN=(x1,y1,x2,y2,c='mu',w=3,ex='')=>`<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" style="stroke:var(--${c})" stroke-width="${w}" stroke-linecap="round"${ex}/>`;
+function HD(x2,y2,a,c,s=16,fill=true){const p1=[x2+s*Math.cos(a+Math.PI-.45),y2+s*Math.sin(a+Math.PI-.45)],p2=[x2+s*Math.cos(a+Math.PI+.45),y2+s*Math.sin(a+Math.PI+.45)],d=`M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} L${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+ return fill?`<path d="${d} Z" style="fill:var(--${c});stroke:var(--${c})" stroke-width="2" stroke-linejoin="round"/>`:`<path d="${d}" fill="none" style="stroke:var(--${c})" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`}
+const AR=(x1,y1,x2,y2,c='mu',w=3)=>{const a=Math.atan2(y2-y1,x2-x1);return LN(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,w)+HD(x2,y2,a,c,13)};
+function wrapT(s,n){const w=String(s).split(' '),o=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){o.push(c);c=x}else c=(c+' '+x).trim()});if(c)o.push(c);return o}
+const TL=(x,y,s,n,c='tx',z=17,w=800)=>{const L=wrapT(s,n);return L.map((t,i)=>T(x,y+(i-(L.length-1)/2)*z*1.25,t,c,z,'middle',w)).join('')};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= 2.1 Pinggan Sihat: isi Pinggan Suku-Suku Separuh (SP 2.1.1, 2.1.3 · BT ms 65–66) ================= */
+// z: 0 = ½ sayur & buah, 1 = ¼ karbohidrat, 2 = ¼ protein, 3 = elakkan (gula/lemak berlebihan)
+const MAK=[
+ {n:'Brokoli',z:0},{n:'Lobak merah',z:0},{n:'Kangkung',z:0},{n:'Tembikai',z:0},{n:'Pisang',z:0},{n:'Ulam-ulaman',z:0},
+ {n:'Nasi putih',z:1},{n:'Roti gandum',z:1},{n:'Ubi keledek',z:1},{n:'Mi',z:1},
+ {n:'Ikan bakar',z:2},{n:'Telur rebus',z:2},{n:'Ayam',z:2},{n:'Daging',z:2},
+ {n:'Air manis',z:3,w:'Air manis mengandungi gula berlebihan. Minum air kosong 6–8 gelas sehari.'},
+ {n:'Kuih bergula',z:3,w:'Makanan sihat tidak mengandungi gula yang berlebihan.'}
+];
+const ZN=['½ Sayur & buah','¼ Karbohidrat','¼ Protein','Elakkan'],ZC=['gr','am','pk','rd'];
+const N=9;let S;
+function baru(){const a=shuf(MAK.filter(x=>x.z===0)).slice(0,3),b=shuf(MAK.filter(x=>x.z===1)).slice(0,2),c=shuf(MAK.filter(x=>x.z===2)).slice(0,2),d=shuf(MAK.filter(x=>x.z===3)).slice(0,1);
+ S={deck:shuf(a.concat(b,c,d,[shuf(MAK.filter(x=>x.z===0&&!a.includes(x)))[0]])),i:0,pick:null,res:[],put:[[],[],[],[]],done:false};render()}
+function plate(){
+ const cx=200,cy=200,r=150;let g=`<circle cx="${cx}" cy="${cy}" r="${r+16}" style="fill:var(--sf);stroke:var(--bd2)" stroke-width="4"/>`;
+ const arc=(d,c)=>`<path d="${d}" style="fill:color-mix(in srgb,var(--${c}) 20%,transparent);stroke:var(--${c})" stroke-width="3"/>`;
+ g+=arc(`M${cx} ${cy}V${cy-r}A${r} ${r} 0 0 0 ${cx} ${cy+r}Z`,'gr')+arc(`M${cx} ${cy}H${cx+r}A${r} ${r} 0 0 0 ${cx} ${cy-r}Z`,'am')+arc(`M${cx} ${cy}V${cy+r}A${r} ${r} 0 0 0 ${cx+r} ${cy}Z`,'pk');
+ g+=T(cx-80,cy-115,'½','gr',26)+T(cx+48,cy-128,'¼','am',22)+T(cx+48,cy+132,'¼','pk',22);
+ const pos=[[[cx-95,cy-60],[cx-105,cy-15],[cx-95,cy+30],[cx-75,cy+75],[cx-55,cy-95]],[[cx+72,cy-78],[cx+66,cy-44],[cx+86,cy-16]],[[cx+72,cy+22],[cx+64,cy+56],[cx+88,cy+90]]];
+ [0,1,2].forEach(z=>S.put[z].forEach((m,j)=>{const[p,q]=pos[z][j%pos[z].length];g+=`<rect x="${p-48}" y="${q-14}" width="96" height="28" rx="14" style="fill:var(--${ZC[z]})"/>`+T(p,q,m.n,'on',12)}));
+ g+=`<rect x="400" y="120" width="56" height="150" rx="12" style="fill:color-mix(in srgb,var(--tr) 18%,transparent);stroke:var(--tr)" stroke-width="3"/>`+T(428,290,'Air','tr',14)+T(428,308,'kosong','tr',14);
+ if(S.put[3].length)g+=BX(380,330,96,48,'rd',14,12)+T(428,346,'Elakkan','rd',12)+T(428,364,S.put[3].length+' item','rd',13);
+ return g}
+function stageSVG(){
+ let g=plate();
+ if(S.done){g+=BX(60,170,280,60,'am',85,16,0)+T(200,200,`${S.res.filter(Boolean).length} / ${N} betul`,'on',24);return g}
+ const m=S.deck[S.i];g+=T(200,16,`Makanan ${S.i+1} / ${N}`,'mu',14);
+ g+=BX(120,368,160,30,'tx',90,15,0)+T(200,383,m.n,'bg',17);
+ return g}
+function infoHTML(){
+ if(S.done){const sc=S.res.filter(Boolean).length;return `<b class="t">${sc===N?'Cemerlang!':sc>=7?'Bagus!':'Cuba lagi!'}</b>Pinggan Suku-Suku Separuh: <b style="color:var(--gr)">separuh sayur-sayuran dan buah-buahan</b>, <b style="color:var(--am)">suku karbohidrat</b>, <b style="color:var(--pk)">suku protein</b>, serta minum air kosong.<div class="eq">Ciri makanan sihat: pelbagai, mencukupi, seimbang dan sederhana.</div>`}
+ const m=S.deck[S.i];
+ if(S.pick===null)return `<b class="t">Letak di mana?</b>Pilih bahagian pinggan untuk <b>${m.n.toLowerCase()}</b>.<div class="tip">Rujukan: Buku teks ms 65 (Pinggan Suku-Suku Separuh, Malaysian Dietary Guidelines 2020).</div>`;
+ const ok=S.res[S.i];
+ return `<b class="t">${ok?'<span class="ok">Betul!</span>':'<span class="no">Belum tepat.</span>'}</b>${m.z===3?m.w:`${m.n} diletakkan di bahagian <b style="color:var(--${ZC[m.z]})">${ZN[m.z].toLowerCase()}</b>.`}`}
+function setCtrl(){
+ const dots=`<div class="dots full">${S.deck.map((_,j)=>`<i class="${j<S.res.length?(S.res[j]?'ok':'no'):''}${j===S.i&&!S.done?' cur':''}"></i>`).join('')}</div>`;
+ if(S.done){ctrl.innerHTML=dots+`<button class="big" id="lagi">Main semula</button>`;document.getElementById('lagi').onclick=()=>{snd('ketik');baru()};return}
+ const ans=S.pick!==null,m=S.deck[S.i];
+ ctrl.innerHTML=dots+ZN.map((z,k)=>`<button class="chip${ans?(k===m.z?' ok':(S.pick===k?' no':'')):''}" data-z="${k}"${ans?' disabled':''}>${z}</button>`).join('')+(ans?`<button class="big" id="nx">${S.i<N-1?'Makanan seterusnya →':'Lihat keputusan →'}</button>`:'');
+ ctrl.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{if(S.pick!==null)return;S.pick=+b.dataset.z;const ok=S.pick===m.z;S.res.push(ok);S.put[m.z].push(m);snd(ok?'betul':'salah');render();if(ok&&window.FX)FX.stars(document.getElementById('stage'),6)});
+ const nx=document.getElementById('nx');if(nx)nx.onclick=()=>{if(S.i<N-1){S.i++;S.pick=null;snd('langkah')}else{S.done=true;snd('menang');if(window.FX)FX.stars(document.getElementById('stage'),16)}render()};
+}
+function render(){svg.innerHTML=stageSVG();info.innerHTML=infoHTML();setCtrl()}
+baru();
+</script>
+<script src="../../teras/fx.js"></script>
+<script src="../../teras/hp.js"></script>
+<script>if(window.FX){document.getElementById('sndslot').innerHTML=FX.button()}</script>
+<script id="nozoomjs">(function(){var p=function(e){e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&['+','-','=','0','_'].indexOf(e.key)>=0)e.preventDefault()});})();</script>
+</body>
+</html>
