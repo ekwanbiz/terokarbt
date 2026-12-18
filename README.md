@@ -9,6 +9,6 @@ GAMES dan Pelan Mengajar. Isi berdasarkan DSKP dan buku teks; setiap slaid ada r
 - Tingkatan 3 (RBT): sedang dibina
 
 Laman statik (HTML + JavaScript biasa, tiada build). Enjin dikongsi dalam `teras/`, diambil daripada TerokaMath.
-Diterbitkan melalui GitHub Pages (`.github/workflows/deploy.yml`).
+Diterbitkan melalui GitHub Pages (Deploy from a branch: main, folder root).
 
 © 2026 Cikgu Khairul Ikhwan bin Idris, SMK Rantau Panjang, Klang. Percuma untuk guru dan murid.
