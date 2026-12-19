@@ -9,6 +9,6 @@ GAMES dan Pelan Mengajar. Isi berdasarkan DSKP dan buku teks; setiap slaid ada r
 - Tingkatan 3 (RBT): Bab 1 Aplikasi Teknologi (`mekatronik/`), Bab 2 Pembangunan Produk (`produk/`), Bab 3 Reka Bentuk dalam Perniagaan (`pemasaran/`)
 
 Laman statik (HTML + JavaScript biasa, tiada build). Enjin dikongsi dalam `teras/`, diambil daripada TerokaMath.
-Diterbitkan melalui GitHub Pages (Deploy from a branch: main, folder root).
+Diterbitkan melalui GitHub Pages (Deploy from a branch: main, folder root) di https://terokarbt.ukelas.com
 
 © 2026 Cikgu Ikhwan. Percuma untuk guru dan murid · Dilarang dijual. Lihat LICENSE.

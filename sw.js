@@ -1,7 +1,7 @@
 /* TerokaRBT · service worker (boleh guna tanpa internet).
    Semua laluan relatif kepada folder laman, jadi ia jalan di domain sendiri atau di github.io/terokarbt/.
    Tambah bab baharu: tambah nama folder dalam BABS, kemudian naikkan nombor CACHE. */
-const CACHE = 'terokarbt-v25';
+const CACHE = 'terokarbt-v27';
 const B = new URL('./', self.location).pathname;            // contoh '/terokarbt/' atau '/'
 const BABS = ['pmsi', 'penyiasat', 'promosaji', 'adiwira', 'apt', 'pemasaran', 'mekatronik', 'produk'];                                        // folder bab
 const DEKF = { pmsi: ['pmsi'], penyiasat: ['1-1', '1-2', '1-3', '1-4', '1-5'], promosaji: ['2-1', '2-2', '2-3', '2-4', '2-5'], adiwira: ['3-1', '3-2', '3-3', '3-4', '3-5'], apt: ['2-1', '2-2', '2-3', '2-4', '2-5', '2-6'], pemasaran: ['3-1a', '3-1b', '3-1c'], mekatronik: ['1-1a', '1-1b', '1-1c'], produk: ['2-1a', '2-1b', '2-1c', '2-1d', '2-1e'] };   // fail dek/<nama>.html setiap bab (slaid interaktif)

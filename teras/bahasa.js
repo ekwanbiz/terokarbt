@@ -13,9 +13,10 @@ const tmLangBtn = () => ''; const tmLangBtnAsal = (cls = 'ib langbtn') => `<butt
 /* ---------- Peranan: Guru | Murid ----------
    Hanya memudahkan paparan untuk murid (bukan kunci keselamatan). Dipilih di halaman utama. */
 const TM_ROLE_KEY = 'terokamath-peranan';
-const tmRole = () => { try { return localStorage.getItem(TM_ROLE_KEY) || ''; } catch (e) { return ''; } };
-const tmSetRole = r => { try { localStorage.setItem(TM_ROLE_KEY, r); } catch (e) {} document.documentElement.classList.toggle('murid', r === 'murid'); };
-if (tmRole() === 'murid') document.documentElement.classList.add('murid');
+/* TerokaRBT: mod Guru/Murid dibuang - semua pengguna sentiasa dalam mod guru (semua ciri dipapar) */
+const tmRole = () => 'guru';
+const tmSetRole = () => {};
+document.documentElement.classList.remove('murid');
 // laluan khas guru: murid dibawa ke halaman asas tab tersebut
 const tmMuridRoute = p => {
   if (tmRole() !== 'murid') return '';
