@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT T3 3.1a: Pemasaran dan Peranan Reka Bentuk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* === TOKEN REKA BENTUK === */
+:root{--paper:#FFF6EC; --paper2:#FBE3CC; --ink:#3A1F0B; --ink2:#6E4A2E;
+  --leaf:#D9480F; --sun:#F2B705; --bark:#0F766E;
+  --orange:var(--leaf); --teal:var(--bark); --yellow:var(--sun); --red:#C0392B; --green:#1E8E5A; --blue:#2563EB;
+  --head:'Fredoka','Segoe UI',system-ui,sans-serif; --body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+  --r:28px; --shadow:0 10px 0 rgba(0,0,0,.12); --ondark:#FBD9BD; --sundk:#A37800; --hl:#FFD66B;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0f172a;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cpath d='M30 40h40l18 18-28 28-30-30z' fill='%23D9480F' fill-opacity='.07'/%3E%3Ccircle cx='46' cy='56' r='5' fill='%23FFF6EC'/%3E%3Cpath d='M120 120h36v36h-36z' fill='%230F766E' fill-opacity='.06' transform='rotate(12 138 138)'/%3E%3C/svg%3E");background-size:180px 180px}
+.slide{position:absolute;inset:0;padding:90px 120px 130px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease, transform .45s ease;transform:translateX(40px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .6s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{display:inline-block;font:700 28px var(--body);letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--yellow);padding:8px 22px;border-radius:999px;margin-bottom:22px}
+h1{font:700 112px/1.02 var(--head);letter-spacing:-.02em}
+h2{font:700 74px/1.06 var(--head);letter-spacing:-.015em;margin-bottom:36px;max-width:1600px}
+h3{font:800 44px/1.15 var(--head)}
+p,li{font-size:38px;line-height:1.4}
+.big{font-size:46px}.small{font-size:32px}
+.hl{background:linear-gradient(transparent 58%,var(--yellow) 58%);padding:0 6px}
+.c-or{color:var(--orange)}.c-te{color:var(--teal)}.c-red{color:var(--red)}.c-gr{color:var(--green)}
+
+/* === KOMPONEN ASAS === */
+.card{background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:36px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:28px}
+.btn{font:700 34px var(--body);border:4px solid var(--ink);background:var(--yellow);color:var(--ink);border-radius:999px;padding:16px 40px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 30px var(--body);padding:10px 26px;border-radius:999px;border:3px solid var(--ink);background:#fff}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:30px 36px;background:rgba(255,255,255,.6);cursor:pointer;min-height:120px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 34px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(-45deg,#fff,#fff 18px,var(--paper2) 18px,var(--paper2) 36px)}
+.reveal.open{border-style:solid;background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:30px 36px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+.flip .hint{position:absolute;right:24px;bottom:16px;font-size:24px;opacity:.7}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:20px;min-height:110px}
+.chip{font:700 32px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:20px;padding:16px 24px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:520px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25);transform:rotate(-2deg)}
+.chip.ok{background:#DDF5E3;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:24px;min-height:330px;display:flex;flex-direction:column;gap:16px;transition:background .2s}
+.bin.over{background:rgba(245,183,0,.3)}
+.bin h3{display:flex;align-items:center;gap:14px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === PADANAN === */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:26px 160px;position:relative}
+.m-item{font:700 36px var(--body);background:#fff;border:4px solid var(--ink);border-radius:22px;padding:22px 30px;box-shadow:var(--shadow);display:flex;align-items:center;gap:18px;cursor:pointer;position:relative;z-index:2}
+.m-item.sel{background:var(--yellow)}
+.m-item.done{background:#DDF5E3;border-color:var(--green);cursor:default}
+.m-item .emo{font-size:52px}
+#matchSvg{position:absolute;inset:0;pointer-events:none;z-index:1}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:70px;height:70px;border-radius:50%;background:var(--orange);border:5px solid #fff;box-shadow:0 0 0 4px var(--ink);font:800 34px var(--head);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--teal);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(217,72,15,.6)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 26px rgba(217,72,15,0)}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(217,72,15,0)}}
+
+/* === PILIHAN JAWAPAN (KUIZ) === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.opt{font:600 34px/1.3 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:22px 28px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.opt.right{background:#DDF5E3;border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:#FCE1E4;border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 34px var(--body);min-height:50px;margin-top:22px}
+
+/* === BAR KAWALAN (DI LUAR KANDUNGAN, DALAM PENTAS) === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:18px;padding:0 40px;z-index:50}
+#bar .ctl{width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink)}
+#bar .ctl.main{width:84px;height:84px;background:var(--ink);color:#fff;font-size:38px}
+#prog{flex:1;height:14px;background:rgba(22,50,31,.12);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--orange);border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--body);min-width:110px;text-align:center}
+.secLabel{font:700 26px var(--body);color:var(--ink2);min-width:330px}
+
+/* === PANEL (MENU / NOTA GURU / RODA) === */
+.panel{position:absolute;z-index:80;background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:760px;max-height:820px;overflow:auto;padding:28px}
+#menu button{display:block;width:100%;text-align:left;font:600 28px var(--body);border:none;background:none;padding:12px 16px;border-radius:14px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:760px;max-height:820px;overflow:auto;padding:32px 36px;background:#FFFBE6}
+#notes h4{font:800 34px var(--head);margin-bottom:12px}
+#notes div{font-size:28px;line-height:1.45}
+#notes li{font-size:28px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA === */
+.timer{font:800 170px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+
+/* === RODA PUTAR === */
+#wheelWrap{position:relative;width:440px;height:440px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--ink)}
+#wheel{width:440px;height:440px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:700px}
+.node{position:absolute;padding:20px 28px;border:4px solid var(--ink);border-radius:24px;background:#fff;font:700 32px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.on{opacity:1;transform:none}
+
+/* === GELANGSAR === */
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;border-radius:99px;background:var(--paper2);border:3px solid var(--ink);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:64px;border-radius:50%;background:var(--orange);border:5px solid var(--ink);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:56px;height:56px;border-radius:50%;background:var(--orange);border:5px solid var(--ink);cursor:pointer}
+.ba{position:relative;width:860px;height:560px;border:4px solid var(--ink);border-radius:var(--r);overflow:hidden;background:#fff;touch-action:none}
+.ba .after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.ba .handle{position:absolute;top:0;bottom:0;left:50%;width:8px;margin-left:-4px;background:var(--ink);cursor:ew-resize}
+.ba .handle:after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:var(--yellow);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:36px}
+.ba .lab{position:absolute;top:18px;font:700 28px var(--body);background:var(--ink);color:#fff;padding:6px 18px;border-radius:999px}
+
+/* === PEMBAHAGI BAHAGIAN === */
+.divider{background:var(--ink);color:#fff;background-image:none}
+.divider .num{font:700 360px/0.8 var(--head);color:var(--sun)}
+.divider h2{color:#fff;font-size:100px}
+.divider p{color:#C9D3EA}
+
+
+/* === TAMBAHAN TEROKARBT T3 === */
+.ctl svg{display:block}
+#bar .ctl.main svg{color:#fff}
+.ruj{position:absolute;left:120px;bottom:104px;font:700 24px var(--body);color:var(--ink2);letter-spacing:.01em;opacity:.85}
+.divider .ruj{color:rgba(255,255,255,.7)}
+.tag{border-radius:999px;background:var(--leaf);color:#fff}
+.slide.divider .tag{background:var(--sun);color:var(--ink)}
+.divider{background-color:var(--ink)}
+.divider .num{color:var(--sun)}
+.divider p{color:var(--ondark)}
+.divider .wm{position:absolute;right:70px;top:110px;width:600px;height:600px;opacity:.28}
+.c-leaf{color:var(--leaf)}.c-bark{color:var(--bark)}.c-sun{color:var(--sundk)}
+.arrow{color:var(--leaf);font-weight:800}
+.ex{margin-top:12px;padding:10px 14px;border-radius:16px;background:var(--paper2);font-weight:700}
+.reveal .cover svg{flex:none}
+.tpcard{margin-top:26px;padding:24px 34px}
+.tprow{display:flex;gap:16px;flex-wrap:wrap}.tprow span{flex:1 1 30%;font-size:28px;padding:12px 16px;border-radius:18px;background:var(--paper2);text-align:left;line-height:1.3}
+.tprow b{color:var(--leaf)}
+.rtab{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:4px solid var(--ink);border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
+.rtab th,.rtab td{font-size:30px;line-height:1.3;text-align:left;padding:14px 20px;border-bottom:2px solid var(--paper2);vertical-align:top}
+.rtab th{background:var(--ink);color:#fff;font-weight:700}
+.rtab tr:last-child td{border-bottom:none}
+.rtab td.c{text-align:center}
+.rtab .tot td{background:var(--paper2);font-weight:800}
+.mk-ok,.mk-no{display:inline-flex;width:46px;height:46px;border-radius:50%;align-items:center;justify-content:center;font:800 30px var(--head)}
+.mk-ok{background:#DDF5E3;color:#16794A;border:3px solid #16794A}.mk-no{background:#FCE1E4;color:#B42318;border:3px solid #B42318}
+.tgl{cursor:pointer;user-select:none}
+.rate .btn{font-size:32px;padding:18px 30px}
+.big-ic{display:flex;align-items:center;justify-content:center}
+.card h3+p{margin-top:6px}
+.bin{min-height:250px}
+.bins3 .bin{flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:12px;min-height:280px}
+.bins3 .bin h3{width:100%}
+.bins3 .chip{padding:12px 18px;font-size:29px}
+.hl{background:linear-gradient(transparent 58%,var(--hl) 58%)}
+.rtab.sm th,.rtab.sm td{font-size:25px;padding:8px 16px}
+body.ondark #count,body.ondark #secLabel{color:var(--ondark)}
+body.ondark #bar .ctl.main{background:var(--sun);color:var(--ink)}body.ondark #bar .ctl.main svg{color:var(--ink)}
+.opts .opt{padding:16px 24px;font-size:31px}
+.misi .timer{font-size:120px}
+.tprow span{font-size:24px;padding:10px 14px}
+.hotdata{display:none}
+body.editing .slide .hotdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:#FFFBE6;border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .hotdata li{font-size:26px}body.editing .hotdata b,body.editing .hotdata span{display:block}
+body.editing .hotdata:before{content:"Isi hotspot (edit di sini)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+@media print{#printArea .hotdata{display:block!important;padding-left:6mm}#printArea .hotdata b{display:block}#printArea #wheelWrap:after,#printArea .wm,#printArea .ruj{display:none!important}#printArea .ex{background:none!important}#printArea .tprow span{font-size:10pt!important;padding:1mm 2mm!important}}
+
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<!-- ============ TAJUK ============ -->
+<section class="slide" data-sec="Pengenalan">
+  <div class="row" style="height:100%;align-items:center">
+    <div class="col" style="flex:1.2">
+      <span class="tag in">RBT · Tingkatan 3 · Bab 3 Reka Bentuk dalam Perniagaan</span>
+      <h1 class="in">Pemasaran dan<br><span class="c-leaf">Peranan</span><br><span class="c-leaf">Reka Bentuk</span></h1>
+      <div class="card in" style="margin-top:10px;padding:26px 36px">
+        <p class="small" style="font-weight:700;margin-bottom:6px">Hari ini saya dapat:</p>
+        <p class="small">① menyatakan maksud pemasaran<br>② menghuraikan aliran pemasaran sesuatu produk<br>③ menerangkan tiga peranan reka bentuk dalam pemasaran</p>
+      </div>
+    </div>
+    <div style="flex:.8;display:flex;justify-content:center"><svg viewBox="0 0 600 620" width="640" class="in" aria-hidden="true">
+  <circle cx="300" cy="310" r="275" fill="#FBE3CC"/>
+  <circle cx="300" cy="310" r="275" fill="none" stroke="#3A1F0B" stroke-width="8" stroke-dasharray="22 16"/>
+  <rect x="120" y="250" width="360" height="230" rx="10" fill="#fff" stroke="#3A1F0B" stroke-width="8"/>
+  <path d="M100 250l30-90h340l30 90z" fill="#D9480F" stroke="#3A1F0B" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M100 250q30 40 60 0q30 40 60 0q30 40 60 0q30 40 60 0q30 40 60 0q30 40 60 0q30 40 60 0" fill="#fff" stroke="#3A1F0B" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="150" y="330" width="120" height="150" rx="8" fill="#0F766E" stroke="#3A1F0B" stroke-width="8"/>
+  <path d="M310 340h140v90H310z" fill="#FFF6EC" stroke="#3A1F0B" stroke-width="8"/>
+  <path d="M340 420v-36a40 40 0 0 1 80 0v36" fill="none" stroke="#D9480F" stroke-width="10"/>
+  <rect x="332" y="386" width="96" height="40" rx="8" fill="#F2B705" stroke="#3A1F0B" stroke-width="6"/>
+  <g transform="rotate(-14 470 170)"><path d="M420 120h80l30 30-30 30h-80z" fill="#F2B705" stroke="#3A1F0B" stroke-width="7" stroke-linejoin="round"/><circle cx="508" cy="150" r="8" fill="#3A1F0B"/><text x="458" y="162" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#3A1F0B">RM</text></g>
+  <text x="300" y="220" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="34" fill="#fff">KEDAI KITA</text>
+</svg></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Baca objektif bersama murid. Subtopik 3.1a meliputi <b>SP 3.1.1</b> (maksud pemasaran) dan <b>SP 3.1.2</b> (peranan reka bentuk dalam pemasaran).<br><b>Soalan:</b> "Kenapa kita pilih satu jenama berbanding yang lain?"<br>Semua jenama dalam dek ini ialah <b>rekaan</b> untuk tujuan pembelajaran.<br><b>Rujukan:</b> DSKP SP 3.1.1–3.1.2 · Buku teks ms 124–138.</div></aside>
+</section>
+<section class="slide" data-sec="Pengenalan">
+  <span class="tag in">Jom fikir!</span>
+  <h2 class="in">Dua beg, fungsi sama. Kenapa Beg B lebih laris?</h2>
+  <div class="row" style="align-items:stretch">
+    <div class="card in" style="flex:.8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px"><svg viewBox="0 0 420 330" width="420" aria-hidden="true">
+<g transform="translate(10 0)"><path d="M40 70q0-40 50-40t50 40" fill="none" stroke="#3A1F0B" stroke-width="8"/>
+<rect x="20" y="70" width="140" height="170" rx="30" fill="#CFC6BB" stroke="#3A1F0B" stroke-width="7"/>
+<rect x="45" y="150" width="90" height="60" rx="12" fill="#fff" stroke="#3A1F0B" stroke-width="6"/></g>
+<g transform="translate(220 0)"><path d="M40 70q0-40 50-40t50 40" fill="none" stroke="#3A1F0B" stroke-width="8"/>
+<rect x="20" y="70" width="140" height="170" rx="30" fill="#D9480F" stroke="#3A1F0B" stroke-width="7"/>
+<rect x="45" y="150" width="90" height="60" rx="12" fill="#fff" stroke="#3A1F0B" stroke-width="6"/><path d="M70 110l20-22 20 22-20 22z" fill="#F2B705" stroke="#3A1F0B" stroke-width="5"/><rect x="58" y="168" width="64" height="10" rx="5" fill="#0F766E"/></g>
+<text x="100" y="290" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#3A1F0B">Beg A</text><text x="310" y="290" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#3A1F0B">Beg B</text>
+<text x="210" y="322" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="22" fill="#6E4A2E">harga dan fungsi sama</text>
+</svg></div>
+    <div class="col in" style="flex:1.4">
+      <div class="reveal" data-reveal>
+        <div class="cover"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l2 2"/></svg> Klik: Apa yang menarik pada Beg B?</div>
+        <div class="ans"><p>Reka bentuknya <b>menarik</b>: warna, bentuk dan logo yang mudah diingat.</p></div>
+      </div>
+      <div class="reveal" data-reveal>
+        <div class="cover"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l2 2"/></svg> Klik: Bagaimana pembeli tahu tentang Beg B?</div>
+        <div class="ans"><p>Pengeluar menyampaikan maklumat melalui <b>aktiviti pemasaran</b>, contohnya promosi.</p></div>
+      </div>
+      <div class="reveal" data-reveal>
+        <div class="cover"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l2 2"/></svg> Klik: Jadi, apa peranan reka bentuk?</div>
+        <div class="ans"><p>Reka bentuk membantu produk <span class="hl"><b>dipasarkan</b></span> dan dipilih oleh pengguna.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="ruj">DSKP SP 3.1.1 · Buku teks ms 124</p>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tanya murid sebelum klik setiap kotak. Kaitkan dengan Gambar foto 3.1 (pelbagai reka bentuk beg sandang): pilihan reka bentuk yang berbeza penting bagi memenuhi keperluan dan kehendak pengguna.<br><b>Jangkaan:</b> warna, gaya, jenama, harga.<br><b>SP 3.1.1–3.1.2</b> · Buku teks ms 124.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 3.1.1">
+  
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">A</div>
+    <div class="col">
+      <h2 class="in">Maksud Pemasaran</h2>
+      <p class="in">SP 3.1.1 Menyatakan maksud pemasaran</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian A (SP 3.1.1). Buku teks ms 125–127.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.1">
+  <span class="tag in">SP 3.1.1 · Istilah</span>
+  <h2 class="in" style="margin-bottom:28px">Klik kad untuk lihat maksud</h2>
+  <div class="in" style="display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:300px;gap:28px">
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:#D9480F;color:#fff;align-items:center;text-align:center"><h3 style="font-size:60px;color:#fff">Pemasaran</h3><span class="hint">klik untuk pusing</span></div>
+      <div class="face back"><p>Aktiviti perniagaan yang <b>menyalurkan barang dan perkhidmatan</b> daripada pengeluar kepada pengguna.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:#3A1F0B;color:#fff;align-items:center;text-align:center"><h3 style="font-size:60px;color:#fff">Menurut Philip Kotler</h3><span class="hint">klik untuk pusing</span></div>
+      <div class="face back"><p>Proses sosial dan pengurusan untuk memenuhi <b>keperluan dan kehendak</b> pengguna menerusi <b>pertukaran produk dan nilai</b>.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:#0F766E;color:#fff;align-items:center;text-align:center"><h3 style="font-size:60px;color:#fff">Pengeluar</h3><span class="hint">klik untuk pusing</span></div>
+      <div class="face back"><p>Pihak yang menentukan produk yang hendak dikeluarkan bagi memenuhi keperluan dan kehendak pengguna.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:#F2B705;color:#3A1F0B;align-items:center;text-align:center"><h3 style="font-size:60px;color:#3A1F0B">Pengguna</h3><span class="hint">klik untuk pusing</span></div>
+      <div class="face back"><p><b>Pengguna akhir</b> membeli untuk kegunaan peribadi, keluarga atau isi rumah. <b>Pengguna organisasi</b> membeli untuk kegiatan perniagaan.</p></div>
+    </div></div>
+  </div>
+  <p class="ruj">DSKP SP 3.1.1 · Buku teks ms 125–126</p>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Maksud pemasaran ikut DSKP dan buku teks. Philip Kotler ialah pakar pemasaran terkemuka (Info Bestari).<br><b>Soalan:</b> "Dengan kata lain, apa yang pengeluar buat dalam pemasaran?"<br><b>Jangkaan:</b> memasar dan menyampaikan maklumat produk kepada pengguna.<br><b>SP 3.1.1</b> · Buku teks ms 125–126.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.1">
+  <span class="tag in">SP 3.1.1 · Rajah 3.2</span>
+  <h2 class="in">Elemen dalam bidang pemasaran</h2>
+  <div class="in" style="display:flex;flex-wrap:wrap;gap:18px;align-items:stretch;max-width:1680px"><div class="card step" style="padding:18px 22px;text-align:center"><p style="font-weight:700">Keperluan dan kehendak pengguna</p></div><span class="step big arrow" style="align-self:center">→</span><div class="card step" style="padding:18px 22px;text-align:center"><p style="font-weight:700">Permintaan</p></div><span class="step big arrow" style="align-self:center">→</span><div class="card step" style="padding:18px 22px;text-align:center"><p style="font-weight:700">Produk</p></div><span class="step big arrow" style="align-self:center">→</span><div class="card step" style="padding:18px 22px;text-align:center"><p style="font-weight:700">Nilai</p></div><span class="step big arrow" style="align-self:center">→</span><div class="card step" style="padding:18px 22px;text-align:center"><p style="font-weight:700">Pertukaran</p></div><span class="step big arrow" style="align-self:center">→</span><div class="card step" style="padding:18px 22px;text-align:center"><p style="font-weight:700">Urus niaga</p></div><span class="step big arrow" style="align-self:center">→</span><div class="card step" style="padding:18px 22px;text-align:center"><p style="font-weight:700">Pasaran</p></div></div>
+  <div class="card in" style="margin-top:30px"><p>Pemasaran bermula dengan <b>keperluan dan kehendak pengguna</b> dan berakhir di <b>pasaran</b>, tempat urus niaga berlaku.</p></div>
+  <button class="btn in" data-stepbtn style="position:absolute;right:120px;bottom:150px">Seterusnya</button>
+  <p class="ruj">DSKP SP 3.1.1 · Buku teks ms 125</p>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Tekan "Seterusnya" untuk munculkan elemen satu demi satu (peta alir Rajah 3.2).<br><b>Soalan:</b> "Apa yang berlaku semasa pertukaran?"<br><b>Jangkaan:</b> pengguna memberi wang, pengeluar memberi produk; kedua-dua pihak mendapat nilai.<br><b>SP 3.1.1</b> · Buku teks ms 125.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.1">
+  <span class="tag in">SP 3.1.1 · Rajah 3.3</span>
+  <h2 class="in">Aliran pemasaran sesuatu produk</h2>
+  <div class="row in" style="align-items:stretch;gap:18px">
+    <div class="card step" style="flex:1;text-align:center;padding:26px 22px">
+      <svg viewBox="0 0 120 120" width="120" aria-hidden="true"><path d="M14 100V56l26 14V56l26 14V40h20v60z" fill="#FBE3CC" stroke="#3A1F0B" stroke-width="6" stroke-linejoin="round"/><path d="M70 40V18h14v22" fill="#D9480F" stroke="#3A1F0B" stroke-width="6"/></svg>
+      <h3 class="c-leaf" style="font-size:34px">Pengeluar</h3><p class="small">Tentukan produk ikut keperluan pengguna</p>
+      
+    </div>
+    <div class="card step" style="flex:1;text-align:center;padding:26px 22px">
+      <svg viewBox="0 0 120 120" width="120" aria-hidden="true"><path d="M12 50l48-30 48 30v52H12z" fill="#FBE3CC" stroke="#3A1F0B" stroke-width="6" stroke-linejoin="round"/><rect x="34" y="62" width="52" height="40" fill="#fff" stroke="#3A1F0B" stroke-width="5"/><path d="M34 76h52M34 90h52" stroke="#3A1F0B" stroke-width="4"/></svg>
+      <h3 class="c-leaf" style="font-size:34px">Pergudangan</h3><p class="small">Simpan, label dan bungkus produk</p>
+      
+    </div>
+    <div class="card step" style="flex:1;text-align:center;padding:26px 22px">
+      <svg viewBox="0 0 120 120" width="120" aria-hidden="true"><rect x="8" y="40" width="66" height="44" rx="5" fill="#0F766E" stroke="#3A1F0B" stroke-width="6"/><path d="M74 54h22l14 16v14H74z" fill="#FBE3CC" stroke="#3A1F0B" stroke-width="6" stroke-linejoin="round"/><circle cx="30" cy="90" r="10" fill="#fff" stroke="#3A1F0B" stroke-width="6"/><circle cx="90" cy="90" r="10" fill="#fff" stroke="#3A1F0B" stroke-width="6"/></svg>
+      <h3 class="c-leaf" style="font-size:34px">Pengangkutan</h3><p class="small">Agih produk ke tempat yang memerlukan</p>
+      
+    </div>
+    <div class="card step" style="flex:1;text-align:center;padding:26px 22px">
+      <svg viewBox="0 0 120 120" width="120" aria-hidden="true"><path d="M16 50h18l44-24v68L34 70H16z" fill="#F2B705" stroke="#3A1F0B" stroke-width="6" stroke-linejoin="round"/><path d="M90 44l14-8M92 60h16M90 76l14 8" stroke="#D9480F" stroke-width="7" stroke-linecap="round"/></svg>
+      <h3 class="c-leaf" style="font-size:34px">Promosi</h3><p class="small">Iklan, promosi jualan, jualan langsung, publisiti</p>
+      
+    </div>
+    <div class="card step" style="flex:1;text-align:center;padding:26px 22px">
+      <svg viewBox="0 0 120 120" width="120" aria-hidden="true"><rect x="18" y="50" width="84" height="54" fill="#fff" stroke="#3A1F0B" stroke-width="6"/><path d="M12 50l10-28h76l10 28z" fill="#D9480F" stroke="#3A1F0B" stroke-width="6" stroke-linejoin="round"/><rect x="48" y="70" width="24" height="34" fill="#FBE3CC" stroke="#3A1F0B" stroke-width="5"/></svg>
+      <h3 class="c-leaf" style="font-size:34px">Perniagaan</h3><p class="small">Jual beli untuk keuntungan</p>
+      
+    </div>
+    <div class="card step" style="flex:1;text-align:center;padding:26px 22px">
+      <svg viewBox="0 0 120 120" width="120" aria-hidden="true"><circle cx="44" cy="38" r="16" fill="#FBE3CC" stroke="#3A1F0B" stroke-width="6"/><path d="M16 104c0-26 12-38 28-38s28 12 28 38z" fill="#0F766E" stroke="#3A1F0B" stroke-width="6" stroke-linejoin="round"/><circle cx="86" cy="50" r="12" fill="#FBE3CC" stroke="#3A1F0B" stroke-width="5"/><path d="M68 104c0-20 8-30 18-30s18 10 18 30z" fill="#F2B705" stroke="#3A1F0B" stroke-width="5" stroke-linejoin="round"/></svg>
+      <h3 class="c-leaf" style="font-size:34px">Pengguna</h3><p class="small">Pengguna akhir atau organisasi</p>
+      
+    </div>
+  </div>
+  <button class="btn in" data-stepbtn style="position:absolute;right:120px;bottom:150px">Seterusnya</button>
+  <p class="ruj">DSKP SP 3.1.1 · Buku teks ms 126–127</p>
+  <aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Tekan "Seterusnya" untuk setiap peringkat. Buku teks menggunakan contoh pengeluar kereta tempatan; di sini guna contoh rekaan <b>basikal lipat "Kayuh"</b>: dibuat di kilang, disimpan di gudang, dihantar dengan lori, diiklankan, dijual di kedai, dibeli pengguna.<br><b>Soalan:</b> "Peringkat manakah yang memperkenalkan produk kepada pengguna?" <b>Jawapan:</b> promosi.<br><b>SP 3.1.1</b> · Buku teks ms 126–127.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.1">
+  <span class="tag in">Aktiviti · Seret &amp; lepas</span>
+  <h2 class="in" style="margin-bottom:24px;max-width:1200px">Aktiviti ini di peringkat mana?</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:24px">
+      <div class="chip" data-ans="g">Basikal "Kayuh" dilabel dan dibungkus</div>
+      <div class="chip" data-ans="a">Lori menghantar basikal ke kedai di Ipoh</div>
+      <div class="chip" data-ans="p">Iklan basikal disiarkan di radio</div>
+      <div class="chip" data-ans="g">Kotak basikal disimpan di stor besar</div>
+      <div class="chip" data-ans="a">Kapal membawa basikal ke Sabah</div>
+      <div class="chip" data-ans="p">Jurujual buat jualan langsung di pameran</div>
+    </div>
+    <div class="row bins3" style="gap:28px">
+      <div class="bin" data-bin="g" style="border-color:#0F766E"><h3 style="color:#0F766E">Pergudangan</h3></div>
+      <div class="bin" data-bin="a" style="border-color:#D9480F"><h3 style="color:#D9480F">Pengangkutan</h3></div>
+      <div class="bin" data-bin="p" style="border-color:#A37800"><h3 style="color:#A37800">Promosi</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:100px;gap:20px;align-items:center">
+    <span class="pill" data-score>0 / 6</span><button class="btn ghost" data-reset>Cuba lagi</button>
+  </div>
+  <p class="ruj">DSKP SP 3.1.1 · Buku teks ms 126–127</p>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Jenama "Kayuh" ialah rekaan. Panggil murid seret satu kad setiap seorang; kad salah akan melantun balik.<br>Promosi meliputi pengiklanan, promosi jualan, jualan langsung dan publisiti.<br><b>SP 3.1.1</b> · Buku teks ms 126–127.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 3.1.2">
+  
+  <div class="row" style="height:100%;align-items:center;gap:80px">
+    <div class="num in">B</div>
+    <div class="col">
+      <h2 class="in">Peranan Reka Bentuk dalam Pemasaran</h2>
+      <p class="in">SP 3.1.2 Menerangkan peranan reka bentuk dalam pemasaran</p>
+    </div>
+  </div>
+  <aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian B (SP 3.1.2). Buku teks ms 128–138.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.2">
+  <span class="tag in">SP 3.1.2 · Rajah 3.4</span>
+  <h2 class="in">Tiga peranan reka bentuk dalam pemasaran</h2>
+  <div class="row in" style="align-items:stretch;gap:18px">
+    <div class="card step" style="flex:1;text-align:center;padding:26px 22px">
+      <svg viewBox="0 0 120 120" width="120" aria-hidden="true"><path d="M60 100L22 62a22 22 0 0 1 38-30 22 22 0 0 1 38 30z" fill="#D9480F" stroke="#3A1F0B" stroke-width="6" stroke-linejoin="round"/></svg>
+      <h3 class="c-leaf" style="font-size:36px">Memenuhi keperluan dan kehendak pengguna</h3><p class="small">Fungsi produk · reka bentuk produk · kekuatan dan kelemahan · nilai produk · trend</p>
+      
+    </div>
+    <span class="step big arrow">→</span>
+    <div class="card step" style="flex:1;text-align:center;padding:26px 22px">
+      <svg viewBox="0 0 120 120" width="120" aria-hidden="true"><path d="M14 24h92v56H54l-22 20V80H14z" fill="#FBE3CC" stroke="#3A1F0B" stroke-width="6" stroke-linejoin="round"/><path d="M32 44h56M32 60h36" stroke="#3A1F0B" stroke-width="6" stroke-linecap="round"/></svg>
+      <h3 class="c-leaf" style="font-size:36px">Saluran komunikasi pengeluar kepada pengguna</h3><p class="small">Pengenalan diri produk (platform DNA)</p>
+      
+    </div>
+    <span class="step big arrow">→</span>
+    <div class="card step" style="flex:1;text-align:center;padding:26px 22px">
+      <svg viewBox="0 0 120 120" width="120" aria-hidden="true"><path d="M10 66l26-24h22l12 10 12-10h18l12 12-30 32H60z" fill="#F2B705" stroke="#3A1F0B" stroke-width="6" stroke-linejoin="round"/><path d="M46 56l18 18" stroke="#3A1F0B" stroke-width="5"/></svg>
+      <h3 class="c-leaf" style="font-size:36px">Mengukuhkan penjenamaan produk</h3><p class="small">Rakan perkongsian teknologi dan produk · rakan strategik perniagaan</p>
+      
+    </div>
+  </div>
+  <button class="btn in" data-stepbtn style="position:absolute;right:120px;bottom:150px">Seterusnya</button>
+  <p class="ruj">DSKP SP 3.1.2 · Buku teks ms 128</p>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Reka bentuk produk yang dipersembahkan dengan baik menarik perhatian pengguna. Ciri produk merujuk kualiti seperti reka bentuk, warna atau saiz.<br><b>Soalan:</b> "Peranan mana paling penting bagi produk baharu?" (Terima pelbagai jawapan berserta alasan.)<br><b>SP 3.1.2</b> · Buku teks ms 128.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.2">
+  <span class="tag in">SP 3.1.2 · Peranan 1</span>
+  <h2 class="in" style="margin-bottom:26px">Ciri produk yang memenuhi kehendak pengguna</h2>
+  <div class="row" style="align-items:flex-start;gap:50px">
+    <div class="in" style="position:relative;width:860px;height:600px">
+      <svg viewBox="0 0 860 600" width="860" height="600" aria-hidden="true">
+  <rect x="2" y="2" width="856" height="596" rx="28" fill="#fff" stroke="#3A1F0B" stroke-width="4"/>
+  <path d="M330 150q0-90 100-90t100 90" fill="none" stroke="#3A1F0B" stroke-width="14"/>
+  <rect x="270" y="140" width="320" height="400" rx="70" fill="#0F766E" stroke="#3A1F0B" stroke-width="8"/>
+  <rect x="310" y="330" width="240" height="160" rx="30" fill="#2C9C90" stroke="#3A1F0B" stroke-width="7"/>
+  <path d="M330 330q100 40 200 0" fill="none" stroke="#3A1F0B" stroke-width="6"/>
+  <rect x="210" y="300" width="60" height="160" rx="22" fill="#D9480F" stroke="#3A1F0B" stroke-width="7"/>
+  <path d="M222 300v-30h36v30" fill="#8FD3F4" stroke="#3A1F0B" stroke-width="6"/>
+  <path d="M410 200l20-22 20 22-20 22z" fill="#F2B705" stroke="#3A1F0B" stroke-width="6"/>
+  <text x="430" y="268" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#fff">RANSEL RIMBA</text>
+  <path d="M640 160h150v70H640z" fill="#FBE3CC" stroke="#3A1F0B" stroke-width="5"/><text x="715" y="192" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="30" fill="#3A1F0B">RM89</text><text x="715" y="220" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="20" fill="#3A1F0B">tahan air</text>
+  <text x="700" y="520" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="22" fill="#6E4A2E">jenama rekaan</text>
+</svg>
+      <div class="hot" data-hot="0" style="left:420px;top:120px">1</div>
+      <div class="hot" data-hot="1" style="left:600px;top:330px">2</div>
+      <div class="hot" data-hot="2" style="left:190px;top:330px">3</div>
+      <div class="hot" data-hot="3" style="left:680px;top:140px">4</div>
+      <div class="hot" data-hot="4" style="left:380px;top:400px">5</div>
+    </div>
+    <div class="col in" style="flex:1">
+      <div class="card" data-hotinfo data-lab="Ciri" style="min-height:440px">
+        <h3 style="margin-bottom:16px">Beg galas "Ransel Rimba"</h3>
+        <p>Klik bulatan bernombor untuk lihat lima ciri produk. (Jenama rekaan.)</p>
+      </div>
+      <p class="pill" data-hotcount>0 / 5 ditemui</p>
+    </div>
+  </div>
+  <ol class="hotdata">
+    <li><b>Fungsi produk</b><span>Pengguna menimbang fungsi sebelum membeli. Beg ini muat buku dan ada poket botol air.</span></li>
+    <li><b>Reka bentuk produk</b><span>Nilai tambah seperti menarik, unik dan selesa mempengaruhi pasaran. Tali bahu berlapik dan selesa.</span></li>
+    <li><b>Kekuatan dan kelemahan</b><span>Kekuatan: kain tahan air. Kelemahan: lebih berat daripada beg kain biasa.</span></li>
+    <li><b>Nilai produk</b><span>Nilai wujud apabila pengguna mendapat faedah daripada penggunaannya. Harga RM89 berbaloi jika tahan lama.</span></li>
+    <li><b>Trend</b><span>Ditentukan oleh permintaan dan penawaran, berlaku dalam tempoh tertentu. Warna dan gaya beg ikut trend semasa.</span></li>
+  </ol>
+  <p class="ruj">DSKP SP 3.1.2 · Buku teks ms 129–133</p>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Lima ciri produk (buku teks): fungsi, reka bentuk, kekuatan dan kelemahan, nilai produk, trend. Buku teks beri contoh fail (fungsi), meja makan (reka bentuk), kipas dan balang makanan (kekuatan/kelemahan), radio dan kerusi penerbangan (nilai), telefon bimbit dan pakaian (trend).<br><b>Soalan:</b> "Beg kamu ada kekuatan dan kelemahan apa?"<br><b>SP 3.1.2</b> · Buku teks ms 129–133.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.2">
+  <span class="tag in">SP 3.1.2 · Kekuatan dan kelemahan</span>
+  <h2 class="in" style="margin-bottom:28px">Pilih kipas ikut keperluan</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="card in" style="flex:.95"><svg viewBox="0 0 520 300" width="520" aria-hidden="true">
+<g transform="translate(130 130)"><circle r="92" fill="#fff" stroke="#3A1F0B" stroke-width="7"/><path d="M0 0l-12-80q12-6 24 0z M0 0l75 30q-2 14-12 20z M0 0l-64 52q-10-8-10-22z" fill="#B9B2A8" stroke="#3A1F0B" stroke-width="5"/><circle r="14" fill="#3A1F0B"/></g>
+<g transform="translate(390 130)"><circle r="92" fill="#FBE3CC" stroke="#D9480F" stroke-width="7"/><path d="M0 0q-30-60 0-84q30 24 0 84z M0 0q66 10 70 44q-36 16-70-44z M0 0q-36 50-72 36q4-38 72-36z" fill="#D9480F" stroke="#3A1F0B" stroke-width="5"/><circle r="14" fill="#F2B705" stroke="#3A1F0B" stroke-width="5"/></g>
+<text x="130" y="270" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="28" fill="#3A1F0B">Kipas X</text><text x="390" y="270" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="28" fill="#3A1F0B">Kipas Y</text></svg><p class="small"><b>Kipas X:</b> angin kuat dan laju, rupa kurang menarik.<br><b>Kipas Y:</b> rupa menarik, angin perlahan.</p></div>
+    <div class="col in" style="flex:1.15">
+      <p style="font-weight:700">Ah Seng mementingkan <b>kekuatan fungsi</b> berbanding reka bentuk. Kipas manakah sesuai untuknya?</p>
+      <div class="opts" data-q='{"a":0}' style="grid-template-columns:1fr;gap:16px">
+        <button class="opt" data-why="Betul. Kekuatan Kipas X ialah fungsinya: putaran angin kuat dan laju."><b>A</b>Kipas X</button>
+        <button class="opt" data-why="Kekuatan Kipas Y ialah reka bentuknya, tetapi anginnya perlahan."><b>B</b>Kipas Y</button>
+        <button class="opt" data-why="Kedua-dua kipas mempunyai kekuatan yang berbeza."><b>C</b>Kedua-duanya sama</button>
+        <button class="opt" data-why="Kipas X memenuhi keperluannya."><b>D</b>Tiada yang sesuai</button>
+      </div>
+      <p class="fb" data-qfb></p>
+      <div class="print-only">A. Kipas X &nbsp; B. Kipas Y &nbsp; C. Kedua-duanya sama &nbsp; D. Tiada yang sesuai</div>
+      <div class="skema">A. Kipas X</div>
+    </div>
+  </div>
+  <p class="ruj">DSKP SP 3.1.2 · Buku teks ms 131</p>
+  <aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Diubah suai daripada Rajah 3.6 (kipas). Pengguna perlu tahu sama ada mereka mementingkan kekuatan reka bentuk atau kekuatan fungsi.<br><b>Soalan susulan:</b> "Siapa pula akan pilih Kipas Y?" <b>Jangkaan:</b> pengguna yang mementingkan rupa, contohnya untuk ruang tamu.<br><b>SP 3.1.2</b> · Buku teks ms 131.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.2">
+  <span class="tag in">Aktiviti · Nilai produk</span>
+  <h2 class="in" style="margin-bottom:24px;max-width:1200px">Nilai barang atau nilai perkhidmatan?</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:24px">
+      <div class="chip" data-ans="b">Radio yang boleh menyokong aplikasi Internet</div>
+      <div class="chip" data-ans="s">Kerusi lebih luas untuk penumpang Kelas Perniagaan</div>
+      <div class="chip" data-ans="b">Jam tangan yang kalis air</div>
+      <div class="chip" data-ans="s">Bas ekspres dengan tempat duduk boleh baring</div>
+      <div class="chip" data-ans="b">Termos yang mengekalkan air panas lebih lama</div>
+      <div class="chip" data-ans="s">Hotel menyediakan bilik mesra keluarga</div>
+    </div>
+    <div class="row" style="gap:28px">
+      <div class="bin" data-bin="b" style="border-color:#D9480F"><h3 style="color:#D9480F">Nilai barang</h3></div>
+      <div class="bin" data-bin="s" style="border-color:#0F766E"><h3 style="color:#0F766E">Nilai perkhidmatan</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:100px;gap:20px;align-items:center">
+    <span class="pill" data-score>0 / 6</span><button class="btn ghost" data-reset>Cuba lagi</button>
+  </div>
+  <p class="ruj">DSKP SP 3.1.2 · Buku teks ms 132</p>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Nilai produk wujud berdasarkan keperluan dan kehendak pengguna, dan diperoleh apabila pengguna mendapat faedah daripada produk atau perkhidmatan (Rajah 3.7).<br>DSKP: kenal pasti nilai produk bagi pelanggan, iaitu kehendak dan bukan kehendak.<br><b>Soalan:</b> "Radio Internet itu keperluan atau kehendak bagi kamu?"<br><b>SP 3.1.2</b> · Buku teks ms 132.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.2">
+  <span class="tag in">SP 3.1.2 · Peranan 2 · Platform DNA</span>
+  <h2 class="in" style="margin-bottom:28px">Pengenalan diri produk</h2>
+  <div class="in" style="display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:270px;gap:28px">
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:#D9480F;color:#fff;align-items:center;text-align:center"><h3 style="font-size:44px;color:#fff">Penjenamaan</h3><span class="hint">klik untuk pusing</span></div>
+      <div class="face back"><p>Pemberian jenama kepada barang. Menyampaikan kualiti melalui simbol: nama, lambang, reka bentuk atau kombinasinya.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:#0F766E;color:#fff;align-items:center;text-align:center"><h3 style="font-size:44px;color:#fff">Kesetiaan</h3><span class="hint">klik untuk pusing</span></div>
+      <div class="face back"><p>Pilihan pengguna untuk <b>terus kekal</b> dengan produk dan jenama tertentu.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:#3A1F0B;color:#fff;align-items:center;text-align:center"><h3 style="font-size:44px;color:#fff">Boleh diingat</h3><span class="hint">klik untuk pusing</span></div>
+      <div class="face back"><p>Produk mempunyai identiti yang boleh diingat: fungsi, warna atau bentuk fizikal.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:#F2B705;color:#3A1F0B;align-items:center;text-align:center"><h3 style="font-size:44px;color:#3A1F0B">Dikenali</h3><span class="hint">klik untuk pusing</span></div>
+      <div class="face back"><p>Produk lama di pasaran boleh dikenali walaupun melalui <b>bentuk fizikalnya</b> sahaja.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:#8A3A0A;color:#fff;align-items:center;text-align:center"><h3 style="font-size:44px;color:#fff">Kebolehpercayaan kepada jenama</h3><span class="hint">klik untuk pusing</span></div>
+      <div class="face back"><p>Pengguna pilih jenama yang terbaik dari segi kualiti, fungsi, jaminan keselamatan dan reka bentuk.</p></div>
+    </div></div>
+    <div class="flip"><div class="inner">
+      <div class="face" style="background:#FFF;color:#3A1F0B;align-items:center;text-align:center"><h3 style="font-size:44px;color:#3A1F0B">Kenapa penting?</h3><span class="hint">klik untuk pusing</span></div>
+      <div class="face back"><p>Pengenalan diri <b>menarik pengguna baharu</b> dan <b>mengekalkan pelanggan</b> sedia ada.</p></div>
+    </div></div>
+  </div>
+  <p class="ruj">DSKP SP 3.1.2 · Buku teks ms 134–136</p>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Reka bentuk ialah saluran komunikasi antara pengeluar dengan pengguna. Pengenalan diri produk dikenali sebagai <b>platform DNA</b> (DSKP dan buku teks).<br>Untuk kekal dengan jenama, pengguna memilih kredibiliti, kualiti, reka bentuk terkini, selamat dan harga yang kompetitif.<br><b>SP 3.1.2</b> · Buku teks ms 134–136.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.2">
+  <span class="tag in">Aktiviti · Jenis penjenamaan</span>
+  <h2 class="in" style="margin-bottom:24px;max-width:1200px">Padankan contoh dengan jenis penjenamaan</h2>
+  <div class="dd in" data-dd>
+    <div class="chips" style="margin-bottom:24px">
+      <div class="chip" data-ans="n">Nama "Kayuh" tertulis pada basikal</div>
+      <div class="chip" data-ans="c">Lambang daun tanpa sebarang perkataan</div>
+      <div class="chip" data-ans="t">Logo bertanda ® pada kotak</div>
+      <div class="chip" data-ans="p">Wajah pengasas syarikat pada label</div>
+      <div class="chip" data-ans="n">Jenama "Titis 2" (huruf dan nombor)</div>
+      <div class="chip" data-ans="p">Watak maskot yang mewakili jenama</div>
+    </div>
+    <div class="row bins3" style="gap:28px">
+      <div class="bin" data-bin="n" style="border-color:#D9480F"><h3 style="color:#D9480F">Bentuk nama</h3></div>
+      <div class="bin" data-bin="c" style="border-color:#0F766E"><h3 style="color:#0F766E">Bentuk cap</h3></div>
+      <div class="bin" data-bin="t" style="border-color:#A37800"><h3 style="color:#A37800">Cap dagangan</h3></div>
+      <div class="bin" data-bin="p" style="border-color:#3A1F0B"><h3 style="color:#3A1F0B">Bentuk persendirian</h3></div>
+    </div>
+  </div>
+  <div class="row" style="position:absolute;right:120px;top:100px;gap:20px;align-items:center">
+    <span class="pill" data-score>0 / 6</span><button class="btn ghost" data-reset>Cuba lagi</button>
+  </div>
+  <p class="ruj">DSKP SP 3.1.2 · Buku teks ms 134–135</p>
+  <aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Empat jenis penjenamaan (Rajah 3.10): bentuk nama (<i>brand name</i>, boleh disebut), bentuk cap (<i>brand mark</i>, simbol, warna atau huruf unik), cap dagangan (<i>trademark</i>, ada simbol TM, ® atau ©) dan bentuk persendirian (<i>trade character</i>, menonjolkan individu pelopor produk).<br>Info Bestari: TM = belum didaftarkan; ® = didaftarkan; © = hak cipta.<br>Semua contoh ialah rekaan. Bahagian "watak maskot" ditafsir sebagai watak yang mewakili jenama.<br><b>SP 3.1.2</b> · Buku teks ms 134–135.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.2">
+  <span class="tag in">SP 3.1.2 · Peranan 3</span>
+  <h2 class="in" style="margin-bottom:28px">Rakan strategik mengukuhkan jenama</h2>
+  <div class="row" style="gap:50px;align-items:flex-start">
+    <div class="card in" style="flex:.95"><h3 class="c-leaf">Rakan perkongsian teknologi dan produk</h3><p class="small">Teknologi dan produk daripada pengeluar berlainan digabungkan untuk menghasilkan reka bentuk produk baharu.</p><h3 class="c-bark" style="margin-top:18px">Rakan strategik perniagaan</h3><p class="small">Kerjasama dengan rakan niaga yang berdaya maju dan berpengalaman.</p></div>
+    <div class="col in" style="flex:1.15">
+      <p style="font-weight:700">Syarikat rekaan <b>"Roda Jaya"</b> mengambil model skuter sedia ada daripada rakan luar negara, menjenamakan semula dan menjualnya di Malaysia. Ini contoh …</p>
+      <div class="opts" data-q='{"a":0}' style="grid-template-columns:1fr;gap:16px">
+        <button class="opt" data-why="Betul. Modus operandinya: ambil model sedia ada, jenama semula dan pasarkan."><b>A</b>Rakan strategik perniagaan</button>
+        <button class="opt" data-why="Itu menggabungkan teknologi untuk mencipta reka bentuk baharu."><b>B</b>Rakan perkongsian teknologi dan produk</button>
+        <button class="opt" data-why="Kesetiaan ialah pilihan pengguna untuk kekal dengan sesuatu jenama."><b>C</b>Kesetiaan pengguna</button>
+        <button class="opt" data-why="Itu jenis penjenamaan, bukan rakan strategik."><b>D</b>Penjenamaan bentuk nama</button>
+      </div>
+      <p class="fb" data-qfb></p>
+      <div class="print-only">A. Rakan strategik perniagaan &nbsp; B. Rakan perkongsian teknologi dan produk &nbsp; C. Kesetiaan pengguna &nbsp; D. Penjenamaan bentuk nama</div>
+      <div class="skema">A. Rakan strategik perniagaan</div>
+    </div>
+  </div>
+  <p class="ruj">DSKP SP 3.1.2 · Buku teks ms 137–138</p>
+  <aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Gabungan pengeluar berbeza memberi kesan kepada pengukuhan jenama dan pengurangan kos. Buku teks memberi contoh sebenar syarikat automotif dan pengeluar motosikal tempatan; di sini guna syarikat rekaan "Roda Jaya".<br><b>Soalan susulan:</b> "Beri contoh rekaan rakan perkongsian teknologi." <b>Jangkaan:</b> dua syarikat gabung teknologi enjin dan badan kereta untuk model baharu.<br><b>SP 3.1.2</b> · Buku teks ms 137–138.</div></aside>
+</section>
+<section class="slide" data-sec="SP 3.1.2">
+<div class="misi" style="display:contents">  <span class="tag in">Aktiviti PAK-21 · Gallery Walk</span>
+  <h2 class="in" style="margin-bottom:26px">Bandingkan dua produk berlainan jenama</h2>
+  <div class="row" style="align-items:flex-start;gap:60px">
+    <div class="col in" style="flex:1">
+      <div class="card"><p class="small">1. Setiap kumpulan terima gambar <b>dua produk sama jenis</b> tetapi berlainan jenama.<br>2. Bandingkan peranan reka bentuk dalam mempengaruhi pemasaran kedua-dua produk.<br>3. Tulis dalam <b>peta i-THINK</b> (peta dakap atau peta buih berganda) dan tampal di stesen.<br>4. Bergerak ke stesen lain 5 hingga 7 minit. Rekod dan bincang.</p><p class="small" style="margin-top:10px;color:var(--ink2);font-size:24px">DSKP SP 3.1.2 · Buku teks ms 138</p></div>
+      <div class="card" style="text-align:center;padding:24px">
+        <div class="timer" data-timer>10:00</div>
+        <div class="row" style="justify-content:center;gap:16px;margin-top:14px">
+          <button class="btn ghost" data-t="300">5 min</button><button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="900">15 min</button><button class="btn dark" data-tgo>Mula / Henti</button>
+        </div>
+      </div>
+    </div>
+    <div class="col in" style="align-items:center;flex:none">
+      <div id="wheelWrap"><canvas id="wheel" width="560" height="560"></canvas></div>
+      <div class="row" style="gap:16px;align-items:center"><button class="btn" data-spin>Putar!</button><button class="btn ghost" data-editnames>Nama</button></div>
+      <div class="pill" data-winner style="min-width:380px;justify-content:center">Siapa bentang dulu?</div>
+    </div>
+  </div>
+  <div class="panel" id="namesPanel" style="right:120px;top:150px;width:620px;padding:28px">
+    <h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3>
+    <textarea rows="8" data-names>Kumpulan 1&#10;Kumpulan 2&#10;Kumpulan 3&#10;Kumpulan 4&#10;Kumpulan 5&#10;Kumpulan 6</textarea>
+    <button class="btn" style="margin-top:16px" data-savenames>Simpan</button>
+  </div></div>
+  <aside class="nota"><h4>Nota Guru · 30 minit</h4><div>Aktiviti "Memahami peranan reka bentuk dalam mempengaruhi pemasaran produk" (buku teks ms 138), EMK Kreativiti dan Inovasi.<br>Guru boleh guna gambar produk rekaan atau produk di kelas (contoh: dua botol air berlainan rupa) tanpa menilai jenama sebenar.<br>Guna roda untuk pilih kumpulan yang bentang. Klik "Nama" untuk tukar nama kumpulan.<br><b>SP 3.1.2</b></div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Kuiz akhir</span>
+  <ol class="qdata">
+    <li data-a="0"><b>Pemasaran ialah aktiviti perniagaan yang menyalurkan barang dan perkhidmatan daripada …</b><i>pengeluar kepada pengguna</i><i>pengguna kepada pengeluar</i><i>kedai kepada gudang</i><i>pengguna kepada pengguna</i><em>Maksud pemasaran (DSKP SP 3.1.1).</em></li>
+    <li data-a="1"><b>Peringkat aliran pemasaran untuk menyimpan, melabel dan membungkus produk ialah …</b><i>Promosi</i><i>Pergudangan</i><i>Pengangkutan</i><i>Perniagaan</i><em>Pergudangan: menyimpan produk di gudang dan aktiviti akhir seperti melabel dan membungkus.</em></li>
+    <li data-a="0"><b>Pengenalan diri produk juga dikenali sebagai …</b><i>platform DNA</i><i>rakan strategik</i><i>trend</i><i>urus niaga</i><em>Pengenalan diri produk dikenali sebagai platform DNA.</em></li>
+    <li data-a="2"><b>Simbol ® pada logo menunjukkan jenis penjenamaan …</b><i>bentuk nama</i><i>bentuk persendirian</i><i>cap dagangan</i><i>bentuk cap</i><em>Cap dagangan mempunyai simbol TM, ® atau ©.</em></li>
+    <li data-a="3"><b>Yang manakah BUKAN peranan reka bentuk dalam pemasaran?</b><i>Memenuhi keperluan dan kehendak pengguna</i><i>Saluran komunikasi pengeluar kepada pengguna</i><i>Mengukuhkan penjenamaan produk</i><i>Menetapkan cukai jualan</i><em>Tiga peranan: keperluan dan kehendak, saluran komunikasi, pengukuhan penjenamaan.</em></li>
+  </ol>
+  <div data-quiz class="in">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1 / 5</span><span class="pill" data-qscore>Markah: 0</span></div>
+    <h2 data-qtext style="font-size:60px;min-height:150px"></h2>
+    <div class="opts" data-qopts></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya</button></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Boleh dijawab secara kelas (angkat tangan A/B/C/D) atau individu. Soalan meliputi SP 3.1.1–3.1.2. Buku teks ms 125–138.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Rumusan</span>
+  <h2 class="in" style="margin-bottom:10px">Peta konsep 3.1a</h2>
+  <div class="cm in" data-cm>
+    <svg width="1680" height="700" style="position:absolute;inset:0" data-cmlines></svg>
+    <div class="node root" style="left:560px;top:10px;width:560px">3.1a Pemasaran dan Peranan Reka Bentuk</div>
+    <div class="node" data-p="0" style="left:40px;top:220px;width:500px">Maksud pemasaran</div>
+    <div class="node" data-p="0" style="left:590px;top:220px;width:500px">Aliran pemasaran</div>
+    <div class="node" data-p="0" style="left:1140px;top:220px;width:500px">Peranan reka bentuk</div>
+    <div class="node" data-p="1" style="left:40px;top:430px;width:500px">Pengeluar → pengguna · Philip Kotler</div>
+    <div class="node" data-p="2" style="left:590px;top:430px;width:500px">Pengeluar · pergudangan · pengangkutan · promosi · perniagaan · pengguna</div>
+    <div class="node" data-p="3" style="left:1140px;top:430px;width:500px">Keperluan dan kehendak · saluran komunikasi (DNA) · penjenamaan</div>
+  </div>
+  <button class="btn" data-cmbtn style="position:absolute;right:120px;top:100px">Tambah</button>
+  <aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Tekan "Tambah" dan minta murid teka nod seterusnya. Buku teks ms 169 (Rumusan).<br><b>Soalan:</b> "Selepas produk dikenali, bagaimana pengeluar memperkenalkannya?" <b>Jangkaan:</b> pengiklanan (subtopik 3.1b).</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+  <span class="tag in">Refleksi</span>
+  <h2 class="in" style="margin-bottom:24px">Sejauh mana kamu faham 3.1a?</h2>
+  <div class="row in rate" data-rate style="gap:24px;margin-bottom:10px">
+    <button class="btn ghost">Belum faham</button>
+    <button class="btn ghost">Faham sedikit</button>
+    <button class="btn ghost">Faham</button>
+    <button class="btn ghost">Boleh ajar kawan</button>
+  </div>
+  <p class="fb in" data-ratefb></p>
+  <div class="card in" style="margin-top:6px;padding:20px 36px"><p style="color:var(--ink2);font-size:32px">"Saya boleh menyatakan maksud pemasaran dan menerangkan peranan reka bentuk dalam pemasaran."</p></div>
+  <div class="card in tpcard">
+    <h3 style="margin-bottom:12px">Standard Prestasi (DSKP RBT T3 Bab 3)</h3>
+    <div class="tprow"><span><b>TP1</b> Menyatakan definisi pemasaran.</span><span><b>TP2</b> Menerangkan peranan reka bentuk dalam pemasaran.</span><span><b>TP3</b> Merancang reka bentuk dan pemilihan media pengiklanan.</span><span><b>TP4</b> Membanding beza jenis media dan reka bentuk pengiklanan.</span><span><b>TP5</b> Merumus kaedah reka bentuk pengiklanan yang sesuai.</span><span><b>TP6</b> Membuat reka bentuk pengiklanan untuk memasarkan produk yang dihasilkan.</span></div>
+  </div>
+  <aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Subtopik ini menyasarkan <b>TP1</b> (definisi pemasaran) dan <b>TP2</b> (peranan reka bentuk). TP3–TP6 dicapai dalam subtopik 3.1b dan 3.1c.<br>Praktis Formatif buku teks ms 127 dan 138 boleh dijadikan kerja rumah.</div></aside>
+</section>
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="ctl main" id="bPrev" title="Sebelum"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span id="count">1/19</span>
+  <button class="ctl main" id="bNext" title="Seterusnya"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/></svg></button>
+  <button class="ctl" id="bSound" title="Bunyi"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6"/><path d="M5 15a8 8 0 1 0 2-9L4 10"/></svg></button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+</div></div>
+<script>
+const ICS='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>',ICM='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>',IC_EDIT='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>',IC_SAVE='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg>',IC_UNDO='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',IC_PRINT='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+const sx=e=>{const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/stage._s,y:(e.clientY-r.top)/stage._s}};
+
+/* === BUNYI (WEB AUDIO) === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.innerHTML=muted?ICM:ICS};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  document.body.classList.toggle('ondark',slides[cur].classList.contains('divider'));
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+/* swipe: hanya jika bermula di kawasan bukan interaktif */
+let sw=null;const INTER='button,.chip,.flip,.reveal,.hot,input,textarea,select,label,.ba,canvas,.panel,.opt,.sim';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA (simpan HTML asal setiap slaid) === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=slides[cur].dataset.editedHtml||original[cur];initSlide(slides[cur])};
+
+/* === KLIK UNTUK DEDAH === */
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>{r.classList.remove('open');r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}}})}
+/* === KAD IMBAS === */
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>{f.classList.remove('on');f.onclick=()=>f.classList.toggle('on')})}
+
+/* === SERET & LEPAS (Pointer Events: tetikus + sentuhan) === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} ✓`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === LANGKAH BERPERINGKAT === */
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach(s=>{s.style.opacity=.12;s.style.transition='opacity .35s'});let k=0;btn.textContent='Seterusnya ▶';
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;if(items[k+1]&&items[k+1].tagName==='SPAN'){k++;items[k].style.opacity=1}k++;beep(true)}if(k>=items.length)btn.textContent='Selesai'}}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;if(el._run)clearInterval(el._run);let left=parseInt(el.textContent)*60,run=null;el.classList.remove('end');
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=el._run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cols=['#D9480F','#F2B705','#0F766E','#3A1F0B','#F59F6B','#7CC6BD'],dark=[1,4,5];x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length];x.fill();x.lineWidth=6;x.strokeStyle='#3A1F0B';x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=dark.includes(i%cols.length)?'#3A1F0B':'#fff';x.font='700 '+(n>10?20:30)+'px Atkinson Hyperlegible, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n);const seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;c.style.transition='';void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent=names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === HOTSPOT (data dibaca daripada <ol class="hotdata"> dalam slaid) === */
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();
+  const hs=[...root.querySelectorAll('[data-hot]')],data=[...root.querySelectorAll('.hotdata li')].map(li=>[(li.querySelector('b')||{}).textContent||'',(li.querySelector('span')||{}).textContent||'']);
+  const N=hs.length;hs.forEach(h=>h.classList.remove('seen'));
+  hs.forEach(h=>h.onclick=()=>{const d=data[h.dataset.hot]||['',''];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">${info.dataset.lab||"Titik"} ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${d[0]}</h3><p>${d[1]}</p>`;
+    cnt.textContent=`${seen.size} / ${N} ditemui`+(seen.size===N?' · lengkap':'')})}
+
+/* === RANTAI === */
+function initChain(root){const btn=root.querySelector('[data-chainbtn]');if(!btn)return;const items=[...root.querySelectorAll('.ch')];
+  items.forEach((s,i)=>{s.style.opacity=i>0?.1:1;s.style.transition='opacity .4s'});let k=1;btn.textContent='Seterusnya ▶';
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;if(items[k+1])items[k+1].style.opacity=1;k+=2;beep(true)}if(k>=items.length){btn.textContent='Lengkap'}}}
+
+/* === SOALAN PILIHAN TUNGGAL (penerangan dalam data-why setiap pilihan) === */
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const a=JSON.parse(q.dataset.q).a,fb=q.parentNode.querySelector('[data-qfb]')||root.querySelector('[data-qfb]');if(fb)fb.textContent='';
+  q.querySelectorAll('.opt').forEach((o,i)=>{o.classList.remove('right','wrong');o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(i===a?'right':'wrong');beep(i===a);if(fb)fb.textContent=o.dataset.why||(i===a?'Betul!':'Cuba lagi.')}})})}
+
+/* === GELANGSAR SEBELUM/SELEPAS === */
+function initBA(root){const ba=root.querySelector('[data-ba]');if(!ba)return;const after=ba.querySelector('.after'),h=ba.querySelector('.handle');
+  const set=e=>{const r=ba.getBoundingClientRect();let p=(e.clientX-r.left)/r.width*100;p=Math.max(2,Math.min(98,p));after.style.clipPath=`inset(0 0 0 ${p}%)`;h.style.left=p+'%'};
+  ba.onpointerdown=e=>{ba.setPointerCapture(e.pointerId);set(e);ba.onpointermove=set};ba.onpointerup=()=>ba.onpointermove=null}
+
+/* === KUIZ AKHIR (soalan dibaca daripada .qdata) === */
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const qd=root.querySelector('.qdata');const quiz=[...qd.children].map(li=>({q:(li.querySelector('b')||{}).textContent||'',o:[...li.querySelectorAll('i')].map(x=>x.textContent),a:+li.dataset.a,w:(li.querySelector('em')||{}).textContent||''}));const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.innerHTML=(ok?'Betul. ':'Belum tepat. ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-leaf">${sc} / ${quiz.length}</span> `;O.innerHTML='';F.textContent=sc===quiz.length?'Cemerlang! Kamu sudah jadi Penyiasat Muda.':sc>=3?'Bagus! Ulang kaji bahagian yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='↺ Ulang kuiz';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+
+/* === PETA KONSEP (nod statik dalam HTML; data-p = indeks nod induk) === */
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');svg.innerHTML='';
+  const els=[...cm.querySelectorAll('.node')];els.forEach((e,i)=>e.classList.toggle('on',i===0));let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=el.dataset.p;el.classList.add('on');
+    if(p!==undefined&&els[+p]){const a=els[+p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#D9480F" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa! Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba ajar kawan kamu.','Luar biasa! Kamu sedia untuk misi seterusnya.'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background='var(--sun)';fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN SETIAP SLAID === */
+function initSlide(s){[initReveal,initFlip,initDD,initSteps,initTimer,initWheel,initHot,initChain,initQ,initBA,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h=parseInt(location.hash.slice(1));go(h>0?h-1:0);
+</script>
+<!-- ============ ADDON: EDIT / PADAM / SIMPAN / CETAK (slidebljr) ============ -->
+<style>
+/* === ADDON: skrin === */
+.print-only,.skema{display:none!important}
+#toast{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 30px var(--body);padding:14px 30px;border-radius:999px;z-index:120;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#editBar{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:none;gap:14px;z-index:110;background:#fff;border:4px solid var(--ink);border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);align-items:center}
+body.editing #editBar{display:flex}
+#editBar button{font:700 26px var(--body);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;background:#fff}
+#editBar button.pri{background:var(--yellow)}
+#editBar span{font:700 24px var(--body);color:var(--ink2)}
+body.editing [contenteditable=true]{outline:3px dashed rgba(47,111,222,.55);outline-offset:4px;cursor:text}
+body.editing [contenteditable=true]:focus{outline:4px solid var(--blue);background:rgba(47,111,222,.06)}
+body.editing .sel-del{outline:5px solid var(--red)!important;background:rgba(214,40,57,.08)!important}
+body.editing .reveal .ans{opacity:1}body.editing .reveal .cover{display:none}
+body.editing .flip .inner{transform:none!important}
+body.editing .flip .face{position:relative;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;height:auto;margin-bottom:10px}
+body.editing .flip{overflow:auto}
+#printPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:900px;overflow:auto;padding:36px 42px;z-index:130}
+#printPanel label{display:flex;align-items:center;gap:16px;font:600 30px var(--body);padding:8px 0;cursor:pointer}
+#printPanel input[type=checkbox]{width:34px;height:34px;accent-color:var(--orange)}
+#printArea{display:none}
+.qdata{display:none}
+body.editing .slide .qdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:#FFFBE6;border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .qdata li{font-size:24px;margin-bottom:12px}body.editing .qdata b,body.editing .qdata i,body.editing .qdata em{display:block}
+body.editing .qdata:before{content:"Soalan kuiz (edit di sini; data-a = nombor jawapan betul, 0 = A)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+/* === ADDON: cetak === */
+@media print{
+  #printArea .qdata{display:block!important;padding-left:6mm}#printArea .qdata li{margin-bottom:3mm}#printArea .qdata b{display:block}#printArea .qdata i{display:block;font-style:normal;margin-left:4mm}#printArea .qdata em{display:none}#printArea.with-skema .qdata em.skema{display:block!important}
+  @page{size:A4;margin:14mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #viewport{display:none!important}
+  #printArea{display:block!important;font-family:var(--body);color:#000}
+  #printArea .ph{border-bottom:3px solid #000;margin-bottom:10mm;padding-bottom:4mm}
+  #printArea .ph h1{font:800 22pt/1.1 var(--head)}#printArea .ph p{font-size:11pt}
+  #printArea .pslide{break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px dashed #999}
+  #printArea .pslide *:not(svg *){position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;animation:none!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;height:auto!important;width:auto!important}
+  #printArea .seclabel{font:700 9pt var(--body);text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #printArea h1,#printArea .divider .num{font:800 20pt/1.15 var(--head)!important;color:#000!important}
+  #printArea h2{font:800 16pt/1.2 var(--head)!important;margin:2mm 0 3mm!important;color:#000!important}
+  #printArea h3{font:800 12.5pt/1.25 var(--head)!important;color:#000!important}
+  #printArea p,#printArea li,#printArea .chip,#printArea .pill,#printArea .opt,#printArea .m-item,#printArea .node,#printArea td,#printArea th,#printArea div{font-size:11pt!important;line-height:1.4!important}
+  #printArea .tag{font-size:8pt!important;padding:1mm 3mm!important;margin-bottom:2mm!important}
+  #printArea .card,#printArea .reveal,#printArea .flip .face,#printArea .bin,#printArea .chip,#printArea .opt,#printArea .m-item{border:1px solid #444!important;border-radius:3mm!important;padding:2.5mm 4mm!important;margin:1.5mm 0!important;background:#fff!important;color:#000!important}
+  #printArea .row,#printArea .opts,#printArea .chips,#printArea .match{display:flex!important;flex-wrap:wrap!important;gap:3mm!important}
+  #printArea .row>*,#printArea .opts>*{flex:1 1 45%!important}
+  #printArea svg{max-height:70mm!important;width:auto!important;max-width:100%!important}
+  #printArea .flip .inner{display:block!important}
+  #printArea .flip .back{border-style:dashed!important}
+  #printArea .flip .face{color:#000!important}#printArea .flip .face *{color:#000!important}
+  #printArea .reveal .cover,#printArea button,#printArea input,#printArea textarea,#printArea canvas,#printArea .hot,#printArea .timer,#printArea .ba .handle,#printArea .nota,#printArea .stopno,#printArea .hint,#printArea [data-noprint]{display:none!important}
+  #printArea .ans-line{display:block!important;border-bottom:1px solid #000;height:9mm;margin:1mm 0}
+  #printArea .print-only{display:block!important}
+  #printArea.with-skema .skema{display:block!important;border:1.5px solid #0a7;background:#effaf4!important;padding:2mm 4mm!important;margin-top:2mm!important;border-radius:2mm}
+  #printArea.with-skema .skema::before{content:"Skema: ";font-weight:800}
+}
+@media print{#wheelWrap:after,.wheelWrap:after{display:none!important}}
+</style>
+<div id="addonUI">
+  <div id="toast"></div>
+  <div id="editBar"><span>Mod Edit: klik teks untuk ubah</span><button data-ed="del">Padam dipilih</button><button data-ed="slide">Padam slaid</button><button class="pri" data-ed="save">Simpan</button><button data-ed="done">Selesai</button></div>
+  <div class="panel" id="printPanel">
+    <h3 style="margin-bottom:14px">Cetak nota</h3>
+    <p class="small" style="margin-bottom:10px">Pilih bahagian:</p>
+    <div data-secs></div>
+    <hr style="margin:16px 0;border:none;border-top:3px dashed var(--ink2)">
+    <label><input type="checkbox" data-skema> Sertakan skema jawapan</label>
+    <div class="row" style="gap:16px;margin-top:20px"><button class="btn" data-doprint>Cetak</button><button class="btn ghost" data-closeprint>Tutup</button></div>
+    <p class="small" style="margin-top:14px;color:var(--ink2);font-size:24px">Jika tetingkap cetak tidak muncul, buka fail HTML ini terus dalam Chrome.</p>
+  </div>
+</div>
+<div id="printArea"></div>
+<script>
+/* === ADDON: EDIT / PADAM / SIMPAN / CETAK === */
+{
+const KEY='slaid-edit:'+document.title;
+const stageEl=document.getElementById('stage'),bar=document.getElementById('bar'),ui=document.getElementById('addonUI');
+stageEl.appendChild(ui);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+/* butang tambahan dalam bar */
+const mk=(ic,title,fn)=>{const b=document.createElement('button');b.className='ctl';b.innerHTML=ic;b.title=title;b.onclick=fn;bar.insertBefore(b,document.getElementById('bFull'));return b};
+const EDITABLE='h1,h2,h3,h4,p,li,td,th,.qdata b,.qdata i,.qdata em,.chip,.pill:not([data-score]):not([data-hotcount]),.m-item,.node,.tag,.opt,.sit span,.face>div,.ans,.card>div:not(:has(*))';
+let editing=false,selected=null;
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);
+  slides.forEach(s=>s.querySelectorAll(EDITABLE).forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')}));
+  if(!on&&selected){selected.classList.remove('sel-del');selected=null}}
+/* pilih elemen untuk dipadam */
+stageEl.addEventListener('click',e=>{if(!editing)return;const t=e.target.closest('.slide.active *');if(!t||t.closest('#editBar,#bar'))return;
+  const blk=t.closest('.card,.chip,.reveal,.flip,.opt,.m-item,.sit,.pill,li,p,h2,h3,.node,svg')||t;if(selected)selected.classList.remove('sel-del');selected=blk;blk.classList.add('sel-del')},true);
+/* sekat interaksi biasa semasa edit (kecuali menaip) */
+['pointerdown'].forEach(ev=>stageEl.addEventListener(ev,e=>{if(editing&&e.target.closest('.flip,.chip,[data-reveal]')&&!e.target.isContentEditable){e.stopPropagation()}},true));
+const clean=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));d.querySelectorAll('.sel-del').forEach(x=>x.classList.remove('sel-del'));return d.innerHTML};
+function save(){const wasEdit=editing;if(wasEdit)setEdit(false);
+  const data={v:1,slides:slides.map(s=>s.dataset.deleted?null:(s.dataset.editedHtml||null)),deleted:slides.map(s=>!!s.dataset.deleted)};
+  if(ls.set(data))toast('Disimpan');else toast('Tidak dapat simpan dalam pelayar ini');if(wasEdit)setEdit(true)}
+/* simpan HTML yang diedit: ambil semasa edit selesai supaya keadaan interaktif tak tersimpan */
+function snapshot(){slides.forEach((s,i)=>{s.dataset.editedHtml=clean(s.innerHTML)})}
+document.querySelector('[data-ed="del"]').onclick=()=>{if(!selected){toast('Klik dahulu elemen yang hendak dipadam');return}selected.remove();selected=null;toast('Dipadam. Tekan Simpan')};
+document.querySelector('[data-ed="slide"]').onclick=()=>{if(slides.filter(s=>!s.dataset.deleted).length<=1)return;const s=slides[cur];s.dataset.deleted='1';s.style.display='none';toast('Slaid dipadam. Tekan Simpan');nextAlive(1)};
+document.querySelector('[data-ed="save"]').onclick=()=>{snapshot();save()};
+document.querySelector('[data-ed="done"]').onclick=()=>{snapshot();setEdit(false);slides.forEach(initSlide);go(cur)};
+function nextAlive(d){let i=cur;for(let k=0;k<slides.length;k++){i+=d;if(i<0||i>=slides.length)break;if(!slides[i].dataset.deleted){go(i);return}}for(let j=0;j<slides.length;j++)if(!slides[j].dataset.deleted){go(j);return}}
+/* langkau slaid dipadam semasa navigasi */
+const _go=go;window.go=go=function(i){if(slides[i]&&slides[i].dataset.deleted){const d=i>=cur?1:-1;let j=i;while(slides[j]&&slides[j].dataset.deleted)j+=d;if(!slides[j])return;i=j}_go(i)};
+mk(IC_EDIT,'Edit isi (E)',()=>{if(editing){snapshot();setEdit(false);slides.forEach(initSlide);go(cur)}else{slides.forEach((s,i)=>{s.innerHTML=s.dataset.editedHtml||original[i]});setEdit(true);toast('Mod Edit aktif')}});
+mk(IC_SAVE,'Simpan',()=>{snapshot();save()});
+mk(IC_UNDO,'Pulih isi asal',()=>{ls.del();slides.forEach((s,i)=>{s.innerHTML=original[i];delete s.dataset.editedHtml;delete s.dataset.deleted;s.style.display='';initSlide(s)});setEdit(false);go(0);toast('Isi asal dipulihkan')});
+mk(IC_PRINT,'Cetak (P)',()=>{document.getElementById('printPanel').classList.toggle('show')});
+/* muat suntingan tersimpan */
+const saved=ls.get();
+if(saved&&saved.slides&&saved.slides.length===slides.length){slides.forEach((s,i)=>{if(saved.deleted&&saved.deleted[i]){s.dataset.deleted='1';s.style.display='none'}else if(saved.slides[i]){s.innerHTML=saved.slides[i];s.dataset.editedHtml=saved.slides[i];initSlide(s)}});
+  const hh=parseInt(location.hash.slice(1));go(hh>0?hh-1:0);if(slides[cur].dataset.deleted)nextAlive(1);toast('Suntingan tersimpan dimuatkan')}
+/* === CETAK === */
+const secs=[...new Set(slides.map(s=>s.dataset.sec||'Umum'))],box=document.querySelector('[data-secs]');
+box.innerHTML=secs.map((s,i)=>`<label><input type="checkbox" checked data-sec-i="${i}"> ${s.replace(/</g,'&lt;')}</label>`).join('');
+document.querySelector('[data-closeprint]').onclick=()=>document.getElementById('printPanel').classList.remove('show');
+document.querySelector('[data-doprint]').onclick=()=>{const pick=new Set([...box.querySelectorAll('input:checked')].map(c=>secs[+c.dataset.secI]));const sk=document.querySelector('[data-skema]').checked;
+  const pa=document.getElementById('printArea');pa.className=sk?'with-skema':'';
+  const h1=slides[0].querySelector('h1'),title=h1?h1.innerText.replace(/\s+/g,' ').trim():document.title;
+  let html=`<div class="ph"><h1>${title.replace(/</g,'&lt;')}</h1><p>${document.title.replace(/</g,'&lt;')}${sk?' · dengan skema jawapan':''}</p><p>Nama: ______________________ &nbsp; Kelas: __________ &nbsp; Tarikh: __________</p></div>`;
+  slides.forEach((s,i)=>{if(s.dataset.deleted||!pick.has(s.dataset.sec||'Umum'))return;const c=document.createElement('div');c.innerHTML=s.dataset.editedHtml||original[i];
+    c.querySelectorAll('.reveal').forEach(r=>{const a=r.querySelector('.ans');if(a){a.classList.add('skema');r.insertAdjacentHTML('beforeend','<span class="ans-line"></span><span class="ans-line"></span>')}});
+    c.querySelectorAll('[data-qtext],[data-qopts],[data-qf],[data-qnext],[data-qnum],[data-qscore]').forEach(x=>x.remove());
+    c.querySelectorAll('.qdata li').forEach(li=>{const is=[...li.querySelectorAll('i')];is.forEach((x,k)=>x.textContent='ABCDEFG'[k]+'. '+x.textContent);const a=+li.dataset.a,ex=li.querySelector('em');const t=(is[a]?is[a].textContent:'')+(ex?' — '+ex.textContent:'');if(ex)ex.remove();li.insertAdjacentHTML('beforeend',`<em class="skema">${t.replace(/</g,'&lt;')}</em>`)});
+    c.querySelectorAll('.chip').forEach(ch=>{const b=ch.closest('[data-dd]');if(b&&ch.dataset.ans){const bin=b.querySelector(`[data-bin="${ch.dataset.ans}"] h3`);if(bin)ch.insertAdjacentHTML('beforeend',` <span class="skema">${bin.textContent.trim()}</span>`)}});
+    html+=`<div class="pslide ${s.classList.contains('divider')?'divider':''}"><div class="seclabel">${(s.dataset.sec||'').replace(/</g,'&lt;')}</div>${c.innerHTML}</div>`});
+  pa.innerHTML=html;document.getElementById('printPanel').classList.remove('show');toast('Membuka tetingkap cetak…');setTimeout(()=>{try{window.print()}catch(e){toast('Buka fail dalam Chrome untuk cetak')}},400)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable){e.stopImmediatePropagation();return}if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='e'||e.key==='E')bar.querySelector('[title^="Edit"]').click();if(e.key==='p'||e.key==='P')document.getElementById('printPanel').classList.toggle('show')},true);
+}
+</script>
+</body>
+</html>

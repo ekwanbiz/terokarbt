@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT T3 2.1c: Jadual Kerja, Senarai Bahan, Peralatan dan Bajet</title>
+<meta name="description" content="Dek interaktif RBT Tingkatan 3 Bab 2: jadual kerja dan carta Gantt, senarai bahan, peralatan dan bajet produk dengan kaedah unit dan konsep SMART (SP 2.1.5–2.1.6).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--main:#2E7D4F;--acc:#E9B949;--thr:#9A5B34;--ink:#17301F;--ink2:#4A6352;--paper:#F5F8EF;--paper2:#DDE8D0;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='54'%3E%3Cpath d='M0 53h80' stroke='%232E7D4F' stroke-opacity='.13' stroke-width='2'/%3E%3C/svg%3E");--patsize:80px 54px}
+
+:root{
+  --head:'Fredoka','Segoe UI',system-ui,sans-serif;
+  --body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+  --r:26px; --shadow:0 10px 0 rgba(0,0,0,.12);
+  --red:#C0392B; --green:#2E8B57; --blue:#2F6FDE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#101418;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;color:inherit}
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background-color:var(--paper);overflow:hidden;background-image:var(--pat);background-size:var(--patsize,160px 160px)}
+.slide{position:absolute;inset:0;padding:84px 120px 140px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;transform:translateX(40px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .6s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tag{display:inline-block;font:700 27px var(--body);letter-spacing:.07em;text-transform:uppercase;background:var(--main);color:#fff;padding:8px 24px;border-radius:12px;margin-bottom:20px}
+h1{font:700 104px/1.02 var(--head);letter-spacing:-.02em}
+h2{font:700 70px/1.06 var(--head);letter-spacing:-.015em;margin-bottom:30px;max-width:1680px}
+h3{font:700 42px/1.15 var(--head)}
+p,li{font-size:36px;line-height:1.4}
+.big{font-size:46px}.small{font-size:31px}.xs{font-size:27px}
+.hl{background:linear-gradient(transparent 58%,var(--acc) 58%);padding:0 6px}
+.c-main{color:var(--main)}.c-thr{color:var(--thr)}.c-red{color:var(--red)}.c-ink2{color:var(--ink2)}
+.card{background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:30px 36px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.btn{font:700 32px var(--body);border:4px solid var(--ink);background:var(--acc);color:var(--ink);border-radius:999px;padding:14px 36px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 29px var(--body);padding:9px 24px;border-radius:999px;border:3px solid var(--ink);background:#fff}
+.num{display:inline-flex;align-items:center;justify-content:center;flex:none;width:58px;height:58px;border-radius:50%;background:var(--main);color:#fff;font:700 30px var(--head)}
+.ruj{position:absolute;left:120px;bottom:100px;font:700 22px var(--body);color:var(--ink2);letter-spacing:.02em}
+.ruj:before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--main);margin-right:10px;vertical-align:-1px}
+.rekaan{display:inline-block;font:700 22px var(--body);background:var(--paper2);border:2px dashed var(--ink2);color:var(--ink2);border-radius:10px;padding:2px 12px;vertical-align:middle}
+table.tb{border-collapse:collapse;width:100%;background:#fff}
+table.tb th,table.tb td{font-size:25px;line-height:1.25;text-align:left;padding:8px 14px;border:3px solid var(--ink)}
+table.tb th{background:var(--ink);color:#fff}
+table.tb td.n{text-align:right;font-variant-numeric:tabular-nums}
+/* dedah */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:24px 32px;background:rgba(255,255,255,.65);cursor:pointer;min-height:104px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 32px var(--body);color:var(--ink2);border-radius:var(--r);text-align:center;padding:0 20px;background:repeating-linear-gradient(-45deg,#fff,#fff 18px,var(--paper2) 18px,var(--paper2) 36px)}
+.reveal .cover:before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--main);color:#fff;font:700 34px/1 var(--head)}
+.reveal.open{border-style:solid;background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+/* kad imbas */
+.flip{perspective:1600px;cursor:pointer;min-height:200px}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:24px 30px}
+.flip .front{align-items:center;text-align:center;color:#fff;background:var(--main)}
+.flip .front h3{color:inherit;font-size:50px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+.flip .back p{font-size:30px}
+.flip .hint{position:absolute;right:22px;bottom:12px;font-size:22px;opacity:.75}
+.sm .flip .front h3{font-size:38px}.sm .flip .hint{display:none}
+.flip.f2 .front{background:var(--thr)}.flip.f3 .front{background:var(--ink)}.flip.f4 .front{background:var(--acc);color:var(--ink)}
+/* seret */
+.chips{display:flex;flex-wrap:wrap;gap:18px;min-height:100px}
+.chip{font:700 30px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 22px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:560px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.chip.ok{background:#DDF5E3;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:20px;min-height:260px;display:flex;flex-direction:column;gap:14px;transition:background .2s;background:rgba(255,255,255,.4)}
+.bin.over{background:rgba(255,255,255,.95)}
+.bin h3{font-size:38px}
+.bins-wrap .bin{min-height:250px;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:12px}.bins-wrap .bin h3{width:100%}.bins-wrap .chip{padding:10px 16px;font-size:27px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+/* susun */
+.ord{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.ordi{font:700 27px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 22px;box-shadow:0 5px 0 var(--ink);text-align:left;max-width:100%}
+.ordi.used{opacity:.25;pointer-events:none}
+.ordout{display:flex;flex-direction:column;gap:8px;counter-reset:o}
+.ordout div{display:flex;align-items:center;gap:16px;font:700 27px/1.25 var(--body);background:#fff;border:3px solid var(--green);border-radius:16px;padding:10px 18px;animation:rise .4s}
+.ordout div b{flex:none;width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font:700 26px var(--head)}
+.cmp .ord{flex-direction:row;flex-wrap:wrap}.cmp .ordout{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:10px 14px}
+.ordslot{border:3px dashed var(--ink2);border-radius:16px;min-height:58px;display:flex;align-items:center;padding:0 18px;font:700 26px var(--body);color:var(--ink2)}
+/* padan */
+.match{display:flex;justify-content:space-between;position:relative;gap:160px}
+.match .mcol{display:flex;flex-direction:column;gap:14px;flex:1;position:relative;z-index:2}
+.m-item{font:700 28px/1.25 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:12px 22px;box-shadow:0 5px 0 var(--ink);position:relative}
+.m-item.sel{background:var(--acc)}
+.m-item.done{background:#DDF5E3;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.match svg.ml{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+/* hotspot */
+.hot{position:absolute;width:66px;height:66px;border-radius:50%;background:var(--main);border:5px solid #fff;box-shadow:0 0 0 4px var(--ink);font:700 32px var(--head);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite;z-index:3}
+.hot.seen{background:var(--thr);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(0,0,0,.35)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 24px rgba(0,0,0,0)}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(0,0,0,0)}}
+.hotdata{display:none}
+/* kuiz */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.opt{font:600 32px/1.3 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:18px 26px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px}
+.opt.right{background:#DDF5E3;border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:#FCE1E4;border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 32px var(--body);min-height:46px;margin-top:18px}
+/* bar */
+#bar{position:absolute;left:0;right:0;bottom:0;height:92px;display:flex;align-items:center;gap:16px;padding:0 36px;z-index:50}
+#bar .ctl{width:66px;height:66px;border-radius:50%;border:3px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+#bar .ctl.main{width:80px;height:80px;background:var(--ink);color:#fff}
+#prog{flex:1;height:14px;background:rgba(0,0,0,.12);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--main);border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--body);min-width:104px;text-align:center}
+.secLabel{font:700 25px var(--body);color:var(--ink2);min-width:300px}
+.panel{position:absolute;z-index:80;background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:36px;bottom:116px;width:780px;max-height:820px;overflow:auto;padding:24px}
+#menu button{display:block;width:100%;text-align:left;font:600 27px var(--body);border:none;background:none;padding:11px 16px;border-radius:12px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:36px;bottom:116px;width:780px;max-height:820px;overflow:auto;padding:30px 36px;background:#FFFBE6}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:28px;line-height:1.45}
+#notes li{font-size:27px;margin-left:30px}
+.nota{display:none}
+.timer{font:700 124px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+.wheelWrap{position:relative;width:290px;height:290px;flex:none}
+.wheelWrap:after{content:"";position:absolute;top:-16px;left:50%;margin-left:-24px;border:24px solid transparent;border-top:44px solid var(--ink)}
+.wheelWrap canvas{width:290px;height:290px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none}
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;border-radius:99px;background:var(--paper2);border:3px solid var(--ink);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:60px;height:60px;border-radius:50%;background:var(--main);border:5px solid var(--ink);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:52px;height:52px;border-radius:50%;background:var(--main);border:5px solid var(--ink);cursor:pointer}
+.cm{position:relative;width:1680px;height:620px}
+.node{position:absolute;padding:18px 24px;border:4px solid var(--ink);border-radius:22px;background:#fff;font:700 30px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.on{opacity:1;transform:none}
+.node.root{background:var(--main);color:#fff}
+.divider{background:var(--ink)!important;color:#fff}
+.divider .dnum{font:700 340px/.8 var(--head);color:var(--acc)}
+.divider h2{color:#fff;font-size:96px}
+.divider p{color:rgba(255,255,255,.82)}
+.divider .wm{position:absolute;right:70px;top:100px;width:560px;height:560px;color:var(--main);opacity:.35}
+.divider .ruj{color:rgba(255,255,255,.7)}
+body.ondark #count,body.ondark #secLabel{color:#fff}
+body.ondark #bar .ctl.main{background:var(--main);border-color:#fff}
+.tprow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tprow span{font-size:25px;line-height:1.3;padding:12px 16px;border-radius:16px;background:var(--paper2)}
+.tprow b{color:var(--main);font-family:var(--head)}
+.rate button{font:700 30px var(--body);padding:16px 30px}
+.lab{font:700 26px var(--body)}
+
+
+table.gantt{border-collapse:collapse;width:100%;background:#fff;table-layout:fixed}
+table.gantt th,table.gantt td{border:2px solid var(--ink);font-size:20px;height:44px;text-align:center;padding:0}
+table.gantt th{background:var(--ink);color:#fff;font-size:20px}
+table.gantt .ga{width:560px;text-align:left;padding:0 10px;font-size:20px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.gantt td.on{background:var(--main)}
+table.gantt .now{outline:4px solid var(--acc);outline-offset:-3px}
+table.gantt th.now{background:var(--acc);color:var(--ink)}
+table.gantt td.on.now{background:var(--thr)}
+table.gantt tr.act td.ga{background:var(--acc);font-weight:700}
+.nin{font:700 32px var(--body);width:200px;height:64px;border:3px solid var(--ink);border-radius:14px;padding:0 14px;color:var(--ink);background:var(--paper)}
+.bjg{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+.bj{display:flex;flex-direction:column;gap:4px}.bj .lab{font-size:23px}.bj .nin{width:100%}
+.bjt td{font-size:29px}
+
+
+.print-only,.skema{display:none!important}
+#toast{position:absolute;left:50%;top:28px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 30px var(--body);padding:14px 30px;border-radius:999px;z-index:120;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#editBar{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:none;gap:14px;z-index:110;background:#fff;border:4px solid var(--ink);border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);align-items:center}
+body.editing #editBar{display:flex}
+#editBar button{font:700 26px var(--body);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;background:#fff}
+#editBar button.pri{background:var(--acc)}
+#editBar span{font:700 24px var(--body);color:var(--ink2)}
+body.editing [contenteditable=true]{outline:3px dashed rgba(47,111,222,.55);outline-offset:4px;cursor:text}
+body.editing [contenteditable=true]:focus{outline:4px solid var(--blue);background:rgba(47,111,222,.06)}
+body.editing .sel-del{outline:5px solid var(--red)!important;background:rgba(214,40,57,.08)!important}
+body.editing .reveal .ans{opacity:1}body.editing .reveal .cover{display:none}
+body.editing .flip .inner{transform:none!important}
+body.editing .flip .face{position:relative;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;height:auto;margin-bottom:10px}
+body.editing .flip{overflow:auto}
+body.editing .slide .hotdata,body.editing .slide .qdata{display:block;position:absolute;right:60px;top:110px;width:820px;max-height:760px;overflow:auto;background:#FFFBE6;border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .hotdata li,body.editing .qdata li{font-size:24px;margin-bottom:10px}body.editing .hotdata b,body.editing .hotdata span,body.editing .qdata b,body.editing .qdata i,body.editing .qdata em{display:block}
+body.editing .hotdata:before{content:"Isi hotspot (edit di sini)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+body.editing .qdata:before{content:"Soalan kuiz (edit di sini; data-a = nombor jawapan betul, 0 = A)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+#printPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:900px;overflow:auto;padding:36px 42px;z-index:130}
+#printPanel label{display:flex;align-items:center;gap:16px;font:600 30px var(--body);padding:8px 0;cursor:pointer}
+#printPanel input[type=checkbox]{width:34px;height:34px;accent-color:var(--main)}
+#printArea{display:none}
+.qdata{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #viewport{display:none!important}
+  #printArea{display:block!important;font-family:var(--body);color:#000}
+  #printArea .ph{border-bottom:3px solid #000;margin-bottom:10mm;padding-bottom:4mm}
+  #printArea .ph h1{font:700 22pt/1.1 var(--head)}#printArea .ph p{font-size:11pt}
+  #printArea .pslide{break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px dashed #999}
+  #printArea .pslide *:not(svg *){position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;animation:none!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;height:auto!important;width:auto!important}
+  #printArea .seclabel{font:700 9pt var(--body);text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #printArea h1,#printArea .dnum{font:700 20pt/1.15 var(--head)!important;color:#000!important}
+  #printArea h2{font:700 16pt/1.2 var(--head)!important;margin:2mm 0 3mm!important;color:#000!important}
+  #printArea h3{font:700 12.5pt/1.25 var(--head)!important;color:#000!important}
+  #printArea p,#printArea li,#printArea .chip,#printArea .pill,#printArea .opt,#printArea .m-item,#printArea .node,#printArea td,#printArea th,#printArea div,#printArea .ordi,#printArea span{font-size:11pt!important;line-height:1.4!important}
+  #printArea .tag{font-size:8pt!important;padding:1mm 3mm!important;margin-bottom:2mm!important}
+  #printArea .card,#printArea .reveal,#printArea .flip .face,#printArea .bin,#printArea .chip,#printArea .opt,#printArea .m-item,#printArea .ordi{border:1px solid #444!important;border-radius:3mm!important;padding:2mm 3.5mm!important;margin:1.2mm 0!important;background:#fff!important;color:#000!important}
+  #printArea .row,#printArea .opts,#printArea .chips,#printArea .grid2,#printArea .grid3,#printArea .grid4,#printArea .ord{display:flex!important;flex-wrap:wrap!important;gap:3mm!important}
+  #printArea .row>*,#printArea .opts>*,#printArea .grid2>*,#printArea .grid3>*,#printArea .grid4>*{flex:1 1 45%!important}
+  #printArea svg{max-height:70mm!important;width:auto!important;max-width:100%!important}
+  #printArea .flip .inner{display:block!important}
+  #printArea .flip .back{border-style:dashed!important}
+  #printArea .flip .face,#printArea .flip .face *{color:#000!important}
+  #printArea .reveal .cover,#printArea button:not(.ordi):not(.opt):not(.m-item),#printArea input,#printArea textarea,#printArea canvas,#printArea .hot,#printArea .timer,#printArea .nota,#printArea .hint,#printArea [data-noprint],#printArea .wheelWrap,#printArea .ml,#printArea .ordout,#printArea [data-hotinfo],#printArea [data-hotcount],#printArea [data-score],#printArea [data-mscore],#printArea [data-ratefb],#printArea .rate{display:none!important}
+  #printArea .ans-line{display:block!important;border-bottom:1px solid #000;height:9mm;margin:1mm 0}
+  #printArea .print-only{display:block!important}
+  #printArea .hotdata{display:block!important;padding-left:6mm}#printArea .hotdata b{display:block}
+  #printArea .qdata{display:block!important;padding-left:6mm}#printArea .qdata li{margin-bottom:3mm}#printArea .qdata b{display:block}#printArea .qdata i{display:block;font-style:normal;margin-left:4mm}#printArea .qdata em{display:none}
+  #printArea.with-skema .skema,#printArea.with-skema .qdata em.skema{display:block!important;border:1.5px solid #0a7;background:#effaf4!important;padding:2mm 4mm!important;margin-top:2mm!important;border-radius:2mm}
+  #printArea.with-skema span.skema{display:inline!important;padding:0 2mm!important}
+  #printArea.with-skema .skema::before{content:"Skema: ";font-weight:700}
+  #printArea .divider{background:#fff!important;color:#000!important}#printArea .divider *{color:#000!important}
+  #printArea .ruj{font-size:8.5pt!important;color:#444!important}
+}
+
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section class="slide " data-sec="Pengenalan">
+<div class="row" style="height:100%;align-items:center">
+  <div class="col" style="flex:1.25">
+    <span class="tag in">RBT · Tingkatan 3 · Bab 2 Pembangunan Produk · 2.1c</span>
+    <h1 class="in" style="font-size:100px"><span class="c-main">Jadual Kerja</span>, Senarai Bahan, Peralatan dan <span style="color:var(--thr)">Bajet</span></h1>
+    <div class="card in" style="margin-top:8px;padding:22px 34px">
+      <p class="small" style="font-weight:700;margin-bottom:6px">Hari ini saya dapat:</p>
+      <p class="small">1. menyediakan jadual kerja (carta Gantt)<br>2. membuat senarai bahan, peralatan dan bajet produk</p>
+    </div>
+  </div>
+  <div style="flex:.75;display:flex;justify-content:center">
+    <svg viewBox="0 0 600 560" width="600" class="in" aria-hidden="true">
+      <rect x="20" y="40" width="560" height="440" rx="24" fill="#fff" stroke="#17301F" stroke-width="6"/>
+      <rect x="20" y="40" width="560" height="64" rx="24" fill="#17301F"/><rect x="20" y="80" width="560" height="24" fill="#17301F"/>
+      <g fill="#fff" font-family="Fredoka,sans-serif" font-weight="700" font-size="26"><text x="72" y="84" text-anchor="middle">M1</text><text x="152" y="84" text-anchor="middle">M3</text><text x="232" y="84" text-anchor="middle">M5</text><text x="312" y="84" text-anchor="middle">M7</text><text x="392" y="84" text-anchor="middle">M9</text><text x="472" y="84" text-anchor="middle">M11</text></g>
+      <g stroke="#17301F" stroke-opacity=".15" stroke-width="2"><path d="M60 110v360"/><path d="M100 110v360"/><path d="M140 110v360"/><path d="M180 110v360"/><path d="M220 110v360"/><path d="M260 110v360"/><path d="M300 110v360"/><path d="M340 110v360"/><path d="M380 110v360"/><path d="M420 110v360"/><path d="M460 110v360"/><path d="M500 110v360"/><path d="M540 110v360"/></g>
+      <rect x="60" y="130" width="80" height="36" rx="8" fill="#2E7D4F" stroke="#17301F" stroke-width="4"/><rect x="140" y="192" width="120" height="36" rx="8" fill="#E9B949" stroke="#17301F" stroke-width="4"/><rect x="220" y="254" width="160" height="36" rx="8" fill="#9A5B34" stroke="#17301F" stroke-width="4"/><rect x="340" y="316" width="120" height="36" rx="8" fill="#2E7D4F" stroke="#17301F" stroke-width="4"/><rect x="420" y="378" width="80" height="36" rx="8" fill="#E9B949" stroke="#17301F" stroke-width="4"/>
+      <circle cx="500" cy="470" r="70" fill="#E9B949" stroke="#17301F" stroke-width="6"/><text x="500" y="488" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="48" fill="#17301F">RM</text>
+    </svg>
+  </div>
+</div>
+<p class="ruj">DSKP SP 2.1.5–2.1.6 · Buku teks ms 73</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Baca objektif. Subtopik 2.1c meliputi SP 2.1.5 dan 2.1.6.<br>DSKP cadangan aktiviti: membuat jadual kerja berdasarkan projek; menyediakan senarai bahan, peralatan dan bajet produk.<br><b>Soalan:</b> "Pernah tak kamu rancang belanja untuk sambutan hari jadi? Apa yang kamu tulis dahulu?"<br><b>SP 2.1.5–2.1.6</b> · Buku teks ms 73.</div></aside>
+</section>
+<section class="slide " data-sec="Pengenalan">
+<span class="tag in">Jom fikir</span>
+<h2 class="in">Projek 22 minggu tanpa jadual. Apa boleh jadi?</h2>
+<div class="grid2 in" style="gap:24px">
+  <div class="reveal" data-reveal><div class="cover">Klik: Tujuan 1</div><div class="ans"><p><b>Mengelakkan kerugian</b> masa dan kos</p></div></div>
+  <div class="reveal" data-reveal><div class="cover">Klik: Tujuan 2</div><div class="ans"><p><b>Mengawal sumber</b> tenaga pekerja</p></div></div>
+  <div class="reveal" data-reveal><div class="cover">Klik: Tujuan 3</div><div class="ans"><p><b>Mengelakkan pembaziran</b></p></div></div>
+  <div class="reveal" data-reveal><div class="cover">Klik: Tujuan 4</div><div class="ans"><p><b>Mengurus bahan mentah</b> secara sistematik</p></div></div>
+</div>
+<div class="card in" style="margin-top:26px;padding:20px 30px"><p class="small">Jadual kerja yang sistematik membolehkan kerja berjalan <b>lancar, teratur</b> dan <b>mengikut masa</b> yang ditetapkan.</p></div>
+<p class="ruj">DSKP SP 2.1.5 · Buku teks ms 73</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Minta murid teka tujuan sebelum membuka setiap kotak. Empat tujuan daripada kotak Imbas Semula ms 73.<br><b>Soalan:</b> "Pernahkah projek kumpulan kamu tidak siap? Kenapa?"<br><b>SP 2.1.5</b> · Buku teks ms 73.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 2.1.5">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="14" width="80" height="76" rx="8" fill="none" stroke="currentColor" stroke-width="7"/><path d="M10 34h80M30 6v16M70 6v16M26 52h14M46 52h14M66 52h10M26 70h14M46 70h14" stroke="currentColor" stroke-width="7"/></svg>
+<div class="row" style="height:100%;align-items:center;gap:80px">
+  <div class="dnum in">A</div>
+  <div class="col"><span class="tag in" style="background:var(--acc);color:var(--ink);align-self:flex-start">SP 2.1.5</span><h2 class="in">Jadual Kerja</h2><p class="in">SP 2.1.5 Menyediakan jadual kerja</p></div>
+</div>
+<p class="ruj">DSKP SP 2.1.5 · Buku teks ms 73</p>
+<aside class="nota"><h4>Nota Guru · 1 minit</h4><div>Mula bahagian A. DSKP TP3: mengaplikasikan jadual kerja untuk pembangunan produk.<br><b>SP 2.1.5</b> · Buku teks ms 73–74.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.5">
+<span class="tag in">SP 2.1.5 · Garis panduan</span>
+<h2 class="in" style="margin-bottom:14px">Lima garis panduan menyediakan jadual kerja</h2>
+<p class="in" style="margin-bottom:24px;max-width:1660px"><b>Jadual kerja</b> ialah perancangan aktiviti dalam bentuk <b>jadual</b>, berdasarkan senarai aktiviti dan tempoh masa yang diperuntukkan bagi setiap aktiviti.</p>
+<div class="row in" style="gap:18px;align-items:stretch"><div class="card step" style="flex:1;padding:20px 20px;text-align:center"><span class="num" style="margin-bottom:10px">1</span><p class="small" style="font-weight:700">Menentukan aktiviti yang perlu ada dalam jadual</p></div><div class="card step" style="flex:1;padding:20px 20px;text-align:center"><span class="num" style="margin-bottom:10px">2</span><p class="small" style="font-weight:700">Menyusun aktiviti mengikut keutamaan</p></div><div class="card step" style="flex:1;padding:20px 20px;text-align:center"><span class="num" style="margin-bottom:10px">3</span><p class="small" style="font-weight:700">Menganggarkan tempoh masa setiap aktiviti</p></div><div class="card step" style="flex:1;padding:20px 20px;text-align:center"><span class="num" style="margin-bottom:10px">4</span><p class="small" style="font-weight:700">Menganggarkan sumber untuk setiap aktiviti</p></div><div class="card step" style="flex:1;padding:20px 20px;text-align:center"><span class="num" style="margin-bottom:10px">5</span><p class="small" style="font-weight:700">Menganggarkan kos dan menyediakan bajet projek</p></div></div>
+<div class="row in" style="margin-top:24px;align-items:center;gap:22px"><button class="btn" data-stepbtn>Seterusnya</button><p class="small">Contoh paling biasa: <b>carta Gantt</b>.</p></div>
+<p class="ruj">DSKP SP 2.1.5 · Buku teks ms 73</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Lima garis panduan daripada Rajah 2.32. Tekan "Seterusnya" satu per satu.<br><b>Soalan:</b> "Kenapa kos dan bajet juga masuk dalam garis panduan jadual kerja?" <b>Jangkaan:</b> setiap aktiviti perlukan wang dan sumber.<br><b>SP 2.1.5</b> · Buku teks ms 73.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.5">
+<span class="tag in">SP 2.1.5 · Carta Gantt</span>
+<h2 class="in" style="margin-bottom:12px;font-size:60px">Carta Gantt projek Penggilap Kasut Magik</h2>
+<div class="in" data-gantt>
+  <table class="gantt"><thead><tr><th class="ga">Aktiviti / Minggu</th><th data-wk="1">1</th><th data-wk="2">2</th><th data-wk="3">3</th><th data-wk="4">4</th><th data-wk="5">5</th><th data-wk="6">6</th><th data-wk="7">7</th><th data-wk="8">8</th><th data-wk="9">9</th><th data-wk="10">10</th><th data-wk="11">11</th><th data-wk="12">12</th><th data-wk="13">13</th><th data-wk="14">14</th><th data-wk="15">15</th><th data-wk="16">16</th><th data-wk="17">17</th><th data-wk="18">18</th><th data-wk="19">19</th><th data-wk="20">20</th><th data-wk="21">21</th><th data-wk="22">22</th></tr></thead><tbody><tr><td class="ga">1. Penerangan keperluan pelanggan (kajian keperluan pelanggan)</td><td data-wk="1" class="on"></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class=""></td><td data-wk="11" class=""></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">2. Kajian dan penemuan penyelesaian masalah</td><td data-wk="1" class=""></td><td data-wk="2" class="on"></td><td data-wk="3" class="on"></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class=""></td><td data-wk="11" class=""></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">3. Perbincangan konsep bersama pelanggan (projek brief)</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class="on"></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class=""></td><td data-wk="11" class=""></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">4. Melakar reka bentuk produk</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class="on"></td><td data-wk="5" class="on"></td><td data-wk="6" class="on"></td><td data-wk="7" class="on"></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class=""></td><td data-wk="11" class=""></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">5. Penyediaan mock-up atau model</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class="on"></td><td data-wk="7" class="on"></td><td data-wk="8" class="on"></td><td data-wk="9" class="on"></td><td data-wk="10" class=""></td><td data-wk="11" class=""></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">6. Menetapkan bahan dan alatan</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class="on"></td><td data-wk="10" class="on"></td><td data-wk="11" class=""></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">7. Mencari pembekal bahan dan alatan</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class="on"></td><td data-wk="11" class="on"></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">8. Membuat pesanan</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class=""></td><td data-wk="11" class="on"></td><td data-wk="12" class="on"></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">9. Mendapatkan bekalan bahan</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class=""></td><td data-wk="11" class=""></td><td data-wk="12" class="on"></td><td data-wk="13" class="on"></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">10. Mengukur, menanda, memotong dan memasang</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class=""></td><td data-wk="11" class=""></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class="on"></td><td data-wk="15" class="on"></td><td data-wk="16" class="on"></td><td data-wk="17" class="on"></td><td data-wk="18" class="on"></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">11. Kemasan</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class=""></td><td data-wk="11" class=""></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class="on"></td><td data-wk="20" class=""></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">12. Pengujian dan penilaian kefungsian</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class=""></td><td data-wk="11" class=""></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class="on"></td><td data-wk="21" class=""></td><td data-wk="22" class=""></td></tr><tr><td class="ga">13. Kerja siap, dokumentasi dan tuntutan bayaran</td><td data-wk="1" class=""></td><td data-wk="2" class=""></td><td data-wk="3" class=""></td><td data-wk="4" class=""></td><td data-wk="5" class=""></td><td data-wk="6" class=""></td><td data-wk="7" class=""></td><td data-wk="8" class=""></td><td data-wk="9" class=""></td><td data-wk="10" class=""></td><td data-wk="11" class=""></td><td data-wk="12" class=""></td><td data-wk="13" class=""></td><td data-wk="14" class=""></td><td data-wk="15" class=""></td><td data-wk="16" class=""></td><td data-wk="17" class=""></td><td data-wk="18" class=""></td><td data-wk="19" class=""></td><td data-wk="20" class=""></td><td data-wk="21" class="on"></td><td data-wk="22" class="on"></td></tr></tbody></table>
+  <div class="row" style="align-items:center;gap:24px;margin-top:14px">
+    <span class="lab">Minggu</span><input type="range" min="1" max="22" value="1" data-gwk style="flex:1;max-width:620px">
+    <span class="pill" data-gnow style="min-width:880px;font-size:26px">Minggu 1</span>
+  </div>
+</div>
+<p class="ruj">DSKP SP 2.1.5 · Buku teks ms 74</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Data ialah Jadual 2.10 (13 aktiviti, 22 minggu). Seret gelangsar minggu: lajur minggu itu menyala dan aktiviti yang sedang berjalan dipaparkan.<br><b>Soalan:</b> "Minggu ke berapa aktiviti bertindih paling banyak?" (jawapan: minggu 3, 6, 7 dan 9 hingga 12 ada dua aktiviti serentak).<br>Tempoh 22 minggu sama dengan jangka masa dalam projek brief (ms 44).<br><b>SP 2.1.5</b> · Buku teks ms 74.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.5">
+<span class="tag in">SP 2.1.5 · Baca carta Gantt</span>
+<h2 class="in" style="margin-bottom:22px">Uji kefahaman carta Gantt</h2>
+<div class="row" style="gap:44px;align-items:flex-start">
+  <div class="col in" style="flex:1">
+    <div class="reveal" data-reveal><div class="cover">Klik: Aktiviti paling lama?</div><div class="ans"><p class="small"><b>Mengukur, menanda, memotong dan memasang</b>: 5 minggu (minggu 14 hingga 18).</p></div></div>
+    <div class="reveal" data-reveal><div class="cover">Klik: Aktiviti dalam minggu 11?</div><div class="ans"><p class="small">Mencari pembekal bahan dan alatan, dan membuat pesanan.</p></div></div>
+    <div class="reveal" data-reveal><div class="cover">Klik: Bilakah pengujian dibuat?</div><div class="ans"><p class="small">Minggu 20, selepas kemasan (minggu 19).</p></div></div>
+  </div>
+  <div class="col in" style="flex:1"><p style="font-weight:700;margin-bottom:16px">Aktiviti yang berlaku serentak dengan "Melakar reka bentuk produk" pada minggu 6–7 ialah...</p><div class="opts" data-q='{"a":0}' style="grid-template-columns:1fr 1fr ;gap:16px"><button class="opt" data-why="Betul, mock-up bermula minggu 6."><b>A</b>Penyediaan mock-up atau model</button><button class="opt" data-why="Pengujian pada minggu 20."><b>B</b>Pengujian dan penilaian</button><button class="opt" data-why="Kemasan pada minggu 19."><b>C</b>Kemasan</button><button class="opt" data-why="Pesanan pada minggu 11–12."><b>D</b>Membuat pesanan</button></div><p class="fb" data-qfb></p><div class="print-only">A. Penyediaan mock-up atau model &nbsp; B. Pengujian dan penilaian &nbsp; C. Kemasan &nbsp; D. Membuat pesanan</div><div class="skema">A. Penyediaan mock-up atau model</div></div>
+</div>
+<p class="ruj">DSKP SP 2.1.5 · Buku teks ms 74</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Semua jawapan dibaca daripada Jadual 2.10.<br>Praktis Formatif ms 74: (1) dua garis panduan menyediakan jadual kerja; (2) tujuan menyediakan jadual kerja. Boleh dijadikan soalan lisan.<br><b>SP 2.1.5</b> · Buku teks ms 74.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.5">
+<span class="tag in">Aktiviti · Susun</span>
+<h2 class="in" style="margin-bottom:14px">Bina jadual kerja 10 minggu: susun aktiviti</h2>
+<p class="in small" style="margin-bottom:12px">Klik aktiviti mengikut urutan yang betul.</p>
+<div class="row in " style="gap:44px;align-items:flex-start"><div style="flex:1.2"><div class="ord" data-order><button class="ordi" data-k="4">Mengukur, menanda, memotong, memasang dan kemasan</button><button class="ordi" data-k="0">Penerangan keperluan pelanggan (kajian keperluan pelanggan)</button><button class="ordi" data-k="6">Kerja siap: dokumentasi dan tuntutan bayaran</button><button class="ordi" data-k="2">Melakar reka bentuk produk</button><button class="ordi" data-k="5">Pengujian dan penilaian kefungsian</button><button class="ordi" data-k="3">Penyediaan mock-up atau model</button><button class="ordi" data-k="1">Perbincangan konsep bersama pelanggan (projek brief)</button></div><p class="fb" data-orderfb></p></div><div class="ordout" data-orderout style="flex:.8"></div></div><div class="print-only">Susun mengikut urutan yang betul: Mengukur, menanda, memotong, memasang dan kemasan · Penerangan keperluan pelanggan (kajian keperluan pelanggan) · Kerja siap: dokumentasi dan tuntutan bayaran · Melakar reka bentuk produk · Pengujian dan penilaian kefungsian · Penyediaan mock-up atau model · Perbincangan konsep bersama pelanggan (projek brief)</div><div class="skema">1. Penerangan keperluan pelanggan (kajian keperluan pelanggan) → 2. Perbincangan konsep bersama pelanggan (projek brief) → 3. Melakar reka bentuk produk → 4. Penyediaan mock-up atau model → 5. Mengukur, menanda, memotong, memasang dan kemasan → 6. Pengujian dan penilaian kefungsian → 7. Kerja siap: dokumentasi dan tuntutan bayaran</div>
+<p class="ruj">DSKP SP 2.1.5 · Buku teks ms 74, 113</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Tujuh aktiviti ini daripada templat jadual kerja 10 minggu dalam contoh laporan (ms 113), versi ringkas Jadual 2.10.<br>Selepas susun, minta murid cadangkan bilangan minggu bagi setiap aktiviti untuk projek mereka sendiri.<br><b>SP 2.1.5</b> · Buku teks ms 74, 113.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 2.1.6">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="14" width="80" height="76" rx="8" fill="none" stroke="currentColor" stroke-width="7"/><path d="M10 34h80M30 6v16M70 6v16M26 52h14M46 52h14M66 52h10M26 70h14M46 70h14" stroke="currentColor" stroke-width="7"/></svg>
+<div class="row" style="height:100%;align-items:center;gap:80px">
+  <div class="dnum in">B</div>
+  <div class="col"><span class="tag in" style="background:var(--acc);color:var(--ink);align-self:flex-start">SP 2.1.6</span><h2 class="in">Senarai Bahan, Peralatan dan Bajet</h2><p class="in">SP 2.1.6 Membuat senarai bahan, peralatan dan bajet produk</p></div>
+</div>
+<p class="ruj">DSKP SP 2.1.6 · Buku teks ms 75</p>
+<aside class="nota"><h4>Nota Guru · 1 minit</h4><div>Mula bahagian B. Perancangan sistematik supaya tidak membazir masa, bahan dan kos.<br><b>SP 2.1.6</b> · Buku teks ms 75–79.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.6">
+<span class="tag in">SP 2.1.6 · Senarai bahan</span>
+<h2 class="in" style="margin-bottom:18px;font-size:60px">Bahan untuk seunit Penggilap Kasut Magik</h2>
+<div class="row" style="gap:30px;align-items:flex-start">
+  <div class="in" style="flex:1"><table class="tb"><thead><tr><th>No</th><th>Bahan</th><th>Kuantiti</th></tr></thead><tbody><tr><td>1</td><td>Kayu (300 × 80 × 20 mm)</td><td class="n">1</td></tr><tr><td>2</td><td>MDF (180 × 180 × 5 mm)</td><td class="n">1</td></tr><tr><td>3</td><td>Kepingan akrilik hitam (100 × 100 × 5 mm)</td><td class="n">1</td></tr><tr><td>4</td><td>Skru kayu</td><td class="n">1</td></tr><tr><td>5</td><td>Span (300 × 250 × 20 mm)</td><td class="n">1</td></tr><tr><td>6</td><td>Suis tekan tutup</td><td class="n">1</td></tr><tr><td>7</td><td>Motor AT 3V</td><td class="n">1</td></tr><tr><td>8</td><td>Bateri AA 1.5V</td><td class="n">2</td></tr></tbody></table></div>
+  <div class="in" style="flex:1"><table class="tb"><thead><tr><th>No</th><th>Bahan</th><th>Kuantiti</th></tr></thead><tbody><tr><td>9</td><td>Set gear taji</td><td class="n">1 set</td></tr><tr><td>10</td><td>Pemegang bateri</td><td class="n">1</td></tr><tr><td>11</td><td>Wayar lembar tunggal merah</td><td class="n">0.5 m</td></tr><tr><td>12</td><td>Wayar lembar tunggal hitam</td><td class="n">0.5 m</td></tr><tr><td>13</td><td>Bahan pateri</td><td class="n">200 g</td></tr><tr><td>14</td><td>Glu PVA</td><td class="n">1</td></tr><tr><td>15</td><td>Kertas las (kertas pasir)</td><td class="n">2</td></tr><tr><td>16</td><td>Tona kayu</td><td class="n">1 liter</td></tr></tbody></table></div>
+  <div class="col in" style="flex:.8"><p style="font-weight:700;margin-bottom:16px">Berapa biji bateri AA diperlukan untuk seunit produk?</p><div class="opts" data-q='{"a":2}' style="grid-template-columns:1fr 1fr ;gap:16px"><button class="opt" data-why="Semak baris 8."><b>A</b>1</button><button class="opt" data-why="Semak baris 8."><b>B</b>3</button><button class="opt" data-why="Betul. 2 × 1.5V."><b>C</b>2</button><button class="opt" data-why="Semak baris 8."><b>D</b>4</button></div><p class="fb" data-qfb></p><div class="print-only">A. 1 &nbsp; B. 3 &nbsp; C. 2 &nbsp; D. 4</div><div class="skema">C. 2</div></div>
+</div>
+<p class="ruj">DSKP SP 2.1.6 · Buku teks ms 75</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Jadual 2.11 (16 bahan). Ukuran dalam mm.<br>Tekankan: kesesuaian bahan dan peralatan dipertimbangkan semasa merancang.<br><b>Soalan:</b> "Bahan mana boleh diganti dengan bahan terpakai di sekolah?" Terima jawapan munasabah.<br><b>SP 2.1.6</b> · Buku teks ms 75.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.6">
+<span class="tag in">SP 2.1.6 · Senarai peralatan</span>
+<h2 class="in" style="margin-bottom:22px">Peralatan dan fungsinya (1)</h2><div class="grid3 in" style="grid-auto-rows:300px;gap:22px"><div class="flip "><div class="inner"><div class="face front"><h3>Gergaji jig</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Memotong papan lapis, papan, MDF dan kepingan akrilik secara melengkung atau lurus.</p></div></div></div><div class="flip f2"><div class="inner"><div class="face front"><h3>Pembaris keluli</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Mengukur, menguji kerataan permukaan dan memindahkan ukuran ke bahan kerja.</p></div></div></div><div class="flip f3"><div class="inner"><div class="face front"><h3>Sesiku L</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Membuat garisan bersudut tepat, menguji kerataan dan kepersegian.</p></div></div></div><div class="flip f4"><div class="inner"><div class="face front"><h3>Mesin gerudi</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Menggerudi lubang dan memasang skru.</p></div></div></div><div class="flip "><div class="inner"><div class="face front"><h3>Mesin pelelas</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Membuat kemasan, meratakan dan melicinkan permukaan bahan kerja.</p></div></div></div><div class="flip f2"><div class="inner"><div class="face front"><h3>Apit G</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Mengapit bahan kerja ketika mengglu, menggerudi, memahat atau menggergaji.</p></div></div></div></div>
+<p class="ruj">DSKP SP 2.1.6 · Buku teks ms 75–76</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Enam peralatan pertama daripada senarai peralatan ms 75–76. Jika ada di bengkel, tunjukkan alat sebenar.<br>Keselamatan: alat berkuasa (gergaji jig, mesin gerudi, mesin pelelas) hanya digunakan dengan pengawasan guru.<br><b>SP 2.1.6</b> · Buku teks ms 75–76.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.6">
+<span class="tag in">Aktiviti · Padankan</span>
+<h2 class="in" style="margin-bottom:22px">Peralatan dan fungsinya (2)</h2><div class="match in" data-match style="gap:110px"><svg class="ml" aria-hidden="true"></svg><div class="mcol" style="flex:.7"><button class="m-item" data-side="L" data-m="0">Set memateri elektronik</button><button class="m-item" data-side="L" data-m="1">Penjalur wayar</button><button class="m-item" data-side="L" data-m="2">Pemotong styrofoam</button><button class="m-item" data-side="L" data-m="3">Alas memotong dan pisau pemotong</button><button class="m-item" data-side="L" data-m="4">Ragum meja</button><button class="m-item" data-side="L" data-m="5">Set lukisan kejuruteraan</button></div><div class="mcol"><button class="m-item" data-side="R" data-m="3">Alas bahan kerja ketika dipotong dengan pisau</button><button class="m-item" data-side="R" data-m="0">Memateri komponen elektronik</button><button class="m-item" data-side="R" data-m="4">Memegang bahan kerja semasa memotong dan melelas</button><button class="m-item" data-side="R" data-m="1">Menjalur penebat wayar dan memotong wayar</button><button class="m-item" data-side="R" data-m="5">Menghasilkan lukisan kerja</button><button class="m-item" data-side="R" data-m="2">Memotong span dan polistirena</button></div></div><div class="skema">Set memateri elektronik = Memateri komponen elektronik; Penjalur wayar = Menjalur penebat wayar dan memotong wayar; Pemotong styrofoam = Memotong span dan polistirena; Alas memotong dan pisau pemotong = Alas bahan kerja ketika dipotong dengan pisau; Ragum meja = Memegang bahan kerja semasa memotong dan melelas; Set lukisan kejuruteraan = Menghasilkan lukisan kerja</div><span class="pill" data-mscore style="position:absolute;right:120px;top:84px">0 padanan</span>
+<p class="ruj">DSKP SP 2.1.6 · Buku teks ms 76</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Enam peralatan lagi daripada ms 76. Klik alat di kiri, kemudian fungsinya.<br><b>Soalan:</b> "Alat mana diperlukan untuk menyambung wayar ke motor AT?" <b>Jangkaan:</b> penjalur wayar dan set memateri.<br><b>SP 2.1.6</b> · Buku teks ms 76.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.6">
+<span class="tag in">SP 2.1.6 · Bajet produk</span>
+<h2 class="in" style="margin-bottom:20px">Bajet: anggaran perbelanjaan projek</h2>
+<div class="row" style="gap:40px;align-items:flex-start">
+  <div class="col in" style="flex:1;gap:18px">
+    <div class="card" style="padding:20px 28px"><p class="small"><b>Bajet</b> = anggaran perbelanjaan supaya projek <b>berjaya dan menguntungkan</b>.</p>
+      <div class="row" style="gap:12px;margin-top:14px;flex-wrap:wrap"><span class="pill">Kos bahan</span><span class="pill">Kos upah</span><span class="pill">Kos overhed</span></div></div>
+    <div class="card" style="padding:20px 28px"><h3 style="font-size:34px;margin-bottom:8px">Dua kaedah menentukan bajet</h3><p class="small">1. <b>Kaedah unit</b>: ikut kuantiti barangan atau perkhidmatan (bilangan unit pengguna).<br>2. <b>Konsep SMART</b></p></div>
+    <div class="reveal" data-reveal><div class="cover">Klik: Kelebihan dan kelemahan kaedah unit</div><div class="ans"><p class="small">Mudah difahami dan pantas, tetapi <b>kurang tepat</b> kerana tidak mengambil kira keseluruhan kos.</p></div></div>
+  </div>
+  <div class="card in" style="flex:.9;padding:24px 30px" data-unit>
+    <h3 style="font-size:36px;margin-bottom:14px">Kalkulator kaedah unit</h3>
+    <div class="row" style="gap:16px;align-items:center;margin-bottom:12px"><span class="lab" style="width:300px">Kos seunit (RM)</span><input class="nin" type="number" step="0.5" min="0" value="5" data-u1></div>
+    <div class="row" style="gap:16px;align-items:center;margin-bottom:18px"><span class="lab" style="width:300px">Bilangan unit</span><input class="nin" type="number" step="1" min="0" value="1000" data-u2></div>
+    <p class="big" style="font-weight:700" data-uout>RM5.00 × 1000 = RM5000.00</p>
+    <p class="xs c-ink2" style="margin-top:10px">Nilai asal: contoh buku teks, makanan RM5.00 seorang untuk 1000 murid.</p>
+  </div>
+</div>
+<p class="ruj">DSKP SP 2.1.6 · Buku teks ms 77</p>
+<aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Definisi bajet, tiga jenis kos dan dua kaedah daripada ms 77.<br>Kalkulator: tukar nilai dan biar murid ramal jawapan dahulu. Contoh unit lain dalam buku teks: bilangan pelanggan kedai, bilangan kerusi pawagam.<br><b>SP 2.1.6</b> · Buku teks ms 77.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.6">
+<span class="tag in">SP 2.1.6 · Konsep SMART</span>
+<h2 class="in" style="margin-bottom:22px">Konsep SMART dalam bajet projek</h2>
+<div class="in" style="display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:420px;gap:18px"><div class="flip "><div class="inner"><div class="face front"><h3>S · Spesifik</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Penetapan tujuan atau objektif projek.</p></div></div></div><div class="flip f2"><div class="inner"><div class="face front"><h3>M · Boleh diukur</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Pengukuran pengagihan dalam kos-kos kewangan yang terlibat.</p></div></div></div><div class="flip f3"><div class="inner"><div class="face front"><h3>A · Boleh dicapai</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Projek boleh dilaksanakan dari sudut keupayaan kewangan dan tenaga kerja.</p></div></div></div><div class="flip f4"><div class="inner"><div class="face front"><h3>R · Realistik</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Sesuai dengan kehendak pengguna; dianalisis sama ada kehendak mereka mencapai tujuan projek.</p></div></div></div><div class="flip "><div class="inner"><div class="face front"><h3>T · Jangka masa</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small">Tempoh masa dan sumber kewangan mencukupi untuk menyiapkan projek.</p></div></div></div></div>
+<p class="in small" style="margin-top:22px">Dalam contoh buku teks, <b>M</b> ialah pengiraan kos bahan, upah, overhed, modal, kos jualan dan keuntungan.</p>
+<p class="ruj">DSKP SP 2.1.6 · Buku teks ms 77–78</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Lima huruf SMART daripada Rajah 2.33; istilah asal: Specific, Measurable, Attainable, Realistic, Time-bound.<br>Contoh S bagi Penggilap Kasut Magik: tujuan menggilap dan membersihkan kasut, 100 unit, sasaran pekerja pejabat, guru dan murid.<br><b>SP 2.1.6</b> · Buku teks ms 77–79.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.6">
+<span class="tag in">Simulasi · Bajet SMART</span>
+<h2 class="in" style="margin-bottom:16px;font-size:62px">Kira modal, kos seunit dan keuntungan</h2>
+<div class="row in" style="gap:34px;align-items:flex-start" data-bajet>
+  <div class="card" style="flex:1.05;padding:20px 26px">
+    <div class="bjg">
+      <div class="bj"><span class="lab">A Kos bahan, 100 unit (RM)</span><input class="nin" type="number" min="0" step="10" value="1780" data-b="bahan"></div><div class="bj"><span class="lab">Bilangan unit</span><input class="nin" type="number" min="0" step="1" value="100" data-b="unit"></div>
+      <div class="bj"><span class="lab">Bilangan pekerja</span><input class="nin" type="number" min="0" step="1" value="2" data-b="pek"></div><div class="bj"><span class="lab">Jam sehari</span><input class="nin" type="number" min="0" step="1" value="5" data-b="jam"></div>
+      <div class="bj"><span class="lab">Kadar upah sejam (RM)</span><input class="nin" type="number" min="0" step="0.5" value="5" data-b="kadar"></div><div class="bj"><span class="lab">Bilangan hari</span><input class="nin" type="number" min="0" step="1" value="10" data-b="hari"></div>
+      <div class="bj"><span class="lab">Overhed sehari (RM)</span><input class="nin" type="number" min="0" step="0.5" value="3.5" data-b="ovh"></div><div class="bj"><span class="lab">Peratus keuntungan (%)</span><input class="nin" type="number" min="0" step="10" value="100" data-b="untung"></div>
+    </div>
+    <div class="row" style="gap:14px;margin-top:14px"><button class="btn ghost" data-bjreset>Nilai buku teks</button></div>
+  </div>
+  <div class="card" style="flex:.95;padding:20px 28px">
+    <table class="tb bjt"><tbody>
+      <tr><td>B Kos upah</td><td class="n" data-o="upah"></td></tr>
+      <tr><td>C Kos overhed</td><td class="n" data-o="ovhd"></td></tr>
+      <tr><td><b>D Jumlah modal</b></td><td class="n" data-o="modal"></td></tr>
+      <tr><td>Kos pengeluaran seunit</td><td class="n" data-o="seunit"></td></tr>
+      <tr><td><b>E Kos jualan seunit</b></td><td class="n" data-o="jual"></td></tr>
+      <tr><td>Keuntungan seunit</td><td class="n" data-o="laba"></td></tr>
+    </tbody></table>
+    <p class="xs c-ink2" style="margin-top:12px" data-o="rumus"></p>
+  </div>
+</div>
+<div class="print-only">Kos upah = pekerja × jam × kadar × hari = 2 × 5 × RM5 × 10 = RM500.00. Kos overhed = (RM2.00 + RM1.50) × 10 = RM35.00. Modal = RM1780.00 + RM500.00 + RM35.00 = RM2315.00. Kos seunit = RM2315.00 ÷ 100 = RM23.15. Kos jualan = RM23.15 + 100% = RM46.30. Keuntungan = RM23.15.</div>
+<p class="ruj">DSKP SP 2.1.6 · Buku teks ms 78–79</p>
+<aside class="nota"><h4>Nota Guru · 12 minit</h4><div>Nilai asal = contoh buku teks: kos bahan RM1780.00 (Jadual 2.12), 2 pekerja × 5 jam × RM5 × 10 hari = RM500.00, overhed RM2.00 elektrik + RM1.50 air sehari × 10 hari = RM35.00 (Jadual 2.13). Modal RM2315.00, seunit RM23.15, jualan RM46.30 (untung 100%), keuntungan RM23.15.<br>Cuba: tukar bilangan pekerja kepada 3. Apa berlaku pada kos seunit?<br>Info Bestari: <b>upah</b> dibayar mengikut kerja (contoh RM6.00 sejam), <b>gaji</b> dibayar dalam tempoh tetap.<br><b>SP 2.1.6</b> · Buku teks ms 78–79.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.6">
+<span class="tag in">Latihan · Kira sendiri</span>
+<h2 class="in" style="margin-bottom:12px">Projek rak buku mini kelas 3 Bestari</h2>
+<p class="in small" style="margin-bottom:20px"><span class="rekaan">contoh rekaan</span> Kos bahan 20 unit = RM400.00. 2 murid bekerja 2 jam sehari, upah RM4 sejam, selama 5 hari. Overhed RM2.00 sehari.</p>
+<div class="grid2 in" style="gap:22px">
+  <div class="reveal" data-reveal><div class="cover">Klik: Kos upah?</div><div class="ans"><p class="small">2 × 2 jam × RM4 × 5 hari = <b>RM80.00</b></p></div></div>
+  <div class="reveal" data-reveal><div class="cover">Klik: Kos overhed?</div><div class="ans"><p class="small">RM2.00 × 5 hari = <b>RM10.00</b></p></div></div>
+  <div class="reveal" data-reveal><div class="cover">Klik: Jumlah modal?</div><div class="ans"><p class="small">RM400.00 + RM80.00 + RM10.00 = <b>RM490.00</b></p></div></div>
+  <div class="reveal" data-reveal><div class="cover">Klik: Kos pengeluaran seunit?</div><div class="ans"><p class="small">RM490.00 ÷ 20 = <b>RM24.50</b></p></div></div>
+  <div class="reveal" data-reveal><div class="cover">Klik: Kos jualan (untung 20%)?</div><div class="ans"><p class="small">RM24.50 + RM4.90 = <b>RM29.40</b></p></div></div>
+  <div class="reveal" data-reveal><div class="cover">Klik: Keuntungan seunit?</div><div class="ans"><p class="small">RM29.40 − RM24.50 = <b>RM4.90</b></p></div></div>
+</div>
+<p class="ruj">DSKP SP 2.1.6 · Buku teks ms 78–79 (contoh rekaan)</p>
+<aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Data ialah <b>contoh rekaan</b> guru untuk latihan, menggunakan rumus buku teks: kos upah = pekerja × masa × kadar upah sejam × hari; modal = bahan + upah + overhed; kos jualan = kos seunit + peratus keuntungan.<br>Murid kira di kertas dahulu, kemudian buka jawapan. Semak dengan simulasi di slaid sebelum.<br><b>SP 2.1.6</b> · Buku teks ms 78–79.</div></aside>
+</section>
+<section class="slide " data-sec="Misi">
+<span class="tag in">Misi Pasukan · Team Word Web</span>
+<h2 class="in" style="margin-bottom:22px">Senaraikan bahan sebuah produk</h2>
+<div class="row" style="gap:44px;align-items:flex-start">
+  <div class="col in" style="flex:1.15">
+    <div class="card" style="padding:24px 30px"><p class="small">1. Setiap kumpulan terima gambar produk yang berlainan.<br>2. Tulis nama produk di tengah kertas sebak.<br>3. Senaraikan bahan untuk menghasilkan produk itu di sekelilingnya.<br>4. Setiap ahli guna pen warna berlainan untuk menunjukkan sumbangan idea.</p></div>
+    <div class="reveal" data-reveal><div class="cover">Klik: Cabaran tambahan</div><div class="ans"><p class="xs">Tambah kuantiti setiap bahan, kemudian anggarkan kos bahan untuk 10 unit.</p></div></div>
+  </div>
+  <div class="col" style="flex:.85;gap:20px;align-items:center"><div class="card in" style="text-align:center;padding:18px 22px" data-noprint><div class="timer" data-timer>15:00</div><div class="row" style="justify-content:center;gap:14px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="900">15 min</button><button class="btn ghost" data-t="1200">20 min</button><button class="btn dark" data-tgo>Mula / Jeda</button></div></div><div class="row in" style="align-items:center;gap:26px" data-noprint><div class="wheelWrap"><canvas data-wheel width="560" height="560"></canvas></div><div class="col" style="gap:14px"><button class="btn" data-spin>Putar</button><button class="btn ghost" data-editnames>Tukar nama</button><div class="pill" data-winner style="min-width:260px;justify-content:center">Siapa bentang?</div></div></div><div class="panel" data-namespanel style="right:120px;top:140px;width:620px;padding:28px"><h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3><textarea rows="8" data-names>Kumpulan 1&#10;Kumpulan 2&#10;Kumpulan 3&#10;Kumpulan 4&#10;Kumpulan 5&#10;Kumpulan 6</textarea><button class="btn" style="margin-top:16px" data-savenames>Simpan</button></div></div>
+</div>
+<p class="ruj">DSKP SP 2.1.6 · Buku teks ms 79</p>
+<aside class="nota"><h4>Nota Guru · 30 minit</h4><div>Aktiviti "Membuat senarai bahan" (PAK-21 Team Word Web) ms 79. Cabaran tambahan ialah cadangan guru, bukan daripada buku teks.<br>Praktis Formatif ms 79: (1) alat untuk kemasan, meratakan dan melicinkan permukaan (mesin pelelas); (2) konsep untuk menentukan bajet (SMART).<br><b>SP 2.1.6</b> · Buku teks ms 79.</div></aside>
+</section>
+<section class="slide " data-sec="Penutup">
+<span class="tag in">Kuiz akhir</span><ol class="qdata"><li data-a="0"><b>Jadual kerja ialah perancangan aktiviti yang dipersembahkan dalam bentuk...</b><i>jadual</i><i>lakaran</i><i>model</i><i>poster</i><em>Contohnya carta Gantt.</em></li><li data-a="3"><b>Antara berikut, yang manakah tujuan menyediakan jadual kerja?</b><i>Menambah bilangan pekerja</i><i>Menaikkan harga jualan</i><i>Mengurangkan elemen reka bentuk</i><i>Mengelakkan kerugian masa dan kos</i><em>Tujuan lain: kawal sumber tenaga, elak pembaziran, urus bahan mentah.</em></li><li data-a="2"><b>Alat untuk membuat kemasan, meratakan dan melicinkan permukaan bahan kerja ialah...</b><i>penjalur wayar</i><i>sesiku L</i><i>mesin pelelas</i><i>apit G</i><em>Mesin pelelas.</em></li><li data-a="1"><b>Kos dalam bajet terdiri daripada kos bahan, kos upah dan kos...</b><i>cukai jalan</i><i>overhed</i><i>hadiah</i><i>iklan</i><em>Kos overhed, contohnya bil elektrik dan air.</em></li><li data-a="3"><b>2 pekerja × 5 jam × RM5 × 10 hari. Kos upah ialah...</b><i>RM100.00</i><i>RM250.00</i><i>RM50.00</i><i>RM500.00</i><em>2 × 5 × 5 × 10 = 500.</em></li><li data-a="3"><b>Huruf T dalam konsep SMART bermaksud...</b><i>tekstur</i><i>teknologi</i><i>tenaga elektrik</i><i>jangka masa ditetapkan</i><em>Time-bound: tempoh masa dan sumber kewangan mencukupi.</em></li></ol><div data-quiz class="in"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1</span><span class="pill" data-qscore>Markah: 0</span></div><h2 data-qtext style="font-size:58px;min-height:150px"></h2><div class="opts" data-qopts></div><div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf style="flex:1"></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya</button></div></div>
+<p class="ruj">DSKP SP 2.1.5–2.1.6 · Buku teks ms 73–79</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Boleh dijawab secara kelas atau individu. Butang "Ulang kuiz" muncul di akhir.<br>SP 2.1.5–2.1.6 · Buku teks ms 73–79.</div></aside>
+</section>
+<section class="slide " data-sec="Penutup">
+<span class="tag in">Rumusan</span><h2 class="in" style="margin-bottom:6px">Peta konsep 2.1c</h2><div class="cm in" data-cm><svg width="1680" height="620" style="position:absolute;inset:0" data-cmlines></svg><div class="node root" style="left:530px;top:10px;width:620px">2.1c Rancang sebelum membina</div><div class="node" data-p="0" style="left:24px;top:180px;width:390px">Jadual kerja</div><div class="node" data-p="0" style="left:438px;top:180px;width:390px">Senarai bahan</div><div class="node" data-p="0" style="left:852px;top:180px;width:390px">Senarai peralatan</div><div class="node" data-p="0" style="left:1266px;top:180px;width:390px">Bajet</div><div class="node" data-p="1" style="left:24px;top:370px;width:390px;font-size:27px;font-weight:400">5 garis panduan · carta Gantt · 4 tujuan</div><div class="node" data-p="2" style="left:438px;top:370px;width:390px;font-size:27px;font-weight:400">Nama bahan · ukuran · kuantiti</div><div class="node" data-p="3" style="left:852px;top:370px;width:390px;font-size:27px;font-weight:400">Alat mengukur, memotong, mencantum dan kemasan</div><div class="node" data-p="4" style="left:1266px;top:370px;width:390px;font-size:27px;font-weight:400">Kos bahan, upah, overhed · kaedah unit · SMART</div></div><button class="btn" data-cmbtn style="position:absolute;right:120px;top:84px">Tambah</button>
+<p class="ruj">DSKP SP 2.1.5–2.1.6 · Buku teks ms 73–79</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Tekan "Tambah" dan minta murid teka nod seterusnya.<br><b>Soalan:</b> "Bahan dan bajet sudah sedia. Apa seterusnya?" <b>Jangkaan:</b> menghasilkan produk (2.1d).<br>SP 2.1.5–2.1.6 · Buku teks ms 73–79.</div></aside>
+</section>
+<section class="slide " data-sec="Penutup">
+<span class="tag in">Refleksi</span><h2 class="in" style="margin-bottom:22px">Sejauh mana kamu faham 2.1c?</h2><div class="row in rate" data-rate style="gap:22px;margin-bottom:6px"><button class="btn ghost">Belum faham</button><button class="btn ghost">Faham sedikit</button><button class="btn ghost">Faham</button><button class="btn ghost">Boleh ajar kawan</button></div><p class="fb in" data-ratefb style="margin-top:8px"></p><div class="card in" style="margin-top:4px;padding:20px 32px"><p class="small" style="color:var(--ink2)">"Saya boleh menyediakan jadual kerja serta senarai bahan, peralatan dan bajet produk."</p></div><div class="card in" style="margin-top:22px;padding:20px 28px"><h3 style="margin-bottom:12px;font-size:34px">Standard prestasi Bab 2 (DSKP)</h3><div class="tprow"><span style=""><b>TP1</b> Menyatakan fungsi produk yang akan dihasilkan.</span><span style=""><b>TP2</b> Menerangkan lakaran idea awal yang mengintegrasikan teknologi dalam reka bentuk produk.</span><span style="outline:4px solid var(--main);background:#fff"><b>TP3</b> Mengaplikasikan jadual kerja untuk pembangunan produk.</span><span style=""><b>TP4</b> Menganalisis lakaran produk dari aspek elemen dan prinsip reka bentuk.</span><span style=""><b>TP5</b> Menjustifikasi penambahbaikan produk berdasarkan analisis lakaran.</span><span style=""><b>TP6</b> Menghasilkan produk yang mencapai objektif dan membuat dokumentasi secara sistematik.</span></div></div>
+<p class="ruj">DSKP SP 2.1.5–2.1.6 · Buku teks ms 73–79</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Murid pilih satu tahap kefahaman. Minta dua murid kongsi satu perkara baharu yang dipelajari.<br>Kotak bergaris tebal ialah TP yang paling berkait dengan subtopik ini: TP3.<br>Tafsiran TP diambil terus daripada Standard Prestasi DSKP RBT T3 Bab 2.<br>SP 2.1.5–2.1.6 · Buku teks ms 73–79.</div></aside>
+</section>
+
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid" aria-label="Menu slaid"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="ctl main" id="bPrev" title="Sebelum" aria-label="Slaid sebelum"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span id="count">1/1</span>
+  <button class="ctl main" id="bNext" title="Seterusnya" aria-label="Slaid seterusnya"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)" aria-label="Nota guru"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg></button>
+  <button class="ctl" id="bSound" title="Bunyi" aria-label="Bunyi"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini" aria-label="Set semula slaid ini"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)" aria-label="Skrin penuh"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+</div></div>
+<script>
+const MAIN='#2E7D4F',INK='#17301F',WHEEL_COLS=[["#2E7D4F", "#fff"], ["#E9B949", "#17301F"], ["#9A5B34", "#fff"], ["#17301F", "#fff"], ["#DDE8D0", "#17301F"], ["#fff", "#17301F"]];const IC_SOUND='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',IC_MUTE='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>',IC_EDIT='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',IC_SAVE='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>',IC_UNDO='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',IC_PRINT='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
+
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.innerHTML=muted?IC_MUTE:IC_SOUND};
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,64)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  document.body.classList.toggle('ondark',slides[cur].classList.contains('divider'));
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  slides[cur].querySelectorAll('[data-match]').forEach(m=>m._draw&&m._draw())}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.hot,input,textarea,select,label,canvas,.panel,.opt,.m-item,.ordi,[data-sim],[data-noswipe]';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=slides[cur].dataset.editedHtml||original[cur];initSlide(slides[cur])};
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>{r.classList.remove('open');r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}}})}
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>{f.classList.remove('on');f.onclick=()=>f.classList.toggle('on')})}
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} betul`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok')||document.body.classList.contains('editing'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach(s=>{s.style.opacity=.12;s.style.transition='opacity .35s'});let k=0;btn.textContent='Seterusnya';
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;if(items[k+1]&&items[k+1].classList.contains('arr')){k++;items[k].style.opacity=1}k++;beep(true)}if(k>=items.length)btn.textContent='Selesai'}}
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;if(el._run)clearInterval(el._run);let left=parseInt(el.textContent)*60,run=null;el.classList.remove('end');
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=el._run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cols=WHEEL_COLS;x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length][0];x.fill();x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=cols[i%cols.length][1];x.font='700 '+(n>10?20:30)+'px Atkinson Hyperlegible, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('[data-wheel]');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('[data-namespanel]'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n);const seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar...';
+    setTimeout(()=>{win.textContent=names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();
+  const hs=[...root.querySelectorAll('[data-hot]')],data=[...root.querySelectorAll('.hotdata li')].map(li=>[(li.querySelector('b')||{}).textContent||'',(li.querySelector('span')||{}).textContent||'']);
+  const N=hs.length,lab=info.dataset.hotinfo||'Bahagian';hs.forEach(h=>h.classList.remove('seen'));
+  hs.forEach(h=>h.onclick=()=>{const d=data[h.dataset.hot]||['',''];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">${lab} ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${d[0]}</h3><p>${d[1]}</p>`;
+    if(cnt)cnt.textContent=`${seen.size} / ${N} dibuka`+(seen.size===N?'. Lengkap!':'')})}
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const a=JSON.parse(q.dataset.q).a,fb=q.parentNode.querySelector('[data-qfb]')||root.querySelector('[data-qfb]');if(fb)fb.textContent='';
+  q.querySelectorAll('.opt').forEach((o,i)=>{o.classList.remove('right','wrong');o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(i===a?'right':'wrong');beep(i===a);if(fb)fb.textContent=(i===a?'Betul. ':'Belum tepat. ')+(o.dataset.why||'')}})})}
+function initOrder(root){root.querySelectorAll('[data-order]').forEach(box=>{const out=box.parentNode.querySelector('[data-orderout]')||root.querySelector('[data-orderout]');const items=[...box.querySelectorAll('.ordi')];let k=0;
+  out.innerHTML='';const total=items.length;const slots=()=>{out.querySelectorAll('.ordslot').forEach(s=>s.remove());for(let j=k;j<total;j++){const s=document.createElement('p');s.className='ordslot';s.textContent=(j+1)+'. ...';out.appendChild(s)}};
+  items.forEach(it=>{it.classList.remove('used');it.onclick=()=>{if(document.body.classList.contains('editing'))return;if(+it.dataset.k===k){it.classList.add('used');const d=document.createElement('div');d.innerHTML=`<b>${k+1}</b><span></span>`;d.querySelector('span').textContent=it.textContent;
+    out.querySelectorAll('.ordslot').forEach(s=>s.remove());out.appendChild(d);k++;beep(true);if(k<total)slots();const fb=root.querySelector('[data-orderfb]');if(fb)fb.textContent=k===total?'Urutan lengkap. Hebat!':''}
+    else{it.classList.add('shake');beep(false);setTimeout(()=>it.classList.remove('shake'),450)}}});slots();const fb=root.querySelector('[data-orderfb]');if(fb)fb.textContent=''})}
+function initMatch(root){root.querySelectorAll('[data-match]').forEach(m=>{const svg=m.querySelector('svg.ml');let sel=null;const done=[];
+  const L=[...m.querySelectorAll('.m-item[data-side="L"]')],R=[...m.querySelectorAll('.m-item[data-side="R"]')];[...L,...R].forEach(x=>x.classList.remove('sel','done'));
+  const sc=m.closest('.slide').querySelector('[data-mscore]');const upd=()=>{if(sc)sc.textContent=`${done.length} / ${L.length} padanan`+(done.length===L.length?'. Hebat!':'')};upd();
+  m._draw=()=>{svg.innerHTML=done.map(([a,b])=>{const x1=a.offsetLeft+a.parentNode.offsetLeft+a.offsetWidth,y1=a.offsetTop+a.parentNode.offsetTop+a.offsetHeight/2,x2=b.offsetLeft+b.parentNode.offsetLeft,y2=b.offsetTop+b.parentNode.offsetTop+b.offsetHeight/2;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${MAIN}" stroke-width="7" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="9" fill="${MAIN}"/><circle cx="${x2}" cy="${y2}" r="9" fill="${MAIN}"/>`}).join('')};m._draw();
+  [...L,...R].forEach(it=>it.onclick=()=>{if(document.body.classList.contains('editing')||it.classList.contains('done'))return;
+    if(!sel||sel.dataset.side===it.dataset.side){if(sel)sel.classList.remove('sel');sel=it;it.classList.add('sel');return}
+    if(sel.dataset.m===it.dataset.m){const a=sel.dataset.side==='L'?sel:it,b=a===sel?it:sel;a.classList.remove('sel');b.classList.remove('sel');a.classList.add('done');b.classList.add('done');done.push([a,b]);m._draw();beep(true);upd()}
+    else{it.classList.add('shake');sel.classList.remove('sel');beep(false);setTimeout(()=>it.classList.remove('shake'),450)}sel=null})})}
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const qd=root.querySelector('.qdata');const quiz=[...qd.children].map(li=>({q:(li.querySelector('b')||{}).textContent||'',o:[...li.querySelectorAll('i')].map(x=>x.textContent),a:+li.dataset.a,w:(li.querySelector('em')||{}).textContent||''}));const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const Lt='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${Lt[k]}</b><span></span></button>`).join('');O.querySelectorAll('.opt span').forEach((s,k)=>s.textContent=q.o[k]);let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.textContent=(ok?'Betul. ':'Jawapan: '+Lt[q.a]+'. ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya':'Lihat keputusan'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.textContent=`Markah kamu: ${sc} / ${quiz.length}`;O.innerHTML='';F.textContent=sc===quiz.length?'Cemerlang! Semua betul.':sc>=Math.ceil(quiz.length*.6)?'Bagus! Ulang kaji soalan yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='Ulang kuiz';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');svg.innerHTML='';
+  const els=[...cm.querySelectorAll('.node')];els.forEach((e,i)=>e.classList.toggle('on',i===0));let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=el.dataset.p;el.classList.add('on');
+    if(p!==undefined&&els[+p]){const a=els[+p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${MAIN}" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap'}}
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa. Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba terangkan kepada kawan.','Luar biasa! Kamu sedia untuk langkah seterusnya.'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background='var(--acc)';fb.textContent=msg[i]||'';beep(true)})}
+const EXTRA=[];
+
+
+EXTRA.push(function initGantt(root){const g=root.querySelector('[data-gantt]');if(!g)return;const r=g.querySelector('[data-gwk]'),out=g.querySelector('[data-gnow]');
+  const set=()=>{const w=r.value;g.querySelectorAll('[data-wk]').forEach(c=>c.classList.toggle('now',c.dataset.wk===w));const acts=[];
+    g.querySelectorAll('tbody tr').forEach(tr=>{const on=tr.querySelector(`td[data-wk="${w}"]`).classList.contains('on');tr.classList.toggle('act',on);if(on)acts.push(tr.querySelector('.ga').textContent.replace(/^\d+\.\s*/,''))});
+    out.textContent=`Minggu ${w}: `+(acts.length?acts.join(' + '):'tiada aktiviti')};r.value=1;r.oninput=set;set()});
+EXTRA.push(function initUnit(root){const u=root.querySelector('[data-unit]');if(!u)return;const a=u.querySelector('[data-u1]'),b=u.querySelector('[data-u2]'),o=u.querySelector('[data-uout]');a.value=5;b.value=1000;
+  const f=x=>'RM'+x.toFixed(2);const set=()=>{const x=Math.max(0,+a.value||0),y=Math.max(0,Math.round(+b.value||0));o.textContent=`${f(x)} × ${y} = ${f(x*y)}`};a.oninput=b.oninput=set;set()});
+EXTRA.push(function initBajet(root){const bj=root.querySelector('[data-bajet]');if(!bj)return;const D={bahan:1780,unit:100,pek:2,jam:5,kadar:5,hari:10,ovh:3.5,untung:100};
+  const v=k=>Math.max(0,+bj.querySelector(`[data-b="${k}"]`).value||0),o=k=>bj.querySelector(`[data-o="${k}"]`),f=x=>'RM'+x.toFixed(2);
+  const calc=()=>{const upah=v('pek')*v('jam')*v('kadar')*v('hari'),ov=v('ovh')*v('hari'),modal=v('bahan')+upah+ov,u=Math.max(1,Math.round(v('unit'))),se=Math.round(modal/u*100)/100,ju=Math.round(se*(1+v('untung')/100)*100)/100;
+    o('upah').textContent=f(upah);o('ovhd').textContent=f(ov);o('modal').textContent=f(modal);o('seunit').textContent=f(se);o('jual').textContent=f(ju);o('laba').textContent=f(ju-se);
+    o('rumus').textContent=`Modal ${f(modal)} ÷ ${u} unit = ${f(se)} seunit. Untung ${v('untung')}% → harga jualan ${f(ju)}.`};
+  const reset=()=>{Object.entries(D).forEach(([k,x])=>bj.querySelector(`[data-b="${k}"]`).value=x);calc()};
+  bj.querySelectorAll('[data-b]').forEach(i=>i.oninput=calc);bj.querySelector('[data-bjreset]').onclick=reset;reset()});
+window.TEST_EXTRA=async s=>{const o=[];const g=s.querySelector('[data-gantt]');if(g){const r=g.querySelector('[data-gwk]');r.value=11;r.dispatchEvent(new Event('input'));o.push(g.querySelector('[data-gnow]').textContent)}
+  const b=s.querySelector('[data-bajet]');if(b){o.push(b.querySelector('[data-o="modal"]').textContent+' '+b.querySelector('[data-o="seunit"]').textContent+' '+b.querySelector('[data-o="jual"]').textContent);const p=b.querySelector('[data-b="pek"]');p.value=3;p.dispatchEvent(new Event('input'));o.push('3pek:'+b.querySelector('[data-o="seunit"]').textContent)}
+  const u=s.querySelector('[data-unit]');if(u)o.push(u.querySelector('[data-uout]').textContent);return o.join(' | ')};
+
+
+function initSlide(s){[initReveal,initFlip,initDD,initSteps,initTimer,initWheel,initHot,initQ,initOrder,initMatch,initQuiz,initCM,initRate,...EXTRA].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h0=parseInt(location.hash.slice(1));go(h0>0?h0-1:0);
+
+</script>
+
+<div id="addonUI">
+  <div id="toast"></div>
+  <div id="editBar"><span>Mod Edit: klik teks untuk ubah</span><button data-ed="del">Padam dipilih</button><button data-ed="slide">Padam slaid</button><button class="pri" data-ed="save">Simpan</button><button data-ed="done">Selesai</button></div>
+  <div class="panel" id="printPanel">
+    <h3 style="margin-bottom:14px">Cetak nota</h3>
+    <p class="small" style="margin-bottom:10px">Pilih bahagian:</p>
+    <div data-secs></div>
+    <hr style="margin:16px 0;border:none;border-top:3px dashed var(--ink2)">
+    <label><input type="checkbox" data-skema> Sertakan skema jawapan</label>
+    <div class="row" style="gap:16px;margin-top:20px"><button class="btn" data-doprint>Cetak</button><button class="btn ghost" data-closeprint>Tutup</button></div>
+    <p class="small" style="margin-top:14px;color:var(--ink2);font-size:24px">Jika tetingkap cetak tidak muncul, buka dek ini dalam tab baharu (butang di bar atas) dan cetak dari situ.</p>
+  </div>
+</div>
+<div id="printArea"></div>
+
+<script>
+
+{
+const KEY='slaid-edit:'+document.title;
+const stageEl=document.getElementById('stage'),bar=document.getElementById('bar'),ui=document.getElementById('addonUI');
+stageEl.appendChild(ui);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+const mk=(icon,title,fn)=>{const b=document.createElement('button');b.className='ctl';b.innerHTML=icon;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;bar.insertBefore(b,document.getElementById('bFull'));return b};
+const EDITABLE='h1,h2,h3,h4,p,li,td,th,.qdata b,.qdata i,.qdata em,.chip,.pill:not([data-score]):not([data-hotcount]):not([data-mscore]),.m-item,.node,.tag,.opt,.ordi,.ans,.card>div:not(:has(*))';
+let editing=false,selected=null;
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);
+  slides.forEach(s=>s.querySelectorAll(EDITABLE).forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')}));
+  if(!on&&selected){selected.classList.remove('sel-del');selected=null}}
+stageEl.addEventListener('click',e=>{if(!editing)return;const t=e.target.closest('.slide.active *');if(!t||t.closest('#editBar,#bar'))return;
+  const blk=t.closest('.card,.chip,.reveal,.flip,.opt,.m-item,.ordi,.pill,li,p,h2,h3,.node,svg,tr')||t;if(selected)selected.classList.remove('sel-del');selected=blk;blk.classList.add('sel-del')},true);
+stageEl.addEventListener('pointerdown',e=>{if(editing&&e.target.closest('.flip,.chip,[data-reveal]')&&!e.target.isContentEditable){e.stopPropagation()}},true);
+const clean=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));d.querySelectorAll('.sel-del').forEach(x=>x.classList.remove('sel-del'));return d.innerHTML};
+function save(){const wasEdit=editing;if(wasEdit)setEdit(false);
+  const data={v:1,slides:slides.map(s=>s.dataset.deleted?null:(s.dataset.editedHtml||null)),deleted:slides.map(s=>!!s.dataset.deleted)};
+  if(ls.set(data))toast('Disimpan');else toast('Tidak dapat simpan dalam pelayar ini');if(wasEdit)setEdit(true)}
+function snapshot(){slides.forEach(s=>{s.dataset.editedHtml=clean(s.innerHTML)})}
+document.querySelector('[data-ed="del"]').onclick=()=>{if(!selected){toast('Klik dahulu elemen yang hendak dipadam');return}selected.remove();selected=null;toast('Dipadam. Tekan Simpan.')};
+document.querySelector('[data-ed="slide"]').onclick=()=>{if(slides.filter(s=>!s.dataset.deleted).length<=1)return;const s=slides[cur];s.dataset.deleted='1';s.style.display='none';toast('Slaid dipadam. Tekan Simpan.');nextAlive(1)};
+document.querySelector('[data-ed="save"]').onclick=()=>{snapshot();save()};
+document.querySelector('[data-ed="done"]').onclick=()=>{snapshot();setEdit(false);slides.forEach(initSlide);go(cur)};
+function nextAlive(d){let i=cur;for(let k=0;k<slides.length;k++){i+=d;if(i<0||i>=slides.length)break;if(!slides[i].dataset.deleted){go(i);return}}for(let j=0;j<slides.length;j++)if(!slides[j].dataset.deleted){go(j);return}}
+const _go=go;window.go=go=function(i){if(slides[i]&&slides[i].dataset.deleted){const d=i>=cur?1:-1;let j=i;while(slides[j]&&slides[j].dataset.deleted)j+=d;if(!slides[j])return;i=j}_go(i)};
+mk(IC_EDIT,'Edit isi (E)',()=>{if(editing){snapshot();setEdit(false);slides.forEach(initSlide);go(cur)}else{slides.forEach((s,i)=>{s.innerHTML=s.dataset.editedHtml||original[i]});setEdit(true);toast('Mod Edit aktif')}});
+mk(IC_SAVE,'Simpan',()=>{snapshot();save()});
+mk(IC_UNDO,'Pulih isi asal',()=>{ls.del();slides.forEach((s,i)=>{s.innerHTML=original[i];delete s.dataset.editedHtml;delete s.dataset.deleted;s.style.display='';initSlide(s)});setEdit(false);go(0);toast('Isi asal dipulihkan')});
+mk(IC_PRINT,'Cetak (P)',()=>{document.getElementById('printPanel').classList.toggle('show')});
+const saved=ls.get();
+if(saved&&saved.slides&&saved.slides.length===slides.length){slides.forEach((s,i)=>{if(saved.deleted&&saved.deleted[i]){s.dataset.deleted='1';s.style.display='none'}else if(saved.slides[i]){s.innerHTML=saved.slides[i];s.dataset.editedHtml=saved.slides[i];initSlide(s)}});
+  const hh=parseInt(location.hash.slice(1));go(hh>0?hh-1:0);if(slides[cur].dataset.deleted)nextAlive(1);toast('Suntingan tersimpan dimuatkan')}
+const secs=[...new Set(slides.map(s=>s.dataset.sec||'Umum'))],box=document.querySelector('[data-secs]');
+box.innerHTML=secs.map((s,i)=>`<label><input type="checkbox" checked data-sec-i="${i}"> ${s.replace(/</g,'&lt;')}</label>`).join('');
+document.querySelector('[data-closeprint]').onclick=()=>document.getElementById('printPanel').classList.remove('show');
+document.querySelector('[data-doprint]').onclick=()=>{const pick=new Set([...box.querySelectorAll('input:checked')].map(c=>secs[+c.dataset.secI]));const sk=document.querySelector('[data-skema]').checked;
+  const pa=document.getElementById('printArea');pa.className=sk?'with-skema':'';
+  const h1=slides[0].querySelector('h1'),title=h1?h1.innerText.replace(/\s+/g,' ').trim():document.title;
+  let html=`<div class="ph"><h1>${title.replace(/</g,'&lt;')}</h1><p>${document.title.replace(/</g,'&lt;')}${sk?' · dengan skema jawapan':''}</p><p>Nama: ______________________ &nbsp; Kelas: __________ &nbsp; Tarikh: __________</p></div>`;
+  slides.forEach((s,i)=>{if(s.dataset.deleted||!pick.has(s.dataset.sec||'Umum'))return;const c=document.createElement('div');c.innerHTML=s.dataset.editedHtml||original[i];
+    c.querySelectorAll('.reveal').forEach(r=>{const a=r.querySelector('.ans');if(a){a.classList.add('skema');r.insertAdjacentHTML('beforeend','<span class="ans-line"></span><span class="ans-line"></span>')}});
+    c.querySelectorAll('[data-qtext],[data-qopts],[data-qf],[data-qnext],[data-qnum],[data-qscore]').forEach(x=>x.remove());
+    c.querySelectorAll('.qdata li').forEach(li=>{const is=[...li.querySelectorAll('i')];is.forEach((x,k)=>x.textContent='ABCDEFG'[k]+'. '+x.textContent);const a=+li.dataset.a,ex=li.querySelector('em');const t=(is[a]?is[a].textContent:'')+(ex?' ('+ex.textContent+')':'');if(ex)ex.remove();li.insertAdjacentHTML('beforeend',`<em class="skema">${t.replace(/</g,'&lt;')}</em>`)});
+    c.querySelectorAll('.chip').forEach(ch=>{const b=ch.closest('[data-dd]');if(b&&ch.dataset.ans){const bin=b.querySelector(`[data-bin="${ch.dataset.ans}"] h3`);if(bin)ch.insertAdjacentHTML('beforeend',` <span class="skema">${bin.textContent.trim()}</span>`)}});
+    html+=`<div class="pslide ${s.classList.contains('divider')?'divider':''}"><div class="seclabel">${(s.dataset.sec||'').replace(/</g,'&lt;')}</div>${c.innerHTML}</div>`});
+  pa.innerHTML=html;document.getElementById('printPanel').classList.remove('show');toast('Membuka tetingkap cetak...');setTimeout(()=>{try{window.print()}catch(e){toast('Buka dek dalam tab baharu untuk cetak')}},400)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable){e.stopImmediatePropagation();return}if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='e'||e.key==='E')bar.querySelector('[title^="Edit"]').click();if(e.key==='p'||e.key==='P')document.getElementById('printPanel').classList.toggle('show')},true);
+}
+
+</script>
+</body>
+</html>

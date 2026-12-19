@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT T3 2.1a: Kajian Keperluan Pelanggan, Projek Brief dan Asas Teknologi</title>
+<meta name="description" content="Dek interaktif RBT Tingkatan 3 Bab 2 Pembangunan Produk: kajian keperluan pelanggan, penyelesaian masalah inventif, projek brief dan asas teknologi (SP 2.1.1–2.1.2).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--main:#0E7C7B;--acc:#F2A541;--thr:#D9532B;--ink:#12313A;--ink2:#3E5C63;--paper:#EEF6F5;--paper2:#D3EAE6;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 52v16M52 60h16' stroke='%230E7C7B' stroke-opacity='.18' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");--patsize:120px 120px}
+
+:root{
+  --head:'Fredoka','Segoe UI',system-ui,sans-serif;
+  --body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+  --r:26px; --shadow:0 10px 0 rgba(0,0,0,.12);
+  --red:#C0392B; --green:#2E8B57; --blue:#2F6FDE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#101418;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;color:inherit}
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background-color:var(--paper);overflow:hidden;background-image:var(--pat);background-size:var(--patsize,160px 160px)}
+.slide{position:absolute;inset:0;padding:84px 120px 140px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;transform:translateX(40px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .6s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tag{display:inline-block;font:700 27px var(--body);letter-spacing:.07em;text-transform:uppercase;background:var(--main);color:#fff;padding:8px 24px;border-radius:12px;margin-bottom:20px}
+h1{font:700 104px/1.02 var(--head);letter-spacing:-.02em}
+h2{font:700 70px/1.06 var(--head);letter-spacing:-.015em;margin-bottom:30px;max-width:1680px}
+h3{font:700 42px/1.15 var(--head)}
+p,li{font-size:36px;line-height:1.4}
+.big{font-size:46px}.small{font-size:31px}.xs{font-size:27px}
+.hl{background:linear-gradient(transparent 58%,var(--acc) 58%);padding:0 6px}
+.c-main{color:var(--main)}.c-thr{color:var(--thr)}.c-red{color:var(--red)}.c-ink2{color:var(--ink2)}
+.card{background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:30px 36px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:24px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.btn{font:700 32px var(--body);border:4px solid var(--ink);background:var(--acc);color:var(--ink);border-radius:999px;padding:14px 36px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:#fff}.btn.dark{background:var(--ink);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 29px var(--body);padding:9px 24px;border-radius:999px;border:3px solid var(--ink);background:#fff}
+.num{display:inline-flex;align-items:center;justify-content:center;flex:none;width:58px;height:58px;border-radius:50%;background:var(--main);color:#fff;font:700 30px var(--head)}
+.ruj{position:absolute;left:120px;bottom:100px;font:700 22px var(--body);color:var(--ink2);letter-spacing:.02em}
+.ruj:before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--main);margin-right:10px;vertical-align:-1px}
+.rekaan{display:inline-block;font:700 22px var(--body);background:var(--paper2);border:2px dashed var(--ink2);color:var(--ink2);border-radius:10px;padding:2px 12px;vertical-align:middle}
+table.tb{border-collapse:collapse;width:100%;background:#fff}
+table.tb th,table.tb td{font-size:25px;line-height:1.25;text-align:left;padding:8px 14px;border:3px solid var(--ink)}
+table.tb th{background:var(--ink);color:#fff}
+table.tb td.n{text-align:right;font-variant-numeric:tabular-nums}
+/* dedah */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:24px 32px;background:rgba(255,255,255,.65);cursor:pointer;min-height:104px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 32px var(--body);color:var(--ink2);border-radius:var(--r);text-align:center;padding:0 20px;background:repeating-linear-gradient(-45deg,#fff,#fff 18px,var(--paper2) 18px,var(--paper2) 36px)}
+.reveal .cover:before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--main);color:#fff;font:700 34px/1 var(--head)}
+.reveal.open{border-style:solid;background:#fff;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+/* kad imbas */
+.flip{perspective:1600px;cursor:pointer;min-height:200px}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:24px 30px}
+.flip .front{align-items:center;text-align:center;color:#fff;background:var(--main)}
+.flip .front h3{color:inherit;font-size:50px}
+.flip .back{transform:rotateY(180deg);background:#fff}
+.flip .back p{font-size:30px}
+.flip .hint{position:absolute;right:22px;bottom:12px;font-size:22px;opacity:.75}
+.sm .flip .front h3{font-size:38px}.sm .flip .hint{display:none}
+.flip.f2 .front{background:var(--thr)}.flip.f3 .front{background:var(--ink)}.flip.f4 .front{background:var(--acc);color:var(--ink)}
+/* seret */
+.chips{display:flex;flex-wrap:wrap;gap:18px;min-height:100px}
+.chip{font:700 30px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 22px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:560px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.chip.ok{background:#DDF5E3;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:20px;min-height:260px;display:flex;flex-direction:column;gap:14px;transition:background .2s;background:rgba(255,255,255,.4)}
+.bin.over{background:rgba(255,255,255,.95)}
+.bin h3{font-size:38px}
+.bins-wrap .bin{min-height:250px;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:12px}.bins-wrap .bin h3{width:100%}.bins-wrap .chip{padding:10px 16px;font-size:27px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+/* susun */
+.ord{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.ordi{font:700 27px/1.25 var(--body);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 22px;box-shadow:0 5px 0 var(--ink);text-align:left;max-width:100%}
+.ordi.used{opacity:.25;pointer-events:none}
+.ordout{display:flex;flex-direction:column;gap:8px;counter-reset:o}
+.ordout div{display:flex;align-items:center;gap:16px;font:700 27px/1.25 var(--body);background:#fff;border:3px solid var(--green);border-radius:16px;padding:10px 18px;animation:rise .4s}
+.ordout div b{flex:none;width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font:700 26px var(--head)}
+.cmp .ord{flex-direction:row;flex-wrap:wrap}.cmp .ordout{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);gap:10px 14px}
+.ordslot{border:3px dashed var(--ink2);border-radius:16px;min-height:58px;display:flex;align-items:center;padding:0 18px;font:700 26px var(--body);color:var(--ink2)}
+/* padan */
+.match{display:flex;justify-content:space-between;position:relative;gap:160px}
+.match .mcol{display:flex;flex-direction:column;gap:14px;flex:1;position:relative;z-index:2}
+.m-item{font:700 28px/1.25 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:12px 22px;box-shadow:0 5px 0 var(--ink);position:relative}
+.m-item.sel{background:var(--acc)}
+.m-item.done{background:#DDF5E3;border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.match svg.ml{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+/* hotspot */
+.hot{position:absolute;width:66px;height:66px;border-radius:50%;background:var(--main);border:5px solid #fff;box-shadow:0 0 0 4px var(--ink);font:700 32px var(--head);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite;z-index:3}
+.hot.seen{background:var(--thr);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(0,0,0,.35)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 24px rgba(0,0,0,0)}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 rgba(0,0,0,0)}}
+.hotdata{display:none}
+/* kuiz */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.opt{font:600 32px/1.3 var(--body);text-align:left;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:18px 26px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px}
+.opt.right{background:#DDF5E3;border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:#FCE1E4;border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 32px var(--body);min-height:46px;margin-top:18px}
+/* bar */
+#bar{position:absolute;left:0;right:0;bottom:0;height:92px;display:flex;align-items:center;gap:16px;padding:0 36px;z-index:50}
+#bar .ctl{width:66px;height:66px;border-radius:50%;border:3px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+#bar .ctl.main{width:80px;height:80px;background:var(--ink);color:#fff}
+#prog{flex:1;height:14px;background:rgba(0,0,0,.12);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--main);border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--body);min-width:104px;text-align:center}
+.secLabel{font:700 25px var(--body);color:var(--ink2);min-width:300px}
+.panel{position:absolute;z-index:80;background:#fff;border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:36px;bottom:116px;width:780px;max-height:820px;overflow:auto;padding:24px}
+#menu button{display:block;width:100%;text-align:left;font:600 27px var(--body);border:none;background:none;padding:11px 16px;border-radius:12px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:36px;bottom:116px;width:780px;max-height:820px;overflow:auto;padding:30px 36px;background:#FFFBE6}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:28px;line-height:1.45}
+#notes li{font-size:27px;margin-left:30px}
+.nota{display:none}
+.timer{font:700 124px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+.wheelWrap{position:relative;width:290px;height:290px;flex:none}
+.wheelWrap:after{content:"";position:absolute;top:-16px;left:50%;margin-left:-24px;border:24px solid transparent;border-top:44px solid var(--ink)}
+.wheelWrap canvas{width:290px;height:290px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none}
+input[type=range]{-webkit-appearance:none;appearance:none;height:20px;border-radius:99px;background:var(--paper2);border:3px solid var(--ink);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:60px;height:60px;border-radius:50%;background:var(--main);border:5px solid var(--ink);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:52px;height:52px;border-radius:50%;background:var(--main);border:5px solid var(--ink);cursor:pointer}
+.cm{position:relative;width:1680px;height:620px}
+.node{position:absolute;padding:18px 24px;border:4px solid var(--ink);border-radius:22px;background:#fff;font:700 30px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.on{opacity:1;transform:none}
+.node.root{background:var(--main);color:#fff}
+.divider{background:var(--ink)!important;color:#fff}
+.divider .dnum{font:700 340px/.8 var(--head);color:var(--acc)}
+.divider h2{color:#fff;font-size:96px}
+.divider p{color:rgba(255,255,255,.82)}
+.divider .wm{position:absolute;right:70px;top:100px;width:560px;height:560px;color:var(--main);opacity:.35}
+.divider .ruj{color:rgba(255,255,255,.7)}
+body.ondark #count,body.ondark #secLabel{color:#fff}
+body.ondark #bar .ctl.main{background:var(--main);border-color:#fff}
+.tprow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tprow span{font-size:25px;line-height:1.3;padding:12px 16px;border-radius:16px;background:var(--paper2)}
+.tprow b{color:var(--main);font-family:var(--head)}
+.rate button{font:700 30px var(--body);padding:16px 30px}
+.lab{font:700 26px var(--body)}
+
+
+
+.print-only,.skema{display:none!important}
+#toast{position:absolute;left:50%;top:28px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 30px var(--body);padding:14px 30px;border-radius:999px;z-index:120;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#editBar{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:none;gap:14px;z-index:110;background:#fff;border:4px solid var(--ink);border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);align-items:center}
+body.editing #editBar{display:flex}
+#editBar button{font:700 26px var(--body);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;background:#fff}
+#editBar button.pri{background:var(--acc)}
+#editBar span{font:700 24px var(--body);color:var(--ink2)}
+body.editing [contenteditable=true]{outline:3px dashed rgba(47,111,222,.55);outline-offset:4px;cursor:text}
+body.editing [contenteditable=true]:focus{outline:4px solid var(--blue);background:rgba(47,111,222,.06)}
+body.editing .sel-del{outline:5px solid var(--red)!important;background:rgba(214,40,57,.08)!important}
+body.editing .reveal .ans{opacity:1}body.editing .reveal .cover{display:none}
+body.editing .flip .inner{transform:none!important}
+body.editing .flip .face{position:relative;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;height:auto;margin-bottom:10px}
+body.editing .flip{overflow:auto}
+body.editing .slide .hotdata,body.editing .slide .qdata{display:block;position:absolute;right:60px;top:110px;width:820px;max-height:760px;overflow:auto;background:#FFFBE6;border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .hotdata li,body.editing .qdata li{font-size:24px;margin-bottom:10px}body.editing .hotdata b,body.editing .hotdata span,body.editing .qdata b,body.editing .qdata i,body.editing .qdata em{display:block}
+body.editing .hotdata:before{content:"Isi hotspot (edit di sini)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+body.editing .qdata:before{content:"Soalan kuiz (edit di sini; data-a = nombor jawapan betul, 0 = A)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+#printPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:900px;overflow:auto;padding:36px 42px;z-index:130}
+#printPanel label{display:flex;align-items:center;gap:16px;font:600 30px var(--body);padding:8px 0;cursor:pointer}
+#printPanel input[type=checkbox]{width:34px;height:34px;accent-color:var(--main)}
+#printArea{display:none}
+.qdata{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #viewport{display:none!important}
+  #printArea{display:block!important;font-family:var(--body);color:#000}
+  #printArea .ph{border-bottom:3px solid #000;margin-bottom:10mm;padding-bottom:4mm}
+  #printArea .ph h1{font:700 22pt/1.1 var(--head)}#printArea .ph p{font-size:11pt}
+  #printArea .pslide{break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px dashed #999}
+  #printArea .pslide *:not(svg *){position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;animation:none!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;height:auto!important;width:auto!important}
+  #printArea .seclabel{font:700 9pt var(--body);text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #printArea h1,#printArea .dnum{font:700 20pt/1.15 var(--head)!important;color:#000!important}
+  #printArea h2{font:700 16pt/1.2 var(--head)!important;margin:2mm 0 3mm!important;color:#000!important}
+  #printArea h3{font:700 12.5pt/1.25 var(--head)!important;color:#000!important}
+  #printArea p,#printArea li,#printArea .chip,#printArea .pill,#printArea .opt,#printArea .m-item,#printArea .node,#printArea td,#printArea th,#printArea div,#printArea .ordi,#printArea span{font-size:11pt!important;line-height:1.4!important}
+  #printArea .tag{font-size:8pt!important;padding:1mm 3mm!important;margin-bottom:2mm!important}
+  #printArea .card,#printArea .reveal,#printArea .flip .face,#printArea .bin,#printArea .chip,#printArea .opt,#printArea .m-item,#printArea .ordi{border:1px solid #444!important;border-radius:3mm!important;padding:2mm 3.5mm!important;margin:1.2mm 0!important;background:#fff!important;color:#000!important}
+  #printArea .row,#printArea .opts,#printArea .chips,#printArea .grid2,#printArea .grid3,#printArea .grid4,#printArea .ord{display:flex!important;flex-wrap:wrap!important;gap:3mm!important}
+  #printArea .row>*,#printArea .opts>*,#printArea .grid2>*,#printArea .grid3>*,#printArea .grid4>*{flex:1 1 45%!important}
+  #printArea svg{max-height:70mm!important;width:auto!important;max-width:100%!important}
+  #printArea .flip .inner{display:block!important}
+  #printArea .flip .back{border-style:dashed!important}
+  #printArea .flip .face,#printArea .flip .face *{color:#000!important}
+  #printArea .reveal .cover,#printArea button:not(.ordi):not(.opt):not(.m-item),#printArea input,#printArea textarea,#printArea canvas,#printArea .hot,#printArea .timer,#printArea .nota,#printArea .hint,#printArea [data-noprint],#printArea .wheelWrap,#printArea .ml,#printArea .ordout,#printArea [data-hotinfo],#printArea [data-hotcount],#printArea [data-score],#printArea [data-mscore],#printArea [data-ratefb],#printArea .rate{display:none!important}
+  #printArea .ans-line{display:block!important;border-bottom:1px solid #000;height:9mm;margin:1mm 0}
+  #printArea .print-only{display:block!important}
+  #printArea .hotdata{display:block!important;padding-left:6mm}#printArea .hotdata b{display:block}
+  #printArea .qdata{display:block!important;padding-left:6mm}#printArea .qdata li{margin-bottom:3mm}#printArea .qdata b{display:block}#printArea .qdata i{display:block;font-style:normal;margin-left:4mm}#printArea .qdata em{display:none}
+  #printArea.with-skema .skema,#printArea.with-skema .qdata em.skema{display:block!important;border:1.5px solid #0a7;background:#effaf4!important;padding:2mm 4mm!important;margin-top:2mm!important;border-radius:2mm}
+  #printArea.with-skema span.skema{display:inline!important;padding:0 2mm!important}
+  #printArea.with-skema .skema::before{content:"Skema: ";font-weight:700}
+  #printArea .divider{background:#fff!important;color:#000!important}#printArea .divider *{color:#000!important}
+  #printArea .ruj{font-size:8.5pt!important;color:#444!important}
+}
+
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section class="slide " data-sec="Pengenalan">
+<div class="row" style="height:100%;align-items:center">
+  <div class="col" style="flex:1.25">
+    <span class="tag in">RBT · Tingkatan 3 · Bab 2 Pembangunan Produk · 2.1a</span>
+    <h1 class="in" style="font-size:92px">Kajian <span class="c-main">Keperluan Pelanggan</span>, <span class="c-main">Projek Brief</span> dan Asas Teknologi</h1>
+    <div class="card in" style="margin-top:8px;padding:22px 34px">
+      <p class="small" style="font-weight:700;margin-bottom:6px">Hari ini saya dapat:</p>
+      <p class="small">1. menyatakan produk yang hendak dihasilkan berdasarkan kajian keperluan pelanggan dan projek brief<br>2. mengenal pasti asas teknologi yang sesuai dengan kehendak reka bentuk produk</p>
+    </div>
+  </div>
+  <div style="flex:.75;display:flex;justify-content:center">
+    <svg viewBox="0 0 600 620" width="620" class="in" aria-hidden="true">
+      <circle cx="300" cy="310" r="280" fill="#D3EAE6"/>
+      <g transform="translate(70 120)"><g stroke="#12313A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="0" y="20" width="220" height="280" rx="18" fill="#fff"/>
+  <rect x="62" y="0" width="96" height="44" rx="12" fill="#F2A541"/>
+  <path d="M34 92l14 14 26-26M34 160l14 14 26-26M34 228l14 14 26-26" stroke="#0E7C7B" fill="none"/>
+  <path d="M96 96h90M96 164h90M96 232h70" stroke="#12313A" stroke-opacity=".55"/>
+</g></g>
+      <g transform="translate(270 250) scale(1.05)"><g stroke="#12313A" stroke-width="6" stroke-linejoin="round">
+  <path d="M40 120 L210 120 L250 95 L80 95 Z" fill="#D4A66A"/>
+  <path d="M210 120 L250 95 L250 185 L210 210 Z" fill="#B9864A"/>
+  <rect x="40" y="120" width="170" height="90" fill="#D4A66A"/>
+  <path d="M70 95 C70 40 220 40 225 95" fill="none" stroke-width="16" stroke="#12313A"/>
+  <path d="M70 95 C70 40 220 40 225 95" fill="none" stroke-width="8" stroke="#D4A66A"/>
+  <rect x="150" y="138" width="34" height="22" rx="6" fill="#3BB273"/>
+  <path d="M60 150 h60 M60 170 h70 M60 190 h50" stroke="#B9864A" stroke-width="4"/>
+  <rect x="95" y="210" width="80" height="26" fill="#555"/>
+  <ellipse cx="135" cy="262" rx="95" ry="22" fill="#2B2B2B"/>
+  <path d="M40 262 v34 a95 22 0 0 0 190 0 v-34" fill="#F6D55C"/>
+  <ellipse cx="135" cy="262" rx="95" ry="22" fill="#2B2B2B"/>
+</g></g>
+    </svg>
+  </div>
+</div>
+<p class="ruj">DSKP SP 2.1.1–2.1.2 · Buku teks ms 38</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Baca objektif bersama murid. Subtopik 2.1a meliputi SP 2.1.1 dan 2.1.2 dalam SK 2.1 Penghasilan Produk.<br>Contoh utama sepanjang bab ialah produk <b>Penggilap Kasut Magik</b> daripada buku teks.<br><b>Soalan:</b> "Siapa di rumah yang selalu menggilap kasut? Apa masalahnya?"<br><b>SP 2.1.1–2.1.2</b> · Buku teks ms 38.</div></aside>
+</section>
+<section class="slide " data-sec="Pengenalan">
+<span class="tag in">SK 2.1 · Gambaran</span>
+<h2 class="in">Langkah-langkah penghasilan produk</h2>
+<p class="in small" style="max-width:1650px;margin-bottom:18px">Penghasilan produk ialah aktiviti menghasilkan produk <b>baharu</b> atau <b>mengubah suai</b> produk sedia ada untuk memenuhi keperluan dan kehendak pelanggan, dengan mengaplikasikan teknologi terkini. Produk boleh berbentuk <b>barangan</b> atau <b>perkhidmatan</b>.</p>
+<div class="grid4 in" style="gap:16px"><div class="card step" style="padding:12px 18px;text-align:center;background:var(--acc)"><span class="num" style="margin-bottom:8px">1</span><p class="small" style="font-weight:700">Kajian keperluan pelanggan</p></div><div class="card step" style="padding:12px 18px;text-align:center;background:var(--acc)"><span class="num" style="margin-bottom:8px">2</span><p class="small" style="font-weight:700">Penyelesaian masalah inventif</p></div><div class="card step" style="padding:12px 18px;text-align:center;background:var(--acc)"><span class="num" style="margin-bottom:8px">3</span><p class="small" style="font-weight:700">Projek brief</p></div><div class="card step" style="padding:12px 18px;text-align:center;"><span class="num" style="margin-bottom:8px">4</span><p class="small" style="font-weight:700">Penjanaan idea</p></div><div class="card step" style="padding:12px 18px;text-align:center;"><span class="num" style="margin-bottom:8px">5</span><p class="small" style="font-weight:700">Lakaran idea</p></div><div class="card step" style="padding:12px 18px;text-align:center;"><span class="num" style="margin-bottom:8px">6</span><p class="small" style="font-weight:700">Penghasilan model</p></div><div class="card step" style="padding:12px 18px;text-align:center;"><span class="num" style="margin-bottom:8px">7</span><p class="small" style="font-weight:700">Pengujian / penambahbaikan</p></div><div class="card step" style="padding:12px 18px;text-align:center;"><span class="num" style="margin-bottom:8px">8</span><p class="small" style="font-weight:700">Pendokumentasian</p></div></div>
+<div class="row in" style="margin-top:16px;align-items:center;gap:24px"><button class="btn" data-stepbtn>Seterusnya</button><p class="small">Kotak berwarna = fokus hari ini.</p></div>
+<p class="ruj">DSKP SK 2.1 · Buku teks ms 38</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Lapan langkah ini daripada Rajah 2.1 buku teks. Tekan "Seterusnya" dan minta murid teka langkah berikutnya.<br>Tekankan: proses perlu dirancang dengan <b>teliti dan sistematik</b> dari peringkat permulaan hingga penghasilan produk.<br><b>Soalan:</b> "Kenapa kita tidak terus membina produk?"<br><b>Jangkaan:</b> perlu tahu kehendak pelanggan dahulu, elak membazir.<br><b>SK 2.1 (SP 2.1.1–2.1.10)</b> · Buku teks ms 38.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 2.1.1">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="42" cy="42" r="26" fill="none" stroke="currentColor" stroke-width="9"/><path d="M61 61l26 26" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></svg>
+<div class="row" style="height:100%;align-items:center;gap:80px">
+  <div class="dnum in">A</div>
+  <div class="col"><span class="tag in" style="background:var(--acc);color:var(--ink);align-self:flex-start">SP 2.1.1</span><h2 class="in">Kajian Keperluan Pelanggan dan Projek Brief</h2><p class="in">SP 2.1.1 Menyatakan produk yang hendak dihasilkan berdasarkan:<br>(i) kajian keperluan pelanggan<br>(ii) projek brief</p></div>
+</div>
+<p class="ruj">DSKP SP 2.1.1 · Buku teks ms 39</p>
+<aside class="nota"><h4>Nota Guru · 1 minit</h4><div>Mula bahagian A. DSKP: kajian keperluan pelanggan mengenal pasti keperluan pelanggan dan <b>matlamat produk</b>; jenis produk dikenal pasti berdasarkan projek brief yang diadaptasi dengan penyelesaian masalah secara inventif.<br><b>SP 2.1.1</b> · Buku teks ms 39–47.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.1">
+<span class="tag in">SP 2.1.1 · Kajian keperluan pelanggan</span>
+<h2 class="in" style="margin-bottom:16px">Tiga kriteria kajian keperluan pelanggan</h2>
+<p class="in small" style="margin-bottom:22px">Tujuan: memastikan idea reka bentuk produk <b>memenuhi keperluan dan kehendak pelanggan</b>. Klik setiap kad.</p>
+<div class="grid3 in" style="grid-auto-rows:500px">
+<div class="flip "><div class="inner"><div class="face front"><h3>Maklumat pelanggan</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p>Kenal pasti pelanggan yang <b>berpotensi membeli</b> produk.</p><p class="small" style="margin-top:12px">Contoh maklumat: jantina, umur, pekerjaan, latar belakang ekonomi. Produk lebih tepat dengan <b>kumpulan sasaran</b>.</p></div></div></div>
+<div class="flip f2"><div class="inner"><div class="face front"><h3>Latar belakang produk</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p>Faktor yang mempengaruhi keputusan pelanggan untuk membeli.</p><p class="small" style="margin-top:12px">Contoh: <b>jenama, kegunaan, kebaikan, kelemahan</b> dan <b>pengeluar</b> produk.</p></div></div></div>
+<div class="flip f3"><div class="inner"><div class="face front"><h3>Penambahbaikan</h3><span class="hint">klik untuk balik</span></div><div class="face back"><p>Pandangan pelanggan tentang produk sedia ada.</p><p class="small" style="margin-top:12px">Contoh: reka bentuk, perkhidmatan selepas jualan, pesaing, kelemahan produk di pasaran dan harapan pelanggan.</p></div></div></div>
+</div>
+<p class="ruj">DSKP SP 2.1.1 · Buku teks ms 39</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Tiga kriteria daripada buku teks. Klik kad satu per satu, minta murid beri contoh dahulu.<br><b>Soalan:</b> "Kenapa pereka bentuk perlu tahu pekerjaan dan umur pelanggan?"<br><b>Jangkaan:</b> supaya produk sesuai dengan kumpulan sasaran dan harga mampu dibeli.<br>Kajian dibuat menggunakan <b>borang kajian keperluan pelanggan</b>; kandungannya boleh diubah suai.<br><b>SP 2.1.1</b> · Buku teks ms 39.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.1">
+<span class="tag in">Aktiviti · Seret dan lepas</span>
+<h2 class="in" style="margin-bottom:18px;max-width:1300px;font-size:62px">Isi borang kajian keperluan pelanggan</h2><div class="in" data-dd><div class="chips" style="margin-bottom:22px"><div class="chip" data-ans="a">Pendapatan bulanan</div><div class="chip" data-ans="b">Nama produk yang digunakan: berus kasut</div><div class="chip" data-ans="a">Pekerjaan: guru</div><div class="chip" data-ans="a">Umur: 35 tahun</div><div class="chip" data-ans="d">Kekerapan menggilap kasut: mingguan</div><div class="chip" data-ans="d">Bilangan kasut yang dimiliki: 3 pasang</div><div class="chip" data-ans="c">Boleh juga membersihkan kasut</div><div class="chip" data-ans="c">Pemegang berus selesa, tidak menyakitkan jari</div><div class="chip" data-ans="b">Kelemahan: tangan lenguh, ambil masa lama</div></div><div class="row bins-wrap" style="gap:24px;"><div class="bin" data-bin="a" style="border-color:#0E7C7B"><h3 style="color:#0E7C7B">A: Maklumat pelanggan</h3></div><div class="bin" data-bin="b" style="border-color:#D9532B"><h3 style="color:#D9532B">B: Produk sekarang</h3></div><div class="bin" data-bin="c" style="border-color:#2F6FDE"><h3 style="color:#2F6FDE">C: Penambahbaikan</h3></div><div class="bin" data-bin="d" style="border-color:#12313A"><h3 style="color:#12313A">D: Lain-lain</h3></div></div></div><div class="row" style="position:absolute;right:120px;top:84px;gap:18px;align-items:center"><span class="pill" data-score>0 betul</span><button class="btn ghost" data-reset>Cuba lagi</button></div>
+<p class="ruj">DSKP SP 2.1.1 · Buku teks ms 40</p>
+<aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Borang dalam buku teks (Rajah 2.2) ada empat bahagian: A Maklumat Pelanggan, B Latar Belakang Produk yang Digunakan Sekarang, C Penambahbaikan, D Lain-lain.<br>Contoh jawapan di sini diringkaskan daripada borang Penggilap Kasut Magik.<br><b>Soalan:</b> "Bahagian mana paling membantu pereka bentuk mencari idea produk baharu?"<br><b>Jangkaan:</b> bahagian B (kelemahan) dan C (penambahbaikan).<br><b>SP 2.1.1</b> · Buku teks ms 39–40.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.1">
+<span class="tag in">SP 2.1.1 · Penyelesaian masalah inventif</span>
+<h2 class="in" style="margin-bottom:14px">Susun proses penyelesaian masalah inventif</h2>
+<p class="in small" style="margin-bottom:16px;max-width:1660px">Kaedah <b>sistematik</b>, bukan idea spontan. Klik langkah mengikut urutan.</p>
+<div class="row in " style="gap:44px;align-items:flex-start"><div style="flex:1"><div class="ord" data-order><button class="ordi" data-k="4">Pilih prinsip inventif yang sesuai</button><button class="ordi" data-k="0">Kenal pasti masalah inventif</button><button class="ordi" data-k="5">Hasilkan cadangan penyelesaian dalam bentuk lakaran</button><button class="ordi" data-k="3">Tentukan jenis percanggahan fizikal (pemisahan ruang atau masa)</button><button class="ordi" data-k="1">Bina model fungsi dengan garisan interaksi (tunjuk punca masalah)</button><button class="ordi" data-k="2">Buat analisis berantai punca-kesan</button></div><p class="fb" data-orderfb></p></div><div class="ordout" data-orderout style="flex:1"></div></div><div class="print-only">Susun mengikut urutan yang betul: Pilih prinsip inventif yang sesuai · Kenal pasti masalah inventif · Hasilkan cadangan penyelesaian dalam bentuk lakaran · Tentukan jenis percanggahan fizikal (pemisahan ruang atau masa) · Bina model fungsi dengan garisan interaksi (tunjuk punca masalah) · Buat analisis berantai punca-kesan</div><div class="skema">1. Kenal pasti masalah inventif → 2. Bina model fungsi dengan garisan interaksi (tunjuk punca masalah) → 3. Buat analisis berantai punca-kesan → 4. Tentukan jenis percanggahan fizikal (pemisahan ruang atau masa) → 5. Pilih prinsip inventif yang sesuai → 6. Hasilkan cadangan penyelesaian dalam bentuk lakaran</div>
+<p class="ruj">DSKP SP 2.1.1 · Buku teks ms 41</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Enam langkah daripada Rajah 2.3. Murid klik mengikut urutan; klik salah akan bergegar.<br>Penyelesaian masalah inventif digunakan berdasarkan maklum balas borang kajian keperluan pelanggan, untuk mengatasi kelemahan produk sedia ada.<br><b>Soalan:</b> "Apa beza kaedah ini dengan idea spontan?"<br><b>Jangkaan:</b> berasaskan punca masalah yang dikenal pasti, boleh diulang.<br><b>SP 2.1.1</b> · Buku teks ms 41.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.1">
+<span class="tag in">SP 2.1.1 · Analisis berantai punca-kesan</span>
+<h2 class="in" style="margin-bottom:18px">Tanya "Mengapa?" sehingga jumpa punca</h2>
+<div class="row" style="gap:50px;align-items:flex-start">
+  <div class="col in" style="flex:1.15;gap:6px"><div class="card step" style="padding:8px 24px;background:#fff"><p class="small" style="font-weight:700">Kasut masih tidak berkilat selepas digilap</p></div><p class="step arr xs" style="font-weight:700;color:var(--main);margin:-4px 0 -4px 40px;line-height:1.1">Mengapa?</p><div class="card step" style="padding:8px 24px;background:#fff"><p class="small" style="font-weight:700">Air dan habuk masih melekat pada kasut</p></div><p class="step arr xs" style="font-weight:700;color:var(--main);margin:-4px 0 -4px 40px;line-height:1.1">Mengapa?</p><div class="card step" style="padding:8px 24px;background:#fff"><p class="small" style="font-weight:700">Krim kasut tidak tersebar sekata</p></div><p class="step arr xs" style="font-weight:700;color:var(--main);margin:-4px 0 -4px 40px;line-height:1.1">Mengapa?</p><div class="card step" style="padding:8px 24px;background:#fff"><p class="small" style="font-weight:700">Tekanan ketika menggilap tidak seragam</p></div><p class="step arr xs" style="font-weight:700;color:var(--main);margin:-4px 0 -4px 40px;line-height:1.1">Mengapa?</p><div class="card step" style="padding:8px 24px;background:#fff"><p class="small" style="font-weight:700">Daya yang digunakan untuk menggilap tidak seragam</p></div><p class="step arr xs" style="font-weight:700;color:var(--main);margin:-4px 0 -4px 40px;line-height:1.1">Mengapa?</p><div class="card step" style="padding:8px 24px;background:var(--thr);color:#fff"><p class="small" style="font-weight:700">Mengejar masa dan tangan menjadi semakin lenguh</p></div></div>
+  <div class="col in" style="flex:.85;gap:20px">
+    <button class="btn" data-stepbtn style="align-self:flex-start">Seterusnya</button>
+    <div class="reveal" data-reveal><div class="cover">Klik: Masalah ini pemisahan masa atau ruang?</div><div class="ans"><p class="small"><b>Pemisahan ruang.</b> Kelenguhan tangan dan tekanan berus tidak sekata berlaku pada <b>masa yang sama</b>, bukan sebelum atau selepas menggilap.</p></div></div>
+    <div class="reveal" data-reveal><div class="cover">Klik: Apa itu model fungsi?</div><div class="ans"><p class="small">Rajah komponen (tangan, pemegang, berus, krim, kasut) yang dihubungkan dengan <b>garisan interaksi</b> untuk menunjukkan kedudukan punca masalah.</p></div></div>
+  </div>
+</div>
+<p class="ruj">DSKP SP 2.1.1 · Buku teks ms 42</p>
+<aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Rantai punca-kesan diambil daripada Rajah 2.6 (berus kasut). Tekan "Seterusnya" satu per satu; murid sebut "Mengapa?" bersama-sama.<br>Model fungsi (Rajah 2.5) menunjukkan masalah berpunca daripada pengguna yang tidak dapat memberi tekanan sekata semasa menggilap.<br>Simbol model fungsi: komponen (pembawa fungsi), subjek (penerima kesan), supersistem (elemen persekitaran).<br><b>SP 2.1.1</b> · Buku teks ms 41–42.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.1">
+<span class="tag in">SP 2.1.1 · Prinsip inventif</span>
+<h2 class="in" style="margin-bottom:22px">Dua prinsip inventif untuk berus kasut</h2>
+<div class="row" style="gap:44px;align-items:stretch">
+  <div class="grid2 in" style="flex:1.1;grid-auto-rows:470px">
+    <div class="flip "><div class="inner"><div class="face front"><h3>Pengantara<br><i style="font-weight:400;font-size:34px">intermediary</i></h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small"><b>Konsep:</b> perkenalkan komponen baharu untuk membantu pelanggan.</p><p class="small" style="margin-top:10px"><b>Penyelesaian:</b> motor berkuasa elektrik dipasang pada berus yang berputar dengan laju seragam.</p></div></div></div>
+    <div class="flip f2"><div class="inner"><div class="face front"><h3>Tidak simetri<br><i style="font-weight:400;font-size:34px">asymmetry</i></h3><span class="hint">klik untuk balik</span></div><div class="face back"><p class="small"><b>Konsep:</b> ubah bentuk kepada simetri atau tidak simetri.</p><p class="small" style="margin-top:10px"><b>Penyelesaian:</b> berus baharu berbentuk <b>bulat dan simetri</b> supaya berputar seragam dan stabil.</p></div></div></div>
+  </div>
+  <div class="col in" style="flex:.9">
+    <p style="font-weight:700;margin-bottom:16px">Kedua-dua prinsip ini menyelesaikan masalah...</p><div class="opts" data-q='{"a":0}' style="grid-template-columns:1fr ;gap:16px"><button class="opt" data-why="Ya. Itu punca yang ditemui melalui analisis punca-kesan."><b>A</b>tekanan berus tidak sekata</button><button class="opt" data-why="Warna bukan punca masalah dalam analisis ini."><b>B</b>warna berus kurang menarik</button><button class="opt" data-why="Harga tidak dibincangkan dalam analisis ini."><b>C</b>harga berus terlalu mahal</button></div><p class="fb" data-qfb></p><div class="print-only">A. tekanan berus tidak sekata &nbsp; B. warna berus kurang menarik &nbsp; C. harga berus terlalu mahal</div><div class="skema">A. tekanan berus tidak sekata</div>
+  </div>
+</div>
+<p class="ruj">DSKP SP 2.1.1 · Buku teks ms 43</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Jadual 2.1: prinsip <b>pengantara</b> (intermediary) dan <b>tidak simetri</b> (asymmetry) dipilih kerana masalah ialah pemisahan ruang.<br>Gabungan kedua-dua prinsip ini membawa kepada idea Penggilap Kasut Magik: pad bulat yang diputarkan motor.<br><b>Soalan:</b> "Apa komponen baharu yang diperkenalkan?" <b>Jangkaan:</b> motor elektrik.<br><b>SP 2.1.1</b> · Buku teks ms 42–43.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.1">
+<span class="tag in">SP 2.1.1 · Projek brief</span>
+<h2 class="in" style="margin-bottom:12px">Padankan kriteria borang projek brief</h2>
+<p class="in small" style="margin-bottom:14px;max-width:1300px">Projek brief ialah <b>perbincangan awal</b> antara pengurus projek dengan pelanggan, turut dihadiri pereka bentuk. Klik kriteria, kemudian catatannya.</p>
+<div class="match in" data-match style="gap:110px"><svg class="ml" aria-hidden="true"></svg><div class="mcol" style="flex:.62"><button class="m-item" data-side="L" data-m="0">Fungsi</button><button class="m-item" data-side="L" data-m="1">Persembahan</button><button class="m-item" data-side="L" data-m="2">Tujuan pasaran</button><button class="m-item" data-side="L" data-m="3">Kuantiti</button><button class="m-item" data-side="L" data-m="4">Anggaran kos seunit</button><button class="m-item" data-side="L" data-m="5">Jangka masa</button></div><div class="mcol"><button class="m-item" data-side="R" data-m="2">Pekerja pejabat, guru, murid yang mementingkan kasut berkilat</button><button class="m-item" data-side="R" data-m="0">Menggilap dan membersihkan kasut kulit dan kasut PVC</button><button class="m-item" data-side="R" data-m="1">Pelbagai warna</button><button class="m-item" data-side="R" data-m="5">22 minggu waktu bekerja</button><button class="m-item" data-side="R" data-m="4">RM35.00</button><button class="m-item" data-side="R" data-m="3">100 unit untuk fasa pertama</button></div></div><div class="skema">Fungsi = Menggilap dan membersihkan kasut kulit dan kasut PVC; Persembahan = Pelbagai warna; Tujuan pasaran = Pekerja pejabat, guru, murid yang mementingkan kasut berkilat; Kuantiti = 100 unit untuk fasa pertama; Anggaran kos seunit = RM35.00; Jangka masa = 22 minggu waktu bekerja</div><span class="pill" data-mscore style="position:absolute;right:120px;top:84px">0 padanan</span>
+<p class="ruj">DSKP SP 2.1.1 · Buku teks ms 44</p>
+<aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Catatan diringkaskan daripada Jadual 2.2 (borang projek brief Penggilap Kasut Magik). Dua kriteria lain dalam borang: <b>Stail/Gaya</b> (bentuk geometri, kecil, ringan, mudah dibawa) dan <b>Kualiti</b> (berkualiti tinggi, tidak perlu ruang simpan besar).<br>Peranan pereka bentuk: menterjemah idea pelanggan kepada <b>lakaran atau contengan</b>.<br>Info Bestari: kriteria dan bilangan soalan boleh ditambah mengikut keperluan.<br><b>SP 2.1.1</b> · Buku teks ms 43–45.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.1">
+<span class="tag in">SP 2.1.1 · Projek brief</span>
+<h2 class="in" style="margin-bottom:22px">Saring maklumat, kemudian aplikasikan</h2>
+<div class="row" style="gap:44px;align-items:flex-start">
+  <div class="col in" style="flex:1">
+    <div class="card" style="padding:22px 30px"><h3 style="font-size:36px;margin-bottom:8px">Saring = ringkaskan</h3><p class="small">Maklumat borang projek brief diringkaskan dalam <b>jadual bermaklumat</b> atau <b>rajah bermaklumat</b>.</p></div>
+    <div class="reveal" data-reveal><div class="cover">Klik: Tiga cara menyaring maklumat</div><div class="ans"><p class="small">1. Sesi perbincangan lanjut dengan pelanggan<br>2. Sidang video (<i>video conference</i>), lebih baik daripada panggilan telefon<br>3. Maklum balas bertulis daripada pelanggan</p></div></div>
+    <div class="reveal" data-reveal><div class="cover">Klik: Konsep reka bentuk Penggilap Kasut Magik?</div><div class="ans"><p class="small">Bentuk mengikut fungsi (<i>form follow function</i>). Prinsip: keseimbangan dan kesatuan.</p></div></div>
+  </div>
+  <div class="card in" style="flex:1;padding:22px 28px"><h3 style="font-size:36px;margin-bottom:14px">Aplikasi projek brief dalam bentuk jadual</h3><div class="col" style="gap:10px"><div class="pill" style="justify-content:flex-start;font-size:27px"><b class="c-main">A</b> Tajuk projek</div><div class="pill" style="justify-content:flex-start;font-size:27px"><b class="c-main">B</b> Gambaran keseluruhan projek</div><div class="pill" style="justify-content:flex-start;font-size:27px"><b class="c-main">C</b> Reka bentuk produk</div><div class="pill" style="justify-content:flex-start;font-size:27px"><b class="c-main">D</b> Perancangan dalam pengurusan projek</div><div class="pill" style="justify-content:flex-start;font-size:27px"><b class="c-main">E</b> Analisis kajian reka bentuk produk dan pasaran</div><div class="pill" style="justify-content:flex-start;font-size:27px"><b class="c-main">F</b> Lakaran idea</div><div class="pill" style="justify-content:flex-start;font-size:27px"><b class="c-main">G</b> Penghasilan mock-up atau model</div></div></div>
+</div>
+<p class="ruj">DSKP SP 2.1.1 · Buku teks ms 45–46</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Maklumat yang disaring diaplikasikan dalam bentuk <b>jadual</b> (semua ciri projek brief, Jadual 2.4 bahagian A–G) dan <b>lakaran</b> (guna prinsip dan elemen reka bentuk serta idea inovasi).<br>Bahagian E membandingkan produk sedia ada dengan produk baharu; bahagian F meminta lakaran 3D, isometrik dan unjuran ortografik.<br><b>SP 2.1.1</b> · Buku teks ms 45–46.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 2.1.2">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="42" cy="42" r="26" fill="none" stroke="currentColor" stroke-width="9"/><path d="M61 61l26 26" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></svg>
+<div class="row" style="height:100%;align-items:center;gap:80px">
+  <div class="dnum in">B</div>
+  <div class="col"><span class="tag in" style="background:var(--acc);color:var(--ink);align-self:flex-start">SP 2.1.2</span><h2 class="in">Asas Teknologi yang Sesuai</h2><p class="in">SP 2.1.2 Mengenal pasti asas teknologi yang sesuai dengan kehendak reka bentuk produk</p></div>
+</div>
+<p class="ruj">DSKP SP 2.1.2 · Buku teks ms 47</p>
+<aside class="nota"><h4>Nota Guru · 1 minit</h4><div>Mula bahagian B. DSKP: penjanaan idea reka bentuk secara individu dengan <b>menggabungkan sekurang-kurangnya dua bidang ilmu</b> yang telah dipelajari.<br><b>SP 2.1.2</b> · Buku teks ms 47–51.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.2">
+<span class="tag in">SP 2.1.2 · Justifikasi</span>
+<h2 class="in" style="margin-bottom:22px">Empat justifikasi semasa memilih teknologi</h2>
+<div class="grid2 in" style="gap:20px"><div class="card" style="padding:20px 26px"><div class="row" style="gap:16px;align-items:center;margin-bottom:6px"><span class="num">1</span><h3 style="font-size:34px">Aplikasi teknologi yang dipilih</h3></div><p class="xs">Gabung dan aplikasikan teknologi yang sesuai dan tepat semasa menghasilkan produk baharu.</p></div><div class="card" style="padding:20px 26px"><div class="row" style="gap:16px;align-items:center;margin-bottom:6px"><span class="num">2</span><h3 style="font-size:34px">Tujuan penggunaan teknologi</h3></div><p class="xs">Faham kenapa teknologi dipilih: produk unik, memenuhi kehendak pelanggan, mampu bersaing.</p></div><div class="card" style="padding:20px 26px"><div class="row" style="gap:16px;align-items:center;margin-bottom:6px"><span class="num">3</span><h3 style="font-size:34px">Fungsi teknologi</h3></div><p class="xs">Mampu menyelesaikan masalah produk sedia ada dan memberi keunikan fungsi.</p></div><div class="card" style="padding:20px 26px"><div class="row" style="gap:16px;align-items:center;margin-bottom:6px"><span class="num">4</span><h3 style="font-size:34px">Kekuatan dan kelemahan teknologi</h3></div><p class="xs">Kenal pasti supaya teknologi yang dipilih benar-benar menyelesaikan masalah pelanggan.</p></div></div>
+<div class="in" style="margin-top:22px"><p class="xs" style="font-weight:700;margin-bottom:10px">Imbas semula: teknologi yang telah dipelajari</p><div class="row" style="flex-wrap:wrap;gap:10px"><span class="pill" style="font-size:24px">T1: Reka bentuk sistem fertigasi</span><span class="pill" style="font-size:24px">T1: Reka bentuk fesyen</span><span class="pill" style="font-size:24px">T2: Teknologi pembuatan</span><span class="pill" style="font-size:24px">T2: Reka bentuk mekanikal</span><span class="pill" style="font-size:24px">T2: Reka bentuk elektrik</span><span class="pill" style="font-size:24px">T2: Reka bentuk elektronik</span><span class="pill" style="font-size:24px">T2: Reka bentuk sistem akuaponik</span><span class="pill" style="font-size:24px">T2: Reka bentuk makanan</span><span class="pill" style="font-size:24px">T3: Reka bentuk mekatronik</span></div></div>
+<p class="ruj">DSKP SP 2.1.2 · Buku teks ms 47–48</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Empat justifikasi daripada Rajah 2.8 dan huraian ms 48.<br>Senarai teknologi T1–T3 daripada kotak Imbas Semula ms 47. Ingatkan DSKP: gabungkan sekurang-kurangnya <b>dua</b> bidang ilmu.<br><b>Soalan:</b> "Teknologi mana yang kamu rasa paling mudah digabungkan untuk produk di rumah?"<br><b>SP 2.1.2</b> · Buku teks ms 47–48.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.2">
+<span class="tag in">SP 2.1.2 · Cari idea</span>
+<h2 class="in" style="margin-bottom:20px">Apa kelemahan berus kasut konvensional?</h2>
+<div class="row" style="align-items:flex-start;gap:46px">
+  <div class="in" style="position:relative;width:860px;height:600px">
+    <svg viewBox="0 0 860 600" width="860" height="600" aria-hidden="true">
+      <rect x="2" y="2" width="856" height="596" rx="28" fill="#fff" stroke="#12313A" stroke-width="4"/>
+      <g transform="translate(250 330) scale(1.3)"><g stroke="#12313A" stroke-width="6" stroke-linejoin="round">
+  <path d="M20 120 L20 40 C20 20 40 14 70 18 L130 30 C170 38 200 60 250 70 C320 82 345 96 345 120 Z" fill="#3B2A22"/>
+  <path d="M10 120 h345 v18 h-345 z" fill="#1E1A18"/>
+  <path d="M110 32 l40 26 M130 30 l34 30" stroke="#E9D8C4" stroke-width="5"/>
+  <path d="M250 80 c30 4 60 10 80 24" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="6"/>
+</g></g>
+      <g transform="translate(300 120) rotate(8) scale(1.15)"><g stroke="#12313A" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M20 110 C20 60 60 40 120 40 L250 40 C300 40 320 70 320 110 Z" fill="#B98552"/>
+  <path d="M60 70 C110 58 220 58 280 70" fill="none" stroke-width="4" stroke="#8C5E35"/>
+  <g stroke="#3A2E28" stroke-width="5"><path d="M40 110 v48" /><path d="M54 110 v48" /><path d="M68 110 v48" /><path d="M82 110 v48" /><path d="M96 110 v48" /><path d="M110 110 v48" /><path d="M124 110 v48" /><path d="M138 110 v48" /><path d="M152 110 v48" /><path d="M166 110 v48" /><path d="M180 110 v48" /><path d="M194 110 v48" /><path d="M208 110 v48" /><path d="M222 110 v48" /><path d="M236 110 v48" /><path d="M250 110 v48" /><path d="M264 110 v48" /><path d="M278 110 v48" /><path d="M292 110 v48" /></g>
+</g></g>
+      <g fill="none" stroke="#12313A" stroke-width="5"><circle cx="110" cy="120" r="60" fill="#D3EAE6"/><path d="M110 80v40l28 18"/></g>
+      <path d="M300 560h430" stroke="#12313A" stroke-width="4" stroke-dasharray="10 10"/><path d="M300 548v24M730 548v24" stroke="#12313A" stroke-width="4"/>
+    </svg>
+    <div class="hot" data-hot="0" style="left:700px;top:130px">1</div>
+    <div class="hot" data-hot="1" style="left:420px;top:100px">2</div>
+    <div class="hot" data-hot="2" style="left:490px;top:520px">3</div>
+    <div class="hot" data-hot="3" style="left:78px;top:200px">4</div>
+    <div class="hot" data-hot="4" style="left:360px;top:250px">5</div>
+  </div>
+  <div class="col in" style="flex:1">
+    <div class="card" data-hotinfo="Kelemahan" style="min-height:420px"><h3 style="margin-bottom:14px">Periksa berus kasut</h3><p>Klik bulatan bernombor untuk lihat kelemahan yang dikenal pasti oleh pereka bentuk.</p></div>
+    <p class="pill" data-hotcount>0 / 5 dibuka</p>
+  </div>
+</div>
+<ol class="hotdata">
+  <li><b>Tangan lenguh</b><span>Guna berus kasut konvensional terlalu lama boleh menyebabkan kelenguhan tangan.</span></li>
+  <li><b>Bentuk tidak ergonomik</b><span>Bentuk berus menyebabkan genggaman tidak kuat ketika menggilap kasut.</span></li>
+  <li><b>Saiz berbeza-beza</b><span>Saiz berus yang berbeza-beza boleh mempengaruhi keselesaan pengguna.</span></li>
+  <li><b>Mengambil masa panjang</b><span>Proses menggilap kasut dengan berus konvensional mengambil masa yang panjang.</span></li>
+  <li><b>Fungsi terhad</b><span>Berus konvensional hanya untuk menggilap kasut sahaja.</span></li>
+</ol>
+<p class="ruj">DSKP SP 2.1.2 · Buku teks ms 49</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Lima kelemahan daripada Rajah 2.9. Murid klik setiap bulatan dan cadangkan teknologi yang boleh mengatasinya.<br><b>Soalan:</b> "Teknologi apa boleh kurangkan masa menggilap?" <b>Jangkaan:</b> motor (reka bentuk elektrik).<br>Ilustrasi dilukis semula, bukan foto buku teks.<br><b>SP 2.1.2</b> · Buku teks ms 48–49.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.2">
+<span class="tag in">Aktiviti · Seret dan lepas</span>
+<h2 class="in" style="margin-bottom:18px;max-width:1200px">Komponen ini dari teknologi mana?</h2>
+<div class="row" style="gap:40px;align-items:flex-start">
+  <div style="flex:1.3"><div class="in" data-dd><div class="chips" style="margin-bottom:22px"><div class="chip" data-ans="m">Pad penggilap</div><div class="chip" data-ans="e">Motor AT</div><div class="chip" data-ans="e">Bateri</div><div class="chip" data-ans="e">Suis tekan tutup</div><div class="chip" data-ans="m">Gear taji</div><div class="chip" data-ans="e">Wayar lembar tunggal</div></div><div class="row " style="gap:24px;"><div class="bin" data-bin="e" style="border-color:#0E7C7B"><h3 style="color:#0E7C7B">Reka bentuk elektrik</h3></div><div class="bin" data-bin="m" style="border-color:#D9532B"><h3 style="color:#D9532B">Reka bentuk mekanikal</h3></div></div></div></div>
+  <div class="card in" style="flex:.7;padding:22px 28px"><h3 style="font-size:34px;margin-bottom:10px">Penggilap Kasut Magik</h3>
+    <p class="xs"><b>Teknologi:</b> gabungan reka bentuk elektrik dan reka bentuk mekanikal.</p>
+    <p class="xs" style="margin-top:10px"><b>Elektrik:</b> motor AT berputar menggerakkan gear.</p>
+    <p class="xs" style="margin-top:10px"><b>Mekanikal:</b> gear taji memindahkan kuasa supaya pad penggilap berputar.</p>
+    <p class="xs" style="margin-top:10px"><b>Tujuan:</b> atasi kelemahan berus konvensional; produk lebih dinamik, berkualiti, selamat, mesra pengguna dan mesra alam.</p></div>
+</div><div class="row" style="position:absolute;right:120px;top:84px;gap:18px;align-items:center"><span class="pill" data-score>0 betul</span><button class="btn ghost" data-reset>Cuba lagi</button></div>
+<p class="ruj">DSKP SP 2.1.2 · Buku teks ms 50</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Aplikasi, tujuan dan fungsi teknologi diringkaskan daripada ms 50 (Gambar foto 2.2 dan 2.3).<br><b>Soalan:</b> "Kalau tiada gear, apa terjadi?" <b>Jangkaan:</b> kuasa motor tidak dipindahkan kepada pad.<br>Ini contoh gabungan <b>dua bidang ilmu</b> seperti saranan DSKP.<br><b>SP 2.1.2</b> · Buku teks ms 50.</div></aside>
+</section>
+<section class="slide " data-sec="SP 2.1.2">
+<span class="tag in">SP 2.1.2 · Analisis</span>
+<h2 class="in" style="margin-bottom:18px">Kekuatan dan kelemahan teknologi</h2>
+<div class="row" style="gap:36px;align-items:flex-start">
+  <table class="tb in" style="flex:1.3"><thead><tr><th>Teknologi</th><th>Komponen</th><th>Kekuatan</th><th>Kelemahan</th></tr></thead><tbody><tr><td>Mekanikal</td><td><b>Gear taji</b></td><td>Memindahkan kuasa dan memutarkan pad penggilap</td><td>Sukar didapati, hanya di kedai elektronik</td></tr><tr><td>Mekanikal</td><td><b>Pad penggilap</b></td><td>Menggilap dan membersihkan kasut; span boleh dibasuh</td><td>Tiada</td></tr><tr><td>Elektrik</td><td><b>Motor AT</b></td><td>Menggerakkan gear; mudah didapati, saiz kecil, jangka hayat lama</td><td>Tiada</td></tr><tr><td>Elektrik</td><td><b>Bateri</b></td><td>Membekalkan kuasa; murah dan mudah didapati</td><td>?</td></tr><tr><td>Elektrik</td><td><b>Suis tekan tutup</b></td><td>Menyambung dan memutuskan arus; murah</td><td>Tiada</td></tr><tr><td>Elektrik</td><td><b>Wayar lembar tunggal</b></td><td>Mengalirkan arus ke setiap komponen; murah</td><td>Tiada</td></tr></tbody></table>
+  <div class="col in" style="flex:.7"><p style="font-weight:700;margin-bottom:16px">Kelemahan bateri ialah...</p><div class="opts" data-q='{"a":1}' style="grid-template-columns:1fr ;gap:16px"><button class="opt" data-why="Bateri murah dan mudah didapati."><b>A</b>sukar didapati</button><button class="opt" data-why="Tepat. Ini kelemahan bateri dalam Jadual 2.5."><b>B</b>perlu diganti apabila kehabisan kuasa</button><button class="opt" data-why="Saiz bukan kelemahan yang dinyatakan."><b>C</b>saiz terlalu besar</button></div><p class="fb" data-qfb></p><div class="print-only">A. sukar didapati &nbsp; B. perlu diganti apabila kehabisan kuasa &nbsp; C. saiz terlalu besar</div><div class="skema">B. perlu diganti apabila kehabisan kuasa</div></div>
+</div>
+<p class="ruj">DSKP SP 2.1.2 · Buku teks ms 51</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Jadual 2.5 diringkaskan. Kesimpulan buku teks: gabungan reka bentuk elektrik dan mekanikal mempunyai <b>lebih banyak kekuatan</b> berbanding kelemahan, maka kedua-duanya digunakan.<br>"Tiada" mewakili sengkang (−) dalam jadual buku teks.<br><b>Soalan:</b> "Bagaimana atasi kelemahan bateri?" (pautan ke 2.1.9: bateri boleh dicas semula).<br><b>SP 2.1.2</b> · Buku teks ms 51.</div></aside>
+</section>
+<section class="slide " data-sec="Misi">
+<span class="tag in">Misi Pasukan</span>
+<h2 class="in" style="margin-bottom:22px">Kenal pasti masalah, cadang penambahbaikan</h2>
+<div class="row" style="gap:44px;align-items:flex-start">
+  <div class="col in" style="flex:1.2">
+    <div class="card" style="padding:22px 30px"><h3 style="font-size:34px;margin-bottom:8px">Misi 1 · Tiga Pergi Satu Tinggal</h3><p class="xs">1. Setiap kumpulan cabut satu gambar produk yang ada di pasaran.<br>2. Senaraikan masalah produk, cadangkan penambahbaikan.<br>3. Sediakan borang projek brief di atas kertas sebak, tampal di stesen.<br>4. Seorang tinggal untuk menerangkan; ahli lain melawat stesen lain.</p></div>
+    <div class="card" style="padding:22px 30px"><h3 style="font-size:34px;margin-bottom:8px">Misi 2 · Meja Bulat</h3><p class="xs">Lihat gambar produk dahulu dan sekarang. Tulis secara bergilir teknologi yang digunakan dalam evolusi produk itu (pen warna berbeza). Wakil bentang.</p></div>
+  </div>
+  <div class="col" style="flex:.8;gap:20px;align-items:center"><div class="card in" style="text-align:center;padding:18px 22px" data-noprint><div class="timer" data-timer>20:00</div><div class="row" style="justify-content:center;gap:14px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-t="900">15 min</button><button class="btn ghost" data-t="1200">20 min</button><button class="btn ghost" data-t="1800">30 min</button><button class="btn dark" data-tgo>Mula / Jeda</button></div></div><div class="row in" style="align-items:center;gap:26px" data-noprint><div class="wheelWrap"><canvas data-wheel width="560" height="560"></canvas></div><div class="col" style="gap:14px"><button class="btn" data-spin>Putar</button><button class="btn ghost" data-editnames>Tukar nama</button><div class="pill" data-winner style="min-width:260px;justify-content:center">Siapa bentang?</div></div></div><div class="panel" data-namespanel style="right:120px;top:140px;width:620px;padding:28px"><h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3><textarea rows="8" data-names>Kumpulan 1&#10;Kumpulan 2&#10;Kumpulan 3&#10;Kumpulan 4&#10;Kumpulan 5&#10;Kumpulan 6</textarea><button class="btn" style="margin-top:16px" data-savenames>Simpan</button></div></div>
+</div>
+<p class="ruj">DSKP SP 2.1.1–2.1.2 · Buku teks ms 47, 51</p>
+<aside class="nota"><h4>Nota Guru · 40 minit (boleh dipecah)</h4><div>Misi 1: Aktiviti "Mengenal pasti dan mencadangkan penambahbaikan pada produk sedia ada" (PAK-21 Three Stray One Stay), buku teks ms 47.<br>Misi 2: Aktiviti "Mengenal pasti asas teknologi yang sesuai" (PAK-21 Round Table), ms 51.<br>Guru sediakan gambar enam produk. DSKP: dapatkan maklumat produk sedia ada dan pilih asas teknologi.<br>Guna roda untuk memilih kumpulan yang membentang.<br><b>SP 2.1.1–2.1.2</b> · Buku teks ms 47, 51.</div></aside>
+</section>
+<section class="slide " data-sec="Penutup">
+<span class="tag in">Kuiz akhir</span><ol class="qdata"><li data-a="2"><b>Tiga kriteria kajian keperluan pelanggan ialah maklumat pelanggan, latar belakang produk dan...</b><i>bajet produk</i><i>jadual kerja</i><i>penambahbaikan</i><i>lakaran ceraian</i><em>Kriteria ketiga ialah penambahbaikan.</em></li><li data-a="1"><b>Penyelesaian masalah inventif ialah kaedah yang...</b><i>bergantung pada idea spontan</i><i>sistematik, masalah dikenal pasti dahulu</i><i>hanya dibuat sekali</i><i>tidak memerlukan analisis</i><em>Ia sistematik dan boleh diulang, bukan idea spontan.</em></li><li data-a="1"><b>Projek brief ialah perbincangan awal antara pengurus projek dengan...</b><i>pembekal bahan</i><i>pelanggan</i><i>juruwang</i><i>pesaing</i><em>Pereka bentuk turut hadir dalam perbincangan itu.</em></li><li data-a="3"><b>Tekanan berus tidak sekata dan tangan lenguh berlaku pada masa yang sama. Ini masalah inventif...</b><i>pemisahan masa</i><i>pemisahan kos</i><i>pemisahan warna</i><i>pemisahan ruang</i><em>Berlaku serentak, maka pemisahan ruang.</em></li><li data-a="3"><b>Penggilap Kasut Magik menggabungkan reka bentuk elektrik dan reka bentuk...</b><i>akuaponik</i><i>fesyen</i><i>makanan</i><i>mekanikal</i><em>Gear taji ialah komponen mekanikal.</em></li><li data-a="2"><b>Yang manakah BUKAN justifikasi memilih teknologi?</b><i>Tujuan penggunaan teknologi</i><i>Kekuatan dan kelemahan teknologi</i><i>Warna kegemaran pereka bentuk</i><i>Fungsi teknologi</i><em>Empat justifikasi: aplikasi, tujuan, fungsi, kekuatan dan kelemahan.</em></li></ol><div data-quiz class="in"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1</span><span class="pill" data-qscore>Markah: 0</span></div><h2 data-qtext style="font-size:58px;min-height:150px"></h2><div class="opts" data-qopts></div><div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf style="flex:1"></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya</button></div></div>
+<p class="ruj">DSKP SP 2.1.1–2.1.2 · Buku teks ms 39–51</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Boleh dijawab secara kelas (angkat kad A/B/C/D) atau individu. Butang "Ulang kuiz" muncul di akhir.<br>Soalan 1 dan 2 berkait Praktis Formatif ms 47; soalan 6 berkait Praktis Formatif ms 51.<br>SP 2.1.1–2.1.2 · Buku teks ms 39–51.</div></aside>
+</section>
+<section class="slide " data-sec="Penutup">
+<span class="tag in">Rumusan</span><h2 class="in" style="margin-bottom:6px">Peta konsep 2.1a</h2><div class="cm in" data-cm><svg width="1680" height="620" style="position:absolute;inset:0" data-cmlines></svg><div class="node root" style="left:530px;top:10px;width:620px">2.1a Produk yang hendak dihasilkan</div><div class="node" data-p="0" style="left:24px;top:180px;width:390px">Kajian keperluan pelanggan</div><div class="node" data-p="0" style="left:438px;top:180px;width:390px">Penyelesaian masalah inventif</div><div class="node" data-p="0" style="left:852px;top:180px;width:390px">Projek brief</div><div class="node" data-p="0" style="left:1266px;top:180px;width:390px">Asas teknologi</div><div class="node" data-p="1" style="left:24px;top:370px;width:390px;font-size:27px;font-weight:400">Maklumat pelanggan · latar belakang produk · penambahbaikan · borang A–D</div><div class="node" data-p="2" style="left:438px;top:370px;width:390px;font-size:27px;font-weight:400">Model fungsi · punca-kesan · pemisahan ruang/masa · prinsip inventif</div><div class="node" data-p="3" style="left:852px;top:370px;width:390px;font-size:27px;font-weight:400">Borang · saring maklumat · jadual A–G · lakaran</div><div class="node" data-p="4" style="left:1266px;top:370px;width:390px;font-size:27px;font-weight:400">Aplikasi · tujuan · fungsi · kekuatan dan kelemahan</div></div><button class="btn" data-cmbtn style="position:absolute;right:120px;top:84px">Tambah</button>
+<p class="ruj">DSKP SP 2.1.1–2.1.2 · Buku teks ms 38–51</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Tekan "Tambah" dan minta murid teka nod seterusnya.<br><b>Soalan:</b> "Selepas tahu teknologi yang hendak digunakan, apa langkah seterusnya?" <b>Jangkaan:</b> melakar idea (subtopik 2.1b).<br>SP 2.1.1–2.1.2 · Buku teks ms 38–51.</div></aside>
+</section>
+<section class="slide " data-sec="Penutup">
+<span class="tag in">Refleksi</span><h2 class="in" style="margin-bottom:22px">Sejauh mana kamu faham 2.1a?</h2><div class="row in rate" data-rate style="gap:22px;margin-bottom:6px"><button class="btn ghost">Belum faham</button><button class="btn ghost">Faham sedikit</button><button class="btn ghost">Faham</button><button class="btn ghost">Boleh ajar kawan</button></div><p class="fb in" data-ratefb style="margin-top:8px"></p><div class="card in" style="margin-top:4px;padding:20px 32px"><p class="small" style="color:var(--ink2)">"Saya boleh menyatakan produk yang hendak dihasilkan berdasarkan kajian keperluan pelanggan dan projek brief, serta memilih teknologi yang sesuai."</p></div><div class="card in" style="margin-top:22px;padding:20px 28px"><h3 style="margin-bottom:12px;font-size:34px">Standard prestasi Bab 2 (DSKP)</h3><div class="tprow"><span style="outline:4px solid var(--main);background:#fff"><b>TP1</b> Menyatakan fungsi produk yang akan dihasilkan.</span><span style="outline:4px solid var(--main);background:#fff"><b>TP2</b> Menerangkan lakaran idea awal yang mengintegrasikan teknologi dalam reka bentuk produk.</span><span style=""><b>TP3</b> Mengaplikasikan jadual kerja untuk pembangunan produk.</span><span style=""><b>TP4</b> Menganalisis lakaran produk dari aspek elemen dan prinsip reka bentuk.</span><span style=""><b>TP5</b> Menjustifikasi penambahbaikan produk berdasarkan analisis lakaran.</span><span style=""><b>TP6</b> Menghasilkan produk yang mencapai objektif dan membuat dokumentasi secara sistematik.</span></div></div>
+<p class="ruj">DSKP SP 2.1.1–2.1.2 · Buku teks ms 38–51</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Murid pilih satu tahap kefahaman. Minta dua murid kongsi satu perkara baharu yang dipelajari.<br>Kotak bergaris tebal ialah TP yang paling berkait dengan subtopik ini: TP1, TP2.<br>Tafsiran TP diambil terus daripada Standard Prestasi DSKP RBT T3 Bab 2.<br>SP 2.1.1–2.1.2 · Buku teks ms 38–51.</div></aside>
+</section>
+
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid" aria-label="Menu slaid"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="ctl main" id="bPrev" title="Sebelum" aria-label="Slaid sebelum"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span id="count">1/1</span>
+  <button class="ctl main" id="bNext" title="Seterusnya" aria-label="Slaid seterusnya"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)" aria-label="Nota guru"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg></button>
+  <button class="ctl" id="bSound" title="Bunyi" aria-label="Bunyi"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini" aria-label="Set semula slaid ini"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)" aria-label="Skrin penuh"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+</div></div>
+<script>
+const MAIN='#0E7C7B',INK='#12313A',WHEEL_COLS=[["#0E7C7B", "#fff"], ["#F2A541", "#12313A"], ["#D9532B", "#fff"], ["#12313A", "#fff"], ["#D3EAE6", "#12313A"], ["#fff", "#12313A"]];const IC_SOUND='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',IC_MUTE='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>',IC_EDIT='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',IC_SAVE='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>',IC_UNDO='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',IC_PRINT='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
+
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.innerHTML=muted?IC_MUTE:IC_SOUND};
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,64)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  document.body.classList.toggle('ondark',slides[cur].classList.contains('divider'));
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  slides[cur].querySelectorAll('[data-match]').forEach(m=>m._draw&&m._draw())}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.hot,input,textarea,select,label,canvas,.panel,.opt,.m-item,.ordi,[data-sim],[data-noswipe]';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=slides[cur].dataset.editedHtml||original[cur];initSlide(slides[cur])};
+function initReveal(root){root.querySelectorAll('[data-reveal]').forEach(r=>{r.classList.remove('open');r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}}})}
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>{f.classList.remove('on');f.onclick=()=>f.classList.toggle('on')})}
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} betul`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok')||document.body.classList.contains('editing'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach(s=>{s.style.opacity=.12;s.style.transition='opacity .35s'});let k=0;btn.textContent='Seterusnya';
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;if(items[k+1]&&items[k+1].classList.contains('arr')){k++;items[k].style.opacity=1}k++;beep(true)}if(k>=items.length)btn.textContent='Selesai'}}
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;if(el._run)clearInterval(el._run);let left=parseInt(el.textContent)*60,run=null;el.classList.remove('end');
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=el._run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cols=WHEEL_COLS;x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length][0];x.fill();x.lineWidth=6;x.strokeStyle=INK;x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=cols[i%cols.length][1];x.font='700 '+(n>10?20:30)+'px Atkinson Hyperlegible, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('[data-wheel]');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('[data-namespanel]'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n);const seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar...';
+    setTimeout(()=>{win.textContent=names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();
+  const hs=[...root.querySelectorAll('[data-hot]')],data=[...root.querySelectorAll('.hotdata li')].map(li=>[(li.querySelector('b')||{}).textContent||'',(li.querySelector('span')||{}).textContent||'']);
+  const N=hs.length,lab=info.dataset.hotinfo||'Bahagian';hs.forEach(h=>h.classList.remove('seen'));
+  hs.forEach(h=>h.onclick=()=>{const d=data[h.dataset.hot]||['',''];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">${lab} ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${d[0]}</h3><p>${d[1]}</p>`;
+    if(cnt)cnt.textContent=`${seen.size} / ${N} dibuka`+(seen.size===N?'. Lengkap!':'')})}
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const a=JSON.parse(q.dataset.q).a,fb=q.parentNode.querySelector('[data-qfb]')||root.querySelector('[data-qfb]');if(fb)fb.textContent='';
+  q.querySelectorAll('.opt').forEach((o,i)=>{o.classList.remove('right','wrong');o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(i===a?'right':'wrong');beep(i===a);if(fb)fb.textContent=(i===a?'Betul. ':'Belum tepat. ')+(o.dataset.why||'')}})})}
+function initOrder(root){root.querySelectorAll('[data-order]').forEach(box=>{const out=box.parentNode.querySelector('[data-orderout]')||root.querySelector('[data-orderout]');const items=[...box.querySelectorAll('.ordi')];let k=0;
+  out.innerHTML='';const total=items.length;const slots=()=>{out.querySelectorAll('.ordslot').forEach(s=>s.remove());for(let j=k;j<total;j++){const s=document.createElement('p');s.className='ordslot';s.textContent=(j+1)+'. ...';out.appendChild(s)}};
+  items.forEach(it=>{it.classList.remove('used');it.onclick=()=>{if(document.body.classList.contains('editing'))return;if(+it.dataset.k===k){it.classList.add('used');const d=document.createElement('div');d.innerHTML=`<b>${k+1}</b><span></span>`;d.querySelector('span').textContent=it.textContent;
+    out.querySelectorAll('.ordslot').forEach(s=>s.remove());out.appendChild(d);k++;beep(true);if(k<total)slots();const fb=root.querySelector('[data-orderfb]');if(fb)fb.textContent=k===total?'Urutan lengkap. Hebat!':''}
+    else{it.classList.add('shake');beep(false);setTimeout(()=>it.classList.remove('shake'),450)}}});slots();const fb=root.querySelector('[data-orderfb]');if(fb)fb.textContent=''})}
+function initMatch(root){root.querySelectorAll('[data-match]').forEach(m=>{const svg=m.querySelector('svg.ml');let sel=null;const done=[];
+  const L=[...m.querySelectorAll('.m-item[data-side="L"]')],R=[...m.querySelectorAll('.m-item[data-side="R"]')];[...L,...R].forEach(x=>x.classList.remove('sel','done'));
+  const sc=m.closest('.slide').querySelector('[data-mscore]');const upd=()=>{if(sc)sc.textContent=`${done.length} / ${L.length} padanan`+(done.length===L.length?'. Hebat!':'')};upd();
+  m._draw=()=>{svg.innerHTML=done.map(([a,b])=>{const x1=a.offsetLeft+a.parentNode.offsetLeft+a.offsetWidth,y1=a.offsetTop+a.parentNode.offsetTop+a.offsetHeight/2,x2=b.offsetLeft+b.parentNode.offsetLeft,y2=b.offsetTop+b.parentNode.offsetTop+b.offsetHeight/2;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${MAIN}" stroke-width="7" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="9" fill="${MAIN}"/><circle cx="${x2}" cy="${y2}" r="9" fill="${MAIN}"/>`}).join('')};m._draw();
+  [...L,...R].forEach(it=>it.onclick=()=>{if(document.body.classList.contains('editing')||it.classList.contains('done'))return;
+    if(!sel||sel.dataset.side===it.dataset.side){if(sel)sel.classList.remove('sel');sel=it;it.classList.add('sel');return}
+    if(sel.dataset.m===it.dataset.m){const a=sel.dataset.side==='L'?sel:it,b=a===sel?it:sel;a.classList.remove('sel');b.classList.remove('sel');a.classList.add('done');b.classList.add('done');done.push([a,b]);m._draw();beep(true);upd()}
+    else{it.classList.add('shake');sel.classList.remove('sel');beep(false);setTimeout(()=>it.classList.remove('shake'),450)}sel=null})})}
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const qd=root.querySelector('.qdata');const quiz=[...qd.children].map(li=>({q:(li.querySelector('b')||{}).textContent||'',o:[...li.querySelectorAll('i')].map(x=>x.textContent),a:+li.dataset.a,w:(li.querySelector('em')||{}).textContent||''}));const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const Lt='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${Lt[k]}</b><span></span></button>`).join('');O.querySelectorAll('.opt span').forEach((s,k)=>s.textContent=q.o[k]);let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.textContent=(ok?'Betul. ':'Jawapan: '+Lt[q.a]+'. ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya':'Lihat keputusan'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.textContent=`Markah kamu: ${sc} / ${quiz.length}`;O.innerHTML='';F.textContent=sc===quiz.length?'Cemerlang! Semua betul.':sc>=Math.ceil(quiz.length*.6)?'Bagus! Ulang kaji soalan yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='Ulang kuiz';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');svg.innerHTML='';
+  const els=[...cm.querySelectorAll('.node')];els.forEach((e,i)=>e.classList.toggle('on',i===0));let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=el.dataset.p;el.classList.add('on');
+    if(p!==undefined&&els[+p]){const a=els[+p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${MAIN}" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap'}}
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa. Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba terangkan kepada kawan.','Luar biasa! Kamu sedia untuk langkah seterusnya.'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='#fff');b.style.background='var(--acc)';fb.textContent=msg[i]||'';beep(true)})}
+const EXTRA=[];
+
+
+
+function initSlide(s){[initReveal,initFlip,initDD,initSteps,initTimer,initWheel,initHot,initQ,initOrder,initMatch,initQuiz,initCM,initRate,...EXTRA].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h0=parseInt(location.hash.slice(1));go(h0>0?h0-1:0);
+
+</script>
+
+<div id="addonUI">
+  <div id="toast"></div>
+  <div id="editBar"><span>Mod Edit: klik teks untuk ubah</span><button data-ed="del">Padam dipilih</button><button data-ed="slide">Padam slaid</button><button class="pri" data-ed="save">Simpan</button><button data-ed="done">Selesai</button></div>
+  <div class="panel" id="printPanel">
+    <h3 style="margin-bottom:14px">Cetak nota</h3>
+    <p class="small" style="margin-bottom:10px">Pilih bahagian:</p>
+    <div data-secs></div>
+    <hr style="margin:16px 0;border:none;border-top:3px dashed var(--ink2)">
+    <label><input type="checkbox" data-skema> Sertakan skema jawapan</label>
+    <div class="row" style="gap:16px;margin-top:20px"><button class="btn" data-doprint>Cetak</button><button class="btn ghost" data-closeprint>Tutup</button></div>
+    <p class="small" style="margin-top:14px;color:var(--ink2);font-size:24px">Jika tetingkap cetak tidak muncul, buka dek ini dalam tab baharu (butang di bar atas) dan cetak dari situ.</p>
+  </div>
+</div>
+<div id="printArea"></div>
+
+<script>
+
+{
+const KEY='slaid-edit:'+document.title;
+const stageEl=document.getElementById('stage'),bar=document.getElementById('bar'),ui=document.getElementById('addonUI');
+stageEl.appendChild(ui);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+const mk=(icon,title,fn)=>{const b=document.createElement('button');b.className='ctl';b.innerHTML=icon;b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;bar.insertBefore(b,document.getElementById('bFull'));return b};
+const EDITABLE='h1,h2,h3,h4,p,li,td,th,.qdata b,.qdata i,.qdata em,.chip,.pill:not([data-score]):not([data-hotcount]):not([data-mscore]),.m-item,.node,.tag,.opt,.ordi,.ans,.card>div:not(:has(*))';
+let editing=false,selected=null;
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);
+  slides.forEach(s=>s.querySelectorAll(EDITABLE).forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')}));
+  if(!on&&selected){selected.classList.remove('sel-del');selected=null}}
+stageEl.addEventListener('click',e=>{if(!editing)return;const t=e.target.closest('.slide.active *');if(!t||t.closest('#editBar,#bar'))return;
+  const blk=t.closest('.card,.chip,.reveal,.flip,.opt,.m-item,.ordi,.pill,li,p,h2,h3,.node,svg,tr')||t;if(selected)selected.classList.remove('sel-del');selected=blk;blk.classList.add('sel-del')},true);
+stageEl.addEventListener('pointerdown',e=>{if(editing&&e.target.closest('.flip,.chip,[data-reveal]')&&!e.target.isContentEditable){e.stopPropagation()}},true);
+const clean=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));d.querySelectorAll('.sel-del').forEach(x=>x.classList.remove('sel-del'));return d.innerHTML};
+function save(){const wasEdit=editing;if(wasEdit)setEdit(false);
+  const data={v:1,slides:slides.map(s=>s.dataset.deleted?null:(s.dataset.editedHtml||null)),deleted:slides.map(s=>!!s.dataset.deleted)};
+  if(ls.set(data))toast('Disimpan');else toast('Tidak dapat simpan dalam pelayar ini');if(wasEdit)setEdit(true)}
+function snapshot(){slides.forEach(s=>{s.dataset.editedHtml=clean(s.innerHTML)})}
+document.querySelector('[data-ed="del"]').onclick=()=>{if(!selected){toast('Klik dahulu elemen yang hendak dipadam');return}selected.remove();selected=null;toast('Dipadam. Tekan Simpan.')};
+document.querySelector('[data-ed="slide"]').onclick=()=>{if(slides.filter(s=>!s.dataset.deleted).length<=1)return;const s=slides[cur];s.dataset.deleted='1';s.style.display='none';toast('Slaid dipadam. Tekan Simpan.');nextAlive(1)};
+document.querySelector('[data-ed="save"]').onclick=()=>{snapshot();save()};
+document.querySelector('[data-ed="done"]').onclick=()=>{snapshot();setEdit(false);slides.forEach(initSlide);go(cur)};
+function nextAlive(d){let i=cur;for(let k=0;k<slides.length;k++){i+=d;if(i<0||i>=slides.length)break;if(!slides[i].dataset.deleted){go(i);return}}for(let j=0;j<slides.length;j++)if(!slides[j].dataset.deleted){go(j);return}}
+const _go=go;window.go=go=function(i){if(slides[i]&&slides[i].dataset.deleted){const d=i>=cur?1:-1;let j=i;while(slides[j]&&slides[j].dataset.deleted)j+=d;if(!slides[j])return;i=j}_go(i)};
+mk(IC_EDIT,'Edit isi (E)',()=>{if(editing){snapshot();setEdit(false);slides.forEach(initSlide);go(cur)}else{slides.forEach((s,i)=>{s.innerHTML=s.dataset.editedHtml||original[i]});setEdit(true);toast('Mod Edit aktif')}});
+mk(IC_SAVE,'Simpan',()=>{snapshot();save()});
+mk(IC_UNDO,'Pulih isi asal',()=>{ls.del();slides.forEach((s,i)=>{s.innerHTML=original[i];delete s.dataset.editedHtml;delete s.dataset.deleted;s.style.display='';initSlide(s)});setEdit(false);go(0);toast('Isi asal dipulihkan')});
+mk(IC_PRINT,'Cetak (P)',()=>{document.getElementById('printPanel').classList.toggle('show')});
+const saved=ls.get();
+if(saved&&saved.slides&&saved.slides.length===slides.length){slides.forEach((s,i)=>{if(saved.deleted&&saved.deleted[i]){s.dataset.deleted='1';s.style.display='none'}else if(saved.slides[i]){s.innerHTML=saved.slides[i];s.dataset.editedHtml=saved.slides[i];initSlide(s)}});
+  const hh=parseInt(location.hash.slice(1));go(hh>0?hh-1:0);if(slides[cur].dataset.deleted)nextAlive(1);toast('Suntingan tersimpan dimuatkan')}
+const secs=[...new Set(slides.map(s=>s.dataset.sec||'Umum'))],box=document.querySelector('[data-secs]');
+box.innerHTML=secs.map((s,i)=>`<label><input type="checkbox" checked data-sec-i="${i}"> ${s.replace(/</g,'&lt;')}</label>`).join('');
+document.querySelector('[data-closeprint]').onclick=()=>document.getElementById('printPanel').classList.remove('show');
+document.querySelector('[data-doprint]').onclick=()=>{const pick=new Set([...box.querySelectorAll('input:checked')].map(c=>secs[+c.dataset.secI]));const sk=document.querySelector('[data-skema]').checked;
+  const pa=document.getElementById('printArea');pa.className=sk?'with-skema':'';
+  const h1=slides[0].querySelector('h1'),title=h1?h1.innerText.replace(/\s+/g,' ').trim():document.title;
+  let html=`<div class="ph"><h1>${title.replace(/</g,'&lt;')}</h1><p>${document.title.replace(/</g,'&lt;')}${sk?' · dengan skema jawapan':''}</p><p>Nama: ______________________ &nbsp; Kelas: __________ &nbsp; Tarikh: __________</p></div>`;
+  slides.forEach((s,i)=>{if(s.dataset.deleted||!pick.has(s.dataset.sec||'Umum'))return;const c=document.createElement('div');c.innerHTML=s.dataset.editedHtml||original[i];
+    c.querySelectorAll('.reveal').forEach(r=>{const a=r.querySelector('.ans');if(a){a.classList.add('skema');r.insertAdjacentHTML('beforeend','<span class="ans-line"></span><span class="ans-line"></span>')}});
+    c.querySelectorAll('[data-qtext],[data-qopts],[data-qf],[data-qnext],[data-qnum],[data-qscore]').forEach(x=>x.remove());
+    c.querySelectorAll('.qdata li').forEach(li=>{const is=[...li.querySelectorAll('i')];is.forEach((x,k)=>x.textContent='ABCDEFG'[k]+'. '+x.textContent);const a=+li.dataset.a,ex=li.querySelector('em');const t=(is[a]?is[a].textContent:'')+(ex?' ('+ex.textContent+')':'');if(ex)ex.remove();li.insertAdjacentHTML('beforeend',`<em class="skema">${t.replace(/</g,'&lt;')}</em>`)});
+    c.querySelectorAll('.chip').forEach(ch=>{const b=ch.closest('[data-dd]');if(b&&ch.dataset.ans){const bin=b.querySelector(`[data-bin="${ch.dataset.ans}"] h3`);if(bin)ch.insertAdjacentHTML('beforeend',` <span class="skema">${bin.textContent.trim()}</span>`)}});
+    html+=`<div class="pslide ${s.classList.contains('divider')?'divider':''}"><div class="seclabel">${(s.dataset.sec||'').replace(/</g,'&lt;')}</div>${c.innerHTML}</div>`});
+  pa.innerHTML=html;document.getElementById('printPanel').classList.remove('show');toast('Membuka tetingkap cetak...');setTimeout(()=>{try{window.print()}catch(e){toast('Buka dek dalam tab baharu untuk cetak')}},400)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable){e.stopImmediatePropagation();return}if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='e'||e.key==='E')bar.querySelector('[title^="Edit"]').click();if(e.key==='p'||e.key==='P')document.getElementById('printPanel').classList.toggle('show')},true);
+}
+
+</script>
+</body>
+</html>

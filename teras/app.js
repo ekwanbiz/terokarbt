@@ -66,7 +66,7 @@ function viewNotaList() {
   const ringkas = HAS_DEK ? `<section class="ringkas"><h2 class="h2r">Slaid ringkas</h2><p class="lead" style="margin:0 0 10px">Versi ringkas untuk Pelan Mengajar dan Cetak PDF.</p>
     <div class="rgrid">${SUBS.map(s => `<a class="btn sec" href="#/nota/${s.no}/${firstN(s.no)}" style="min-height:44px"><b style="color:${subCol(s.no)}">${s.no}</b>&nbsp;${SHORT[s.no] || s.name} · ${SLIDES.filter(x => x.sub === s.no && !x.cover).length} slaid</a>`).join('')}</div></section>` : '';
   return `<div class="wrap">
-    <div class="headrow"><div><p class="eyebrow">${(BAB.label||'Bab').toUpperCase()} ${BAB.no} · TINGKATAN ${BAB.ting}</p><h1 class="h1">${BAB.tajuk}</h1><p class="lead">${typeof tmRole === 'function' && tmRole() === 'murid' ? 'Pilih subtopik untuk mula belajar.' : 'Pilih subtopik untuk mula mengajar, atau guna Pelan Mengajar untuk susun slaid, simulasi dan latihan.'}</p></div>
+    <div class="headrow"><div><p class="eyebrow">${(BAB.label||'Bab').toUpperCase()} ${BAB.no} · TINGKATAN ${BAB.ting}</p><h1 class="h1">${BAB.tajuk}</h1><p class="lead">${typeof tmRole === 'function' && tmRole() === 'murid' ? 'Pilih subtopik untuk mula belajar.' : 'Pilih subtopik untuk mula mengajar, atau guna Pelan Mengajar untuk susun slaid, latihan dan game.'}</p></div>
     <button type="button" class="btn sec" id="printAll">${IC.print} Cetak semua nota (PDF)</button></div>
     <div class="subgrid">${cards}</div>${ringkas}</div>`;
 }

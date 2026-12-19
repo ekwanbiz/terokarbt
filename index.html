@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#07140F">
-<meta name="description" content="Nota Reka Bentuk dan Teknologi (RBT) dan Teknologi dan Digital (TnD) KSSM dalam bentuk slaid, simulasi interaktif, latihan, kuiz online dan permainan kelas. Bahan PdP percuma untuk guru dan murid sekolah menengah.">
+<meta name="description" content="Nota Reka Bentuk dan Teknologi (RBT) dan Teknologi dan Digital (TnD) KSSM dalam bentuk slaid interaktif, latihan, kuiz online dan permainan kelas. Bahan PdP percuma untuk guru dan murid sekolah menengah.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TerokaRBT">
-<title>TerokaRBT – Nota RBT &amp; Teknologi dan Digital KSSM: Slaid, Simulasi, Latihan &amp; Game</title>
+<title>TerokaRBT – Nota RBT &amp; Teknologi dan Digital KSSM: Slaid, Latihan &amp; Game</title>
 <!--seo-->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TerokaRBT">
 <meta property="og:locale" content="ms_MY">
-<meta property="og:title" content="TerokaRBT – Nota RBT &amp; Teknologi dan Digital KSSM: Slaid, Simulasi, Latihan &amp; Game">
-<meta property="og:description" content="Nota Reka Bentuk dan Teknologi (RBT) dan Teknologi dan Digital (TnD) KSSM dalam bentuk slaid, simulasi interaktif, latihan, kuiz online dan permainan kelas. Percuma untuk guru dan murid.">
+<meta property="og:title" content="TerokaRBT – Nota RBT &amp; Teknologi dan Digital KSSM: Slaid, Latihan &amp; Game">
+<meta property="og:description" content="Nota Reka Bentuk dan Teknologi (RBT) dan Teknologi dan Digital (TnD) KSSM dalam bentuk slaid interaktif, latihan, kuiz online dan permainan kelas. Percuma untuk guru dan murid.">
 <meta property="og:image" content="icons/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -126,6 +126,9 @@ html.murid .ck.bk{display:none}
 
 /* logo: mod gelap = kotak cerah, mod cerah = kotak gelap */
 
+
+.milik .tgk{display:block;width:48px;height:48px;flex:none;border-radius:50%;transition:transform .15s}.milik .tgk:hover{transform:scale(1.06)}.milik .tgk svg{width:100%;height:100%;display:block}
+.milik .tgt{color:#2AABEE;font-weight:700;font-size:13px;text-decoration:none}.milik .tgt:hover{text-decoration:underline}
 </style>
 <style id="nozoom">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <script src="teras/bahasa.js"></script>
@@ -135,7 +138,7 @@ html.murid .ck.bk{display:none}
 </script>
 </head>
 <body>
-<div id="app"><!--seo--><main class="seo" style="max-width:880px;margin:32px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6"><h1>TerokaRBT – Reka Bentuk dan Teknologi &amp; Teknologi dan Digital KSSM</h1><p>Teroka. Reka. Bina. Nota slaid, simulasi interaktif, latihan, kuiz online, permainan kelas, Pelan Mengajar dan RPH bagi setiap bab. Percuma.</p></main><!--/seo--></div>
+<div id="app"><!--seo--><main class="seo" style="max-width:880px;margin:32px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6"><h1>TerokaRBT – Reka Bentuk dan Teknologi &amp; Teknologi dan Digital KSSM</h1><p>Teroka. Reka. Bina. Nota slaid interaktif, latihan, kuiz online, permainan kelas, Pelan Mengajar dan RPH bagi setiap bab. Percuma.</p></main><!--/seo--></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
@@ -145,11 +148,14 @@ const APPS=[
  {id:'apt',name:'Aplikasi Teknologi',path:'apt/index.html',logo:'apt/logo.svg',key:'apt-v1',col:'#CA6702',glyph:'2',topic:'Aplikasi teknologi',where:[[2,2]]},
  {id:'penyiasat',name:'Penyiasat Muda',path:'penyiasat/index.html',logo:'penyiasat/logo.svg',key:'penyiasat-v1',col:'#2DD4BF',glyph:'1',topic:'Kerja baik pulih elektrik, perpaipan dan perabot',where:[[1,1]]},
  {id:'promosaji',name:'Promo Saji',path:'promosaji/index.html',logo:'promosaji/logo.svg',key:'promosaji-v1',col:'#FB923C',glyph:'2',topic:'Makanan sihat, sanitasi, kos bahan, media promosi digital, AI dan maklum balas',where:[[1,2]]},
- {id:'adiwira',name:'Adiwira Digital',path:'adiwira/index.html',logo:'adiwira/logo.svg',key:'adiwira-v1',col:'#7C3AED',glyph:'3',topic:'Permainan digital interaktif',where:[[1,3]]}];
+ {id:'adiwira',name:'Adiwira Digital',path:'adiwira/index.html',logo:'adiwira/logo.svg',key:'adiwira-v1',col:'#7C3AED',glyph:'3',topic:'Permainan digital interaktif',where:[[1,3]]},
+ {id:'mekatronik',name:'Aplikasi Teknologi',path:'mekatronik/index.html',logo:'mekatronik/logo.svg',key:'mekatronik-v1',col:'#0F766E',glyph:'1',topic:'Reka bentuk mekatronik',where:[[3,1]]},
+ {id:'produk',name:'Pembangunan Produk',path:'produk/index.html',logo:'produk/logo.svg',key:'produk-v1',col:'#34D399',glyph:'2',topic:'Kajian keperluan, lakaran, jadual kerja, bajet, pengujian dan dokumentasi',where:[[3,2]]},
+ {id:'pemasaran',name:'Reka Bentuk dalam Perniagaan',path:'pemasaran/index.html',logo:'pemasaran/logo.svg',key:'pemasaran-v1',col:'#FB923C',glyph:'3',topic:'Pemasaran dan pengiklanan',where:[[3,3]]}];
 const BAB={
  1:['Penyiasat Muda','Promo Saji','Adiwira Digital'],
  2:['Penyelesaian Masalah Secara Inventif','Aplikasi Teknologi'],
- 3:[]};
+ 3:['Aplikasi Teknologi','Pembangunan Produk','Reka Bentuk dalam Perniagaan']};
 /* label kad & subjek setiap tingkatan (T1 = Teknologi dan Digital, guna "Projek") */
 const TLABEL={1:'PROJEK',2:'BAB',3:'BAB'};
 const TSUBJEK={1:'Teknologi dan Digital',2:'Reka Bentuk dan Teknologi',3:'Reka Bentuk dan Teknologi'};
@@ -203,7 +209,7 @@ function home(){const light=document.documentElement.classList.contains('light')
  <div class="tabs" role="tablist" aria-label="Tingkatan">${[1,2,3].map(t=>`<button role="tab" data-t="${t}" aria-selected="${tab===t}" aria-label="Tingkatan ${t}, ${TSUBJEK[t]}"${tab===t?` style="background:${TCOL[t-1]}"`:''}><b>${t}</b><small>TINGKATAN</small></button>`).join('')}</div>
  <p class="subj">${TSUBJEK[tab]} (${TSINGKAT[tab]})</p>
  <div class="grid" id="grid">${chapters(tab).length?chapters(tab).map(cardHTML).join(''):`<div class="card soon" style="grid-column:1/-1"><span class="gl">${tab}</span><span class="nm">Bab Tingkatan ${tab} sedang dibina</span></div>`}</div>
- <footer class="milik"><div class="mk"><img src="sekolah.png" alt="Logo SMK Rantau Panjang, Klang" width="52" height="52" onerror="this.remove()"><div><b class="mn">Teroka<span>RBT</span></b><span class="mp">Cikgu Khairul Ikhwan bin Idris</span><span class="ms">SMK Rantau Panjang, Klang</span></div></div>
+ <footer class="milik"><div class="mk"><a class="tgk" href="https://t.me/cgikhwann" target="_blank" rel="noopener" aria-label="Komuniti Telegram Cg. Ikhwan" title="Sertai Komuniti Cg. Ikhwan di Telegram"><svg class="tgl" viewBox="0 0 240 240"><defs><linearGradient id="tgg" x1=".5" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#2AABEE"/><stop offset="1" stop-color="#229ED9"/></linearGradient></defs><circle cx="120" cy="120" r="120" fill="url(#tgg)"/><path fill="#fff" d="M54.3 118.8c35-15.2 58.3-25.3 70-30.2 33.3-13.9 40.3-16.3 44.8-16.4 1 0 3.2.2 4.7 1.4 1.2 1 1.5 2.3 1.7 3.3.2 1 .4 3.1.2 4.7-1.8 19-9.6 65.1-13.6 86.3-1.7 9-5 12-8.2 12.3-7 .6-12.3-4.6-19-9-10.6-6.9-16.5-11.2-26.8-18-11.9-7.8-4.2-12.1 2.6-19.1 1.8-1.8 32.5-29.8 33.1-32.3.1-.3.1-1.5-.6-2.1-.7-.6-1.7-.4-2.5-.2-1.1.2-17.9 11.4-50.6 33.5-4.8 3.3-9.1 4.9-13 4.8-4.3-.1-12.5-2.4-18.7-4.4-7.5-2.4-13.5-3.7-13-7.9.3-2.2 3.3-4.4 8.9-6.7z"/></svg></a><div><b class="mn">Teroka<span>RBT</span></b><span class="mp">Cikgu Ikhwan</span><a class="tgt" href="https://t.me/cgikhwann" target="_blank" rel="noopener">Sertai komuniti di Telegram →</a></div></div>
  <nav class="ml" aria-label="Pautan"><a href="#/pasang">Cara Pasang</a><span aria-hidden="true">·</span><a href="#/">TerokaRBT</a></nav>
  <p class="mc">© 2026 TerokaRBT · <span>Hak cipta terpelihara</span></p><p class="mc mj">Percuma untuk guru dan murid · Dilarang dijual</p></footer></main>`}
 function pasang(){return`<main class="pg"><a class="back" href="#/">${I.left} Kembali</a><h1>Cara Pasang TerokaRBT</h1>
@@ -222,8 +228,8 @@ let tt;function toast(m){const t=document.getElementById('toast');t.textContent=
 function setTheme(){const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=document.documentElement.classList.contains('light')?'#FFFFFF':'#07140F'}
 function render(){const h=location.hash.replace(/^#/,'')||'/';
  if(h.startsWith('/pasang')){app.innerHTML=pasang();document.title='Cara Pasang · TerokaRBT'}
- else if(typeof tmRole==='function'&&!tmRole()){app.innerHTML=pilihPeranan();document.title='TerokaRBT – Nota RBT & Teknologi dan Digital KSSM: Slaid, Simulasi, Latihan & Game';if(typeof tmBindLang==='function')tmBindLang();document.getElementById('mode').onclick=()=>{const h=document.documentElement,l=!h.classList.contains('light');h.classList.toggle('light',l);LS.set('mathmotion-mode',l?'cerah':'gelap');setTheme();render()};app.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{tmSetRole(b.dataset.role);render();scrollTo(0,0)})}
- else{app.innerHTML=home();bindHome();document.title='TerokaRBT – Nota RBT & Teknologi dan Digital KSSM: Slaid, Simulasi, Latihan & Game'}}
+ else if(typeof tmRole==='function'&&!tmRole()){app.innerHTML=pilihPeranan();document.title='TerokaRBT – Nota RBT & Teknologi dan Digital KSSM: Slaid, Latihan & Game';if(typeof tmBindLang==='function')tmBindLang();document.getElementById('mode').onclick=()=>{const h=document.documentElement,l=!h.classList.contains('light');h.classList.toggle('light',l);LS.set('mathmotion-mode',l?'cerah':'gelap');setTheme();render()};app.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{tmSetRole(b.dataset.role);render();scrollTo(0,0)})}
+ else{app.innerHTML=home();bindHome();document.title='TerokaRBT – Nota RBT & Teknologi dan Digital KSSM: Slaid, Latihan & Game'}}
 window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 window.addEventListener('pageshow',()=>{if(!location.hash.startsWith('#/pasang'))render()});
 setTheme();render();
