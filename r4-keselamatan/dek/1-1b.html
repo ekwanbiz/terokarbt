@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT Tahun 4 1.1b: Kemalangan dan Amalan Keselamatan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bgout);overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;color:inherit}
+svg{overflow:visible}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden;background-image:var(--pattern);background-size:var(--patsize,80px 80px)}
+.slide{position:absolute;inset:0;padding:84px 120px 150px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;transform:translateY(26px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .55s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{display:inline-flex;align-items:center;gap:12px;font:700 27px var(--body);letter-spacing:.07em;text-transform:uppercase;background:var(--ink);color:var(--tagc);padding:8px 22px;border-radius:var(--tagr,8px);margin-bottom:22px}
+.tag:before{content:"";width:16px;height:16px;border-radius:var(--dotr,50%);background:var(--acc)}
+h1{font:var(--h1w,700) 104px/1.03 var(--head);letter-spacing:-.02em}
+h2{font:var(--h2w,700) 70px/1.06 var(--head);letter-spacing:-.012em;margin-bottom:34px;max-width:1650px}
+h3{font:var(--h2w,700) 42px/1.15 var(--head)}
+p,li{font-size:36px;line-height:1.4}
+.big{font-size:46px}.small{font-size:31px}
+.hl{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 6px}
+.c-acc{color:var(--accd)}.c-acc2{color:var(--acc2d)}.c-red{color:var(--red)}.c-gr{color:var(--green)}.c-mu{color:var(--ink2)}
+.ruj{position:absolute;right:120px;bottom:112px;font:600 22px var(--body);color:var(--ink2);opacity:.85;letter-spacing:.02em}
+.divider .ruj{color:var(--divmu)}
+
+/* === KOMPONEN ASAS === */
+.card{background:var(--card);border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:34px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:26px}
+.btn{font:700 32px var(--body);border:4px solid var(--ink);background:var(--hl);color:var(--ink);border-radius:999px;padding:14px 38px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:var(--card)}.btn.dark{background:var(--ink);color:var(--card)}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 29px var(--body);padding:10px 26px;border-radius:999px;border:3px solid var(--ink);background:var(--card)}
+.ico{width:1em;height:1em;vertical-align:-.12em;flex:none}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:26px 34px;background:var(--card);cursor:pointer;min-height:112px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 32px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(-45deg,var(--card),var(--card) 18px,var(--paper2) 18px,var(--paper2) 36px);text-align:center;padding:0 20px}
+.reveal .cover:before{content:"";width:26px;height:26px;border-radius:50%;border:4px solid var(--ink2);flex:none;background:radial-gradient(var(--ink2) 30%,transparent 34%)}
+.reveal.open{border-style:solid;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:26px 34px}
+.flip .back{transform:rotateY(180deg);background:var(--card)}
+.flip .hint{position:absolute;right:24px;bottom:14px;font-size:22px;opacity:.75}
+.flip .face p{font-size:32px}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:18px;min-height:96px}
+.chip{font:700 30px/1.25 var(--body);background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:14px 22px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:560px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.chip.ok{background:var(--okbg);border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:20px;min-height:300px;display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:12px;transition:background .2s;background:var(--card)}
+.bin h3{width:100%;font-size:36px}
+.bin .chip{padding:10px 16px;font-size:27px}
+.bin.over{background:var(--overbg)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--acc);border:5px solid var(--card);box-shadow:0 0 0 4px var(--ink);font:800 32px var(--head);color:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--ink2);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 var(--pulse)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 24px transparent}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 transparent}}
+.hotdata{display:none}
+
+/* === PILIHAN JAWAPAN === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.opt{font:600 32px/1.3 var(--body);text-align:left;background:var(--card);border:4px solid var(--ink);border-radius:20px;padding:18px 26px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:center;font-size:28px}
+.opt.right{background:var(--okbg);border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:var(--badbg);border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 32px var(--body);min-height:48px;margin-top:20px}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:16px;padding:0 40px;z-index:50}
+#bar .ctl{width:66px;height:66px;border-radius:50%;border:3px solid var(--ink);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink)}
+#bar .ctl svg{width:32px;height:32px}
+#bar .ctl.main{width:82px;height:82px;background:var(--ink);color:var(--card)}
+#bar .ctl.off{opacity:.5}
+#prog{flex:1;height:14px;background:var(--progbg);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--body);min-width:110px;text-align:center}
+.secLabel{font:700 25px var(--body);color:var(--ink2);min-width:300px}
+body.ondark #count,body.ondark #secLabel{color:var(--divmu)}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:var(--card);border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:26px}
+#menu button{display:block;width:100%;text-align:left;font:600 27px var(--body);border:none;background:none;padding:11px 16px;border-radius:14px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:30px 36px;background:var(--notebg)}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:27px;line-height:1.45}
+#notes li{font-size:27px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA & RODA === */
+.timer{font:800 160px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+#wheelWrap{position:relative;width:430px;height:430px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--ink)}
+#wheel{width:430px;height:430px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none;background:var(--card);color:var(--ink)}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:660px}
+.node{position:absolute;padding:18px 26px;border:4px solid var(--ink);border-radius:22px;background:var(--card);font:700 30px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.root{background:var(--ink);color:var(--card)}
+.node.on{opacity:1;transform:none}
+
+/* === PEMBAHAGI === */
+.divider{background:var(--divbg);color:#fff}
+.divider .num{font:var(--h1w,700) 340px/.8 var(--head);color:var(--acc)}
+.divider h2{color:#fff;font-size:96px}
+.divider p{color:var(--divmu)}
+.divider .tag{background:var(--acc);color:var(--ink)}
+.divider .tag:before{background:var(--ink)}
+.divider .wm{position:absolute;right:50px;bottom:150px;width:420px;height:420px;opacity:.13}
+
+/* === BLOK (gambar rajah blok) === */
+.blk{display:block;text-align:center;font:700 30px/1.2 var(--body);border:4px solid var(--ink);border-radius:16px;padding:16px 18px;background:var(--card);box-shadow:0 5px 0 var(--ink)}
+.blk.i{background:var(--cin)}.blk.p{background:var(--cpr)}.blk.o{background:var(--cout)}
+.ipo{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;align-items:center;gap:10px}
+.ipo .hd{font:700 30px var(--body);text-align:center;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.ipo .ar{height:6px;background:var(--ink);position:relative}
+.ipo .ar:after{content:"";position:absolute;right:-6px;top:-11px;border:14px solid transparent;border-left:20px solid var(--ink);border-right:0}
+.colstack{display:flex;flex-direction:column;gap:16px}
+
+/* === JADUAL === */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:4px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.tbl th{background:var(--ink);color:var(--card);font:700 28px var(--body);text-align:left;padding:14px 18px}
+.tbl td{font-size:28px;line-height:1.35;padding:12px 18px;border-top:2px solid var(--paper2);vertical-align:top}
+.tbl td.rv{cursor:pointer}
+.tbl td.rv>span{opacity:0;transition:opacity .3s}
+.tbl td.rv.open>span{opacity:1}
+.tbl td.rv:not(.open){background:repeating-linear-gradient(-45deg,var(--card),var(--card) 14px,var(--paper2) 14px,var(--paper2) 28px)}
+
+/* === ANGKA BERNOMBOR === */
+.nlist{display:flex;flex-direction:column;gap:16px}
+.nlist .card{display:flex;gap:22px;align-items:flex-start;padding:20px 28px}
+.nlist .n{flex:none;width:58px;height:58px;border-radius:14px;background:var(--acc);color:var(--ink);font:800 32px var(--head);display:flex;align-items:center;justify-content:center;border:3px solid var(--ink)}
+.tprow{display:flex;gap:16px;flex-wrap:wrap}.tprow span{flex:1 1 30%;font-size:26px;padding:10px 14px;border-radius:16px;background:var(--paper2)}
+.tprow b{color:var(--accd)}
+.col>.tag{align-self:flex-start}
+body.ondark #bar .ctl.main{background:var(--acc);color:var(--ink)}
+.ipo.sm{grid-template-columns:1fr 36px 1fr 36px 1fr;gap:6px}.ipo.sm .blk{font-size:24px;padding:12px 8px}.ipo.sm .hd{font-size:22px}
+.stepfix{position:absolute;right:120px;bottom:150px}
+.node{color:var(--ink)}.node.root{color:var(--card)}
+/* === ADDON: skrin === */
+.print-only,.skema{display:none!important}
+#toast{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 30px var(--body);padding:14px 30px;border-radius:999px;z-index:120;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#editBar{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:none;gap:14px;z-index:110;background:var(--card);border:4px solid var(--ink);border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);align-items:center}
+body.editing #editBar{display:flex}
+#editBar button{font:700 26px var(--body);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;background:var(--card);color:var(--ink)}
+#editBar button.pri{background:var(--hl)}
+#editBar span{font:700 24px var(--body);color:var(--ink2)}
+body.editing [contenteditable=true]{outline:3px dashed rgba(47,111,222,.55);outline-offset:4px;cursor:text}
+body.editing [contenteditable=true]:focus{outline:4px solid var(--acc);background:rgba(47,111,222,.06)}
+body.editing .sel-del{outline:5px solid var(--red)!important;background:rgba(214,40,57,.08)!important}
+body.editing .reveal .ans{opacity:1}body.editing .reveal .cover{display:none}
+body.editing .flip .inner{transform:none!important}
+body.editing .flip .face{position:relative;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;height:auto;margin-bottom:10px}
+body.editing .flip{overflow:auto}
+#printPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:900px;overflow:auto;padding:36px 42px;z-index:130}
+#printPanel label{display:flex;align-items:center;gap:16px;font:600 30px var(--body);padding:8px 0;cursor:pointer}
+#printPanel input[type=checkbox]{width:34px;height:34px;accent-color:var(--acc)}
+#printArea{display:none}
+.qdata{display:none}
+body.editing .slide .qdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:var(--notebg);border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .qdata li{font-size:24px;margin-bottom:12px}body.editing .qdata b,body.editing .qdata i,body.editing .qdata em{display:block}
+body.editing .qdata:before{content:"Soalan kuiz (edit di sini; data-a = nombor jawapan betul, 0 = A)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+/* === ADDON: cetak === */
+@media print{
+  #printArea .qdata{display:block!important;padding-left:6mm}#printArea .qdata li{margin-bottom:3mm}#printArea .qdata b{display:block}#printArea .qdata i{display:block;font-style:normal;margin-left:4mm}#printArea .qdata em{display:none}#printArea.with-skema .qdata em.skema{display:block!important}
+  @page{size:A4;margin:14mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #viewport{display:none!important}
+  #printArea{display:block!important;font-family:var(--body);color:#000}
+  #printArea .ph{border-bottom:3px solid #000;margin-bottom:10mm;padding-bottom:4mm}
+  #printArea .ph h1{font:800 22pt/1.1 var(--head)}#printArea .ph p{font-size:11pt}
+  #printArea .pslide{break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px dashed #999}
+  #printArea .pslide *:not(svg *){position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;animation:none!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;height:auto!important;width:auto!important}
+  #printArea .seclabel{font:700 9pt var(--body);text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #printArea h1,#printArea .divider .num{font:800 20pt/1.15 var(--head)!important;color:#000!important}
+  #printArea h2{font:800 16pt/1.2 var(--head)!important;margin:2mm 0 3mm!important;color:#000!important}
+  #printArea h3{font:800 12.5pt/1.25 var(--head)!important;color:#000!important}
+  #printArea p,#printArea li,#printArea .chip,#printArea .pill,#printArea .opt,#printArea .m-item,#printArea .node,#printArea td,#printArea th,#printArea div{font-size:11pt!important;line-height:1.4!important}
+  #printArea .tag{font-size:8pt!important;padding:1mm 3mm!important;margin-bottom:2mm!important}
+  #printArea .card,#printArea .reveal,#printArea .flip .face,#printArea .bin,#printArea .chip,#printArea .opt,#printArea .m-item{border:1px solid #444!important;border-radius:3mm!important;padding:2.5mm 4mm!important;margin:1.5mm 0!important;background:#fff!important;color:#000!important}
+  #printArea .row,#printArea .opts,#printArea .chips,#printArea .match{display:flex!important;flex-wrap:wrap!important;gap:3mm!important}
+  #printArea .row>*,#printArea .opts>*{flex:1 1 45%!important}
+  #printArea svg{max-height:70mm!important;width:auto!important;max-width:100%!important}
+  #printArea .flip .inner{display:block!important}
+  #printArea .flip .back{border-style:dashed!important}
+  #printArea .flip .face{color:#000!important}#printArea .flip .face *{color:#000!important}
+  #printArea .reveal .cover,#printArea button,#printArea input,#printArea textarea,#printArea canvas,#printArea .hot,#printArea .timer,#printArea .ba .handle,#printArea .nota,#printArea .stopno,#printArea .hint,#printArea [data-noprint]{display:none!important}
+  #printArea .ans-line{display:block!important;border-bottom:1px solid #000;height:9mm;margin:1mm 0}
+  #printArea .print-only{display:block!important}
+  #printArea.with-skema .skema{display:block!important;border:1.5px solid #0a7;background:#effaf4!important;padding:2mm 4mm!important;margin-top:2mm!important;border-radius:2mm}
+  #printArea.with-skema .skema::before{content:"Skema: ";font-weight:800}
+}
+@media print{#wheelWrap:after,.wheelWrap:after{display:none!important}}
+
+@media print{#printArea .ruj{display:block!important;font-size:8pt!important;color:#555!important}#printArea .tbl td.rv>span{opacity:1!important;visibility:hidden}#printArea.with-skema .tbl td.rv>span{visibility:visible}#printArea .tbl td.rv{background:none!important}#printArea .tbl{border:1px solid #444!important}#printArea .tbl th{background:#eee!important;color:#000!important}#printArea .blk{border:1px solid #444!important;box-shadow:none!important;background:#fff!important}#printArea .ipo{display:grid!important}}
+body.editing .slide .hotdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:var(--notebg);border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .hotdata li{font-size:26px}body.editing .hotdata b,body.editing .hotdata span{display:block}
+body.editing .tbl td.rv>span{opacity:1}
+@media print{#printArea .hotdata{display:block!important;padding-left:6mm}#printArea .hotdata b{display:block}#printArea #wheelWrap:after,#printArea .wm,#printArea .tag:before{display:none!important}}
+:root{--red:#C2410C;--green:#15803D;--okbg:#DCFCE7;--badbg:#FEE2E2;--card:#FFFFFF;--body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;--r:24px;--bgout:#062013;--paper:#EEFBF3;--paper2:#CDEFD9;--ink:#0B2A1A;--ink2:#3D6150;--acc:#22C55E;--accd:#15803D;--acc2:#F97316;--acc2d:#C2410C;--hl:#FDBA74;--tagc:#86EFAC;--shadow:0 8px 0 rgba(11,42,26,.16);--overbg:rgba(34,197,94,.18);--pulse:rgba(34,197,94,.6);--progbg:rgba(11,42,26,.12);--notebg:#FFF7ED;--divbg:#0B2A1A;--divmu:#B7E4C7;--cin:#DCFCE7;--cpr:#FFEDD5;--cout:#E0F2FE;--tagr:6px;--head:'Baloo 2','Segoe UI',sans-serif;--pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M52 40h16v12h12v16H68v12H52V68H40V52h12z' fill='%2315803D' fill-opacity='.06'/%3E%3C/svg%3E");--patsize:120px 120px}
+p,li{font-size:40px;line-height:1.38}.small{font-size:34px}.big{font-size:48px}.tbl td{font-size:33px}.tbl th{font-size:32px}.chip{font-size:33px}.bin .chip{font-size:31px}.flip .face p{font-size:35px}.opt{font-size:34px}.node{font-size:32px}.reveal .cover{font-size:33px}.tprow span{font-size:31px}.fb{font-size:34px}h2{font-size:72px}.sgrid{display:grid;gap:22px}.sgc{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:20px 18px}.sgc p{font-size:33px;font-weight:700;line-height:1.2}.rule{display:flex;gap:22px;align-items:center;padding:20px 28px}.rule p{font-size:35px}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section class="slide" data-sec="Pengenalan">
+<div class="row" style="height:100%;align-items:center"><div class="col" style="flex:1.2"><span class="tag in">RBT · Tahun 4 · Bab 1 Keselamatan Bengkel</span><h1 class="in">Kemalangan dan<br><span class="c-acc">Amalan</span><br>Keselamatan</h1><div class="card in" style="margin-top:10px;padding:24px 34px"><p class="small" style="font-weight:700;margin-bottom:6px">Hari ini saya boleh:</p><p class="small">1. tahu langkah yang perlu diambil jika berlaku kemalangan<br>2. membincangkan kebersihan bengkel dan penjagaan alatan<br>3. merumuskan kesan jika mengabaikan amalan keselamatan</p></div></div><div class="in" style="flex:.8;display:flex;justify-content:center"><div class="card" style="padding:30px;display:flex;gap:16px;align-items:center"><svg width="190" height="190" viewBox="0 0 200 200" role="img" aria-label="Luka ringan ditutup plaster" style="display:block"><path d="M40 150 q-10 -60 30 -90 l40 -30 q16 -8 24 6 q6 12 -6 20 l-20 14 h70 q16 0 16 14 q0 14 -16 14 h-30 v20 q0 30 -40 40 z" fill="#F1C9A5" stroke="#B45309" stroke-width="4"/><rect x="98" y="102" width="56" height="22" rx="10" fill="#FDE68A" stroke="#B45309" stroke-width="3" transform="rotate(-10 126 113)"/><circle cx="118" cy="112" r="2.5" fill="#B45309"/><circle cx="134" cy="110" r="2.5" fill="#B45309"/></svg><svg width="190" height="190" viewBox="0 0 200 200" role="img" aria-label="Kebakaran" style="display:block"><path d="M100 180c-34 0-56-22-56-50 0-28 22-40 28-68 12 16 12 28 10 40 12-10 22-28 18-52 30 22 56 50 56 80 0 28-22 50-56 50z" fill="#F97316" stroke="#9A3412" stroke-width="5"/><path d="M100 180c-16 0-26-10-26-22 0-12 10-18 16-30 6 12 18 18 18 30 0 12-2 22-8 22z" fill="#FDE047"/></svg></div></div></div>
+<p class="ruj">DSKP SP 1.1.3–1.1.5 · Buku teks ms 12–13</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Subtopik ini meliputi SP 1.1.3, 1.1.4 dan 1.1.5. Ingatkan murid tentang peraturan dan tanda keselamatan (subtopik 1.1a).<br><b>DSKP SP 1.1.3–1.1.5</b> · Buku teks ms 12–13.</div></aside>
+</section>
+<section class="slide" data-sec="Pengenalan">
+<span class="tag in">Jom fikir!</span><h2 class="in" style="margin-bottom:22px">Apakah yang akan berlaku?</h2><div class="in" style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px"><div class="col" style="gap:14px"><div class="card" style="padding:12px;display:flex;justify-content:center"><svg width="330" height="220" viewBox="0 0 330 220" role="img" aria-label="tumpah" style="display:block;max-width:100%"><ellipse cx="180" cy="190" rx="110" ry="16" fill="#38BDF8" opacity=".6"/><circle cx="130" cy="70" r="13" fill="#F1C9A5"/><path d="M130 83 v40 " fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 123 l-24 50 M130 123 l38 26 M130 100 l-30 14 M130 100 l34 -6" stroke="#2563EB" stroke-width="10" stroke-linecap="round"/><path d="M236 150 l22 -16 l14 18 z" fill="#64748B"/><path d="M260 150 q8 20 -10 40" stroke="#38BDF8" stroke-width="6" fill="none"/></svg></div><div class="reveal" data-reveal><div class="cover">Klik: Minyak atau air tumpah</div><div class="ans"><p class=small>Orang boleh <b>tergelincir dan jatuh</b>.</p></div></div></div><div class="col" style="gap:14px"><div class="card" style="padding:12px;display:flex;justify-content:center"><svg width="330" height="220" viewBox="0 0 330 220" role="img" aria-label="lari" style="display:block;max-width:100%"><circle cx="140" cy="60" r="13" fill="#F1C9A5"/><path d="M140 73 v40 " fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 113 l-30 40 l-14 30 M140 113 l30 30 l26 -6 M140 90 l-34 18 M140 90 l40 -16" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round"/><path d="M180 74 l52 -30" stroke="#64748B" stroke-width="8" stroke-linecap="round"/><path d="M60 80 h40 M48 110 h40 M60 140 h40" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/></svg></div><div class="reveal" data-reveal><div class="cover">Klik: Berlari sambil membawa alatan</div><div class="ans"><p class=small>Boleh <b>terjatuh</b> dan alatan <b>mencederakan</b> orang.</p></div></div></div><div class="col" style="gap:14px"><div class="card" style="padding:12px;display:flex;justify-content:center"><svg width="330" height="220" viewBox="0 0 330 220" role="img" aria-label="gurau" style="display:block;max-width:100%"><circle cx="110" cy="60" r="13" fill="#F1C9A5"/><path d="M110 73 v40 " fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 113 l-18 70 M110 113 l14 70 M110 90 l50 0" stroke="#2563EB" stroke-width="10" stroke-linecap="round"/><circle cx="220" cy="60" r="13" fill="#F1C9A5"/><path d="M220 73 v40 " fill="none" stroke="#DB2777" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 113 l-14 70 M220 113 l18 70 M220 90 l-50 0" stroke="#DB2777" stroke-width="10" stroke-linecap="round"/><path d="M150 50 l12 -14 M180 50 l-12 -14 M165 44 v-18" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/></svg></div><div class="reveal" data-reveal><div class="cover">Klik: Bermain dan bergurau</div><div class="ans"><p class=small>Boleh <b>tercedera</b> atau terlanggar alatan.</p></div></div></div><div class="col" style="gap:14px"><div class="card" style="padding:12px;display:flex;justify-content:center"><svg width="330" height="220" viewBox="0 0 330 220" role="img" aria-label="rosak" style="display:block;max-width:100%"><path d="M60 130 L200 70 L222 88 L82 152 Z" fill="#94A3B8" stroke="#475569" stroke-width="4"/><path d="M200 70 L280 36 L292 52 L222 88 Z" fill="#F59E0B" stroke="#B45309" stroke-width="4"/><path d="M120 96 l14 18 l-8 4 l16 18" fill="none" stroke="#DC2626" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 150 l40 40 M290 150 l-40 40" stroke="#DC2626" stroke-width="10" stroke-linecap="round"/></svg></div><div class="reveal" data-reveal><div class="cover">Klik: Guna alatan yang rosak</div><div class="ans"><p class=small>Alatan boleh <b>patah</b> dan <b>melukakan</b> tangan.</p></div></div></div></div>
+<p class="ruj">DSKP SP 1.1.5 · Buku teks ms 12</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Empat situasi "Apakah yang akan berlaku?" (ms 12). Buku teks meminta murid memberi pendapat: jawapan di bawah kotak ialah <b>cadangan guru</b>. Lukisan ialah lukisan ringkas.<br><b>DSKP SP 1.1.5</b> · Buku teks ms 12.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 1.1.3">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><path d="M38 10h24v28h28v24H62v28H38V62H10V38h28z" fill="none" stroke="#fff" stroke-width="6"/></svg><div class="row" style="height:100%;align-items:center;gap:80px"><div class="num in">A</div><div class="col"><span class="tag in">Bahagian A</span><h2 class="in">Jika Berlaku Kemalangan</h2><p class="in">SP 1.1.3 Mengaplikasikan langkah-langkah yang perlu diambil sekiranya berlaku kemalangan di bengkel</p></div></div>
+<p class="ruj">DSKP SP 1.1.3</p>
+<aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian A. Buku teks ms 7–11 kosong dalam PDF sumber: isi bahagian ini ikut nota dan cadangan aktiviti DSKP SP 1.1.3.<br><b>DSKP SP 1.1.3</b> (isi daripada DSKP; buku teks tiada halaman berkaitan).</div></aside>
+</section>
+<section class="slide" data-sec="SP 1.1.3">
+<span class="tag in">SP 1.1.3 · Kemalangan di bengkel</span><h2 class="in" style="margin-bottom:26px">Dua kemalangan yang selalu berlaku</h2><div class="row in" style="gap:34px"><div class="card" style="flex:1;display:flex;gap:26px;align-items:center"><svg width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Luka ringan ditutup plaster" style="display:block"><path d="M40 150 q-10 -60 30 -90 l40 -30 q16 -8 24 6 q6 12 -6 20 l-20 14 h70 q16 0 16 14 q0 14 -16 14 h-30 v20 q0 30 -40 40 z" fill="#F1C9A5" stroke="#B45309" stroke-width="4"/><rect x="98" y="102" width="56" height="22" rx="10" fill="#FDE68A" stroke="#B45309" stroke-width="3" transform="rotate(-10 126 113)"/><circle cx="118" cy="112" r="2.5" fill="#B45309"/><circle cx="134" cy="110" r="2.5" fill="#B45309"/></svg><div><h3 style="margin-bottom:10px">Luka</h3><p class="small">Luka akibat terkena <b>benda tajam</b> seperti pisau atau gunting.</p></div></div><div class="card" style="flex:1;display:flex;gap:26px;align-items:center"><svg width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Renjatan elektrik" style="display:block"><rect x="40" y="40" width="80" height="110" rx="12" fill="#E2E8F0" stroke="#475569" stroke-width="5"/><rect x="62" y="70" width="12" height="26" rx="3" fill="#475569"/><rect x="86" y="70" width="12" height="26" rx="3" fill="#475569"/><path d="M150 30 l-26 50 h24 l-30 60 l52 -70 h-24 l22 -40 z" fill="#FACC15" stroke="#1F2937" stroke-width="4" stroke-linejoin="round"/></svg><div><h3 style="margin-bottom:10px">Renjatan elektrik</h3><p class="small">Terkena <b>arus elektrik</b> daripada wayar atau suis yang rosak.</p></div></div></div><div class="card in" style="margin-top:28px;border-color:var(--accd);border-width:6px"><p>Langkah pertama untuk <b>semua</b> kemalangan: <span class="hl"><b>beritahu guru dengan segera</b></span>.</p></div>
+<p class="ruj">DSKP SP 1.1.3</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Contoh jenis kemalangan dalam nota DSKP SP 1.1.3: (a) luka akibat terkena benda tajam, (b) renjatan elektrik. Penerangan ringkas punca dan langkah "beritahu guru" ialah tambahan guru.<br><b>DSKP SP 1.1.3</b> (isi daripada DSKP; buku teks tiada halaman berkaitan).</div></aside>
+</section>
+<section class="slide" data-sec="SP 1.1.3">
+<span class="tag in">SP 1.1.3 · Tunjuk cara</span><h2 class="in" style="margin-bottom:22px">Merawat luka ringan</h2><div class="row" style="gap:40px;align-items:flex-start"><div class="col in" style="flex:1.3;gap:14px"><div class="card rule step" style="padding:14px 24px"><span class="nlist"><span class="n">1</span></span><p>Beritahu <b>guru</b> dengan segera.</p></div><div class="card rule step" style="padding:14px 24px"><span class="nlist"><span class="n">2</span></span><p>Guru ambil <b>peti pertolongan cemas</b>.</p></div><div class="card rule step" style="padding:14px 24px"><span class="nlist"><span class="n">3</span></span><p><b>Cuci</b> luka dengan air bersih.</p></div><div class="card rule step" style="padding:14px 24px"><span class="nlist"><span class="n">4</span></span><p><b>Tekan</b> luka dengan kain kasa bersih supaya darah berhenti.</p></div><div class="card rule step" style="padding:14px 24px"><span class="nlist"><span class="n">5</span></span><p><b>Tutup</b> luka dengan plaster.</p></div></div><div class="col in" style="flex:.7;align-items:center"><div class="card" style="padding:20px"><svg width="260" height="260" viewBox="0 0 100 100" role="img" aria-label="Tanda peti" style="display:block"><rect x="4" y="4" width="92" height="92" rx="10" fill="#16A34A" stroke="#14532D" stroke-width="4"/><path d="M40 22 h20 v18 h18 v20 h-18 v18 h-20 v-18 h-18 v-20 h18 z" fill="#fff"/></svg></div><p class="small c-mu" style="text-align:center">Luka besar atau dalam: guru bawa ke klinik.</p></div></div><button class="btn in stepfix" data-stepbtn>Seterusnya ▶</button>
+<p class="ruj">DSKP SP 1.1.3</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Cadangan aktiviti DSKP: "Tunjuk cara merawat luka ringan" dan "menunjukkan tindakan yang perlu dilakukan sekiranya berlaku kemalangan kecil". DSKP tidak menyenaraikan langkah: lima langkah ini ialah <b>langkah pertolongan cemas asas cadangan guru</b>, sila sesuaikan dengan prosedur sekolah.<br>Tunjuk cara dengan bahan dalam peti pertolongan cemas sekolah.<br><b>DSKP SP 1.1.3</b> (isi daripada DSKP; buku teks tiada halaman berkaitan).</div></aside>
+</section>
+<section class="slide" data-sec="SP 1.1.3">
+<span class="tag in">SP 1.1.3 · Renjatan elektrik</span><h2 class="in" style="margin-bottom:28px">Jika kawan terkena renjatan elektrik</h2><div class="in" style="display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:380px;gap:26px"><div class="flip"><div class="inner"><div class="face" style="background:var(--acc2);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Jangan sentuh</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p><b>Jangan sentuh</b> kawan yang terkena renjatan elektrik. Kamu juga boleh terkena.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--accd);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Jerit, panggil</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p><b>Jerit</b> dan panggil guru dengan segera.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--ink);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Suis utama</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Guru <b>memutuskan bekalan elektrik</b> pada suis utama.</p></div></div></div></div>
+<p class="ruj">DSKP SP 1.1.3</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Renjatan elektrik ialah contoh kemalangan dalam DSKP SP 1.1.3. Langkah pada kad ialah <b>cadangan guru</b> (prinsip keselamatan asas). Tegaskan murid tidak menyentuh suis atau wayar; tindakan elektrik dibuat oleh guru atau orang dewasa.<br><b>DSKP SP 1.1.3</b> (isi daripada DSKP; buku teks tiada halaman berkaitan).</div></aside>
+</section>
+<section class="slide" data-sec="SP 1.1.3">
+<span class="tag in">SP 1.1.3 · Simulasi kebakaran</span><h2 class="in" style="margin-bottom:22px">Jika berlaku kebakaran</h2><div class="row" style="gap:40px;align-items:flex-start"><div class="col in" style="flex:1.2;gap:14px"><div class="card rule step" style="padding:14px 24px"><span class="nlist"><span class="n">1</span></span><p>Beritahu guru. Hentikan aktiviti.</p></div><div class="card rule step" style="padding:14px 24px"><span class="nlist"><span class="n">2</span></span><p>Keluar ikut <b>pelan laluan kecemasan</b> dan <b>tanda keluar</b>.</p></div><div class="card rule step" style="padding:14px 24px"><span class="nlist"><span class="n">3</span></span><p>Berjalan cepat dengan teratur. <b>Jangan tolak-menolak.</b></p></div><div class="card rule step" style="padding:14px 24px"><span class="nlist"><span class="n">4</span></span><p>Berkumpul di <b>tempat berkumpul</b>. Guru semak nama murid.</p></div></div><div class="col in" style="flex:.8;gap:18px"><div class="row" style="gap:16px;justify-content:center"><svg width="170" height="170" viewBox="0 0 100 100" role="img" aria-label="Tanda keluar" style="display:block"><rect x="2" y="14" width="96" height="72" rx="8" fill="#16A34A" stroke="#14532D" stroke-width="4"/><rect x="62" y="24" width="26" height="52" fill="none" stroke="#fff" stroke-width="4"/><circle cx="36" cy="28" r="6" fill="#fff"/><path d="M34 36 L30 56 M30 56 L40 66 L38 78 M30 56 L22 66 L14 66 M32 42 L44 48 L52 44 M32 42 L22 46 L18 54" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg width="170" height="170" viewBox="0 0 100 100" role="img" aria-label="Tanda pemadam" style="display:block"><rect x="4" y="4" width="92" height="92" rx="10" fill="#DC2626" stroke="#7F1D1D" stroke-width="4"/><rect x="40" y="34" width="22" height="50" rx="9" fill="#fff"/><rect x="45" y="24" width="12" height="10" fill="#fff"/><path d="M57 27 h10 l8 -6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M38 27 h-12" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></div><div class="reveal" data-reveal><div class="cover">Klik: Siapa guna alat pemadam api?</div><div class="ans"><p class="small"><b>Guru</b> atau orang dewasa. Guru akan <b>tunjuk cara</b> menggunakannya.</p></div></div></div></div><button class="btn in stepfix" data-stepbtn>Seterusnya ▶</button>
+<p class="ruj">DSKP SP 1.1.3</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Cadangan aktiviti DSKP: "Simulasi kebakaran dengan menunjukkan cara penggunaan pelan laluan kecemasan dan cara menggunakan alat pemadam api". Langkah 1–4 ialah <b>cadangan guru</b>; ikut pelan kecemasan sekolah anda.<br>Untuk tunjuk cara alat pemadam api, ikut arahan pada label alat dan prosedur sekolah.<br><b>DSKP SP 1.1.3</b> (isi daripada DSKP; buku teks tiada halaman berkaitan).</div></aside>
+</section>
+<section class="slide" data-sec="SP 1.1.3">
+<span class="tag in">Aktiviti · Seret dan lepas</span><h2 class="in" style="margin-bottom:22px;max-width:1200px">Tindakan betul atau salah?</h2><div class="dd in" data-dd><div class="chips" style="margin-bottom:22px;"><div class="chip" data-ans="y">Beritahu guru dengan segera</div><div class="chip" data-ans="y">Jangan sentuh kawan yang terkena renjatan</div><div class="chip" data-ans="y">Keluar ikut tanda keluar</div><div class="chip" data-ans="y">Tutup luka dengan plaster</div><div class="chip" data-ans="n">Sembunyikan luka daripada guru</div><div class="chip" data-ans="n">Tarik kawan yang terkena renjatan</div><div class="chip" data-ans="n">Berlari dan menolak kawan</div><div class="chip" data-ans="n">Ambil barang dulu semasa kebakaran</div></div><div class="row" style="gap:24px;"><div class="bin" data-bin="y" style="border-color:var(--green);min-height:250px"><h3 style="color:var(--green)">Tindakan betul</h3></div><div class="bin" data-bin="n" style="border-color:var(--red);min-height:250px"><h3 style="color:var(--red)">Tindakan salah</h3></div></div></div><div class="row" style="position:absolute;right:120px;top:96px;gap:20px;align-items:center"><span class="pill" data-score>0 betul</span><button class="btn ghost" data-reset>Cuba lagi ↺</button></div>
+<p class="ruj">DSKP SP 1.1.3</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Ulang kaji tindakan ketika kemalangan. Semua kad berdasarkan langkah cadangan guru pada slaid sebelum ini (DSKP SP 1.1.3).<br><b>DSKP SP 1.1.3</b> (isi daripada DSKP; buku teks tiada halaman berkaitan).</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 1.1.4–1.1.5">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><path d="M38 10h24v28h28v24H62v28H38V62H10V38h28z" fill="none" stroke="#fff" stroke-width="6"/></svg><div class="row" style="height:100%;align-items:center;gap:80px"><div class="num in">B</div><div class="col"><span class="tag in">Bahagian B</span><h2 class="in">Amalan Keselamatan dan Kesannya</h2><p class="in">SP 1.1.4 Membincangkan amalan keselamatan di bengkel<br>SP 1.1.5 Merumuskan kesan mengabaikan amalan keselamatan</p></div></div>
+<p class="ruj">DSKP SP 1.1.4–1.1.5 · Buku teks ms 12</p>
+<aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian B.<br><b>DSKP SP 1.1.4–1.1.5</b> · Buku teks ms 4, 6, 12.</div></aside>
+</section>
+<section class="slide" data-sec="SP 1.1.4–1.1.5">
+<span class="tag in">SP 1.1.4 · Amalan keselamatan</span><h2 class="in" style="margin-bottom:24px">Dua amalan penting</h2><div class="row in" style="gap:34px;align-items:stretch"><div class="card" style="flex:1"><h3 class="c-acc" style="margin-bottom:14px">i. Kebersihan bengkel</h3><ul style="margin-left:36px"><li>Bersihkan <b>meja kerja</b> dan <b>bengkel</b> selepas aktiviti.</li><li>Lap <b>air atau minyak</b> yang tumpah dengan segera.</li><li>Buang sisa bahan ke dalam tong sampah.</li></ul></div><div class="card" style="flex:1"><h3 class="c-acc2" style="margin-bottom:14px">ii. Penyelenggaraan peralatan</h3><ul style="margin-left:36px"><li><b>Bersihkan</b> alatan selepas digunakan.</li><li><b>Simpan</b> alatan di tempatnya semula.</li><li><b>Laporkan</b> alatan rosak atau hilang kepada guru.</li><li>Jangan guna alatan yang rosak.</li></ul></div></div>
+<p class="ruj">DSKP SP 1.1.4 · Buku teks ms 4, 6, 12</p>
+<aside class="nota"><h4>Nota Guru · 7 minit</h4><div>DSKP SP 1.1.4 menyebut dua aspek: kebersihan bengkel dan penyelenggaraan peralatan. Isi dari buku teks: bersihkan meja kerja dan bengkel (ms 4); bersihkan, simpan dan laporkan alatan (ms 6); minyak atau air tumpah dan alatan rosak (ms 12). "Buang sisa ke tong sampah" ialah tambahan guru.<br><b>Soalan:</b> "Mengapa bengkel yang kotor boleh menyebabkan kemalangan?"<br><b>DSKP SP 1.1.4</b> · Buku teks ms 4, 6, 12.</div></aside>
+</section>
+<section class="slide" data-sec="SP 1.1.4–1.1.5">
+<span class="tag in">SP 1.1.5 · Punca dan kesan</span><h2 class="in" style="margin-bottom:24px">Jika saya mengabaikan amalan keselamatan</h2><table class="tbl in"><thead><tr><th style="width:44%">Punca</th><th style="width:56%">Kesan</th></tr></thead><tbody><tr><td>Masuk bengkel tanpa kebenaran guru.</td><td class="rv"><span>Boleh berlaku kecederaan atau kehilangan barang semasa ketiadaan guru.</span></td></tr><tr><td>Membawa beg masuk ke dalam bengkel.</td><td class="rv"><span>Ruang kerja akan menjadi sempit dan menghalang laluan.</span></td></tr><tr><td>Tidak membuka pintu dan tingkap bengkel.</td><td class="rv"><span>Tiada pengudaraan yang baik dan pencahayaan tidak cukup.</span></td></tr><tr><td>Menggunakan bahan tanpa berhemah.</td><td class="rv"><span>Berlaku pembaziran.</span></td></tr></tbody></table><p class="small in c-mu" style="margin-top:16px">Klik petak berjalur untuk dedah kesan.</p>
+<p class="ruj">DSKP SP 1.1.5 · Buku teks ms 12</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Jadual punca dan kesan "Jika Saya Mengabaikan Amalan Keselamatan" (ms 12). Minta murid teka kesan sebelum klik.<br><b>DSKP SP 1.1.5</b> · Buku teks ms 12.</div></aside>
+</section>
+<section class="slide" data-sec="SP 1.1.4–1.1.5">
+<span class="tag in">Aktiviti · Padankan</span><h2 class="in" style="margin-bottom:22px;max-width:1200px">Seret punca kepada kesannya</h2><div class="dd in" data-dd><div class="chips" style="margin-bottom:22px;"><div class="chip" data-ans="a">Masuk bengkel tanpa guru</div><div class="chip" data-ans="b">Bawa beg ke dalam bengkel</div><div class="chip" data-ans="c">Tidak buka tingkap</div><div class="chip" data-ans="d">Guna bahan tanpa berhemah</div></div><div class="row" style="gap:24px;flex-wrap:nowrap"><div class="bin" data-bin="a" style="border-color:var(--acc2d);min-height:280px"><h3 style="color:var(--acc2d)">Kecederaan atau barang hilang</h3></div><div class="bin" data-bin="b" style="border-color:var(--accd);min-height:280px"><h3 style="color:var(--accd)">Laluan terhalang</h3></div><div class="bin" data-bin="c" style="border-color:var(--ink);min-height:280px"><h3 style="color:var(--ink)">Udara dan cahaya tidak cukup</h3></div><div class="bin" data-bin="d" style="border-color:var(--ink2);min-height:280px"><h3 style="color:var(--ink2)">Pembaziran</h3></div></div></div><div class="row" style="position:absolute;right:120px;top:96px;gap:20px;align-items:center"><span class="pill" data-score>0 betul</span><button class="btn ghost" data-reset>Cuba lagi ↺</button></div>
+<p class="ruj">DSKP SP 1.1.5 · Buku teks ms 12</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Padanan punca-kesan daripada jadual ms 12.<br><b>DSKP SP 1.1.5</b> · Buku teks ms 12.</div></aside>
+</section>
+<section class="slide" data-sec="SP 1.1.4–1.1.5">
+<span class="tag in">SP 1.1.5 · Rumuskan</span><h2 class="in" style="margin-bottom:26px">Apakah kesimpulannya?</h2><div class="row" style="gap:40px;align-items:flex-start"><div class="col in" style="flex:1"><p style="font-weight:700;margin-bottom:18px">Apakah kesan utama jika kita <b>mengabaikan</b> amalan keselamatan di bengkel?</p><div class="opts" data-q='{"a":1}' style="grid-template-columns:repeat(1,1fr);gap:16px"><button class="opt" data-why="Mengabaikan keselamatan tidak menjadikan kerja lebih baik."><b>A</b>Kerja siap lebih cepat</button><button class="opt" data-why="Betul! Kemalangan boleh berlaku jika peraturan tidak dipatuhi."><b>B</b>Kemalangan dan kecederaan boleh berlaku</button><button class="opt" data-why="Bengkel menjadi kotor dan berbahaya."><b>C</b>Bengkel menjadi lebih bersih</button><button class="opt" data-why="Alatan mudah rosak jika tidak dijaga."><b>D</b>Alatan menjadi lebih tahan lama</button></div><p class="fb" data-qfb></p><div class="print-only">A. Kerja siap lebih cepat &nbsp; B. Kemalangan dan kecederaan boleh berlaku &nbsp; C. Bengkel menjadi lebih bersih &nbsp; D. Alatan menjadi lebih tahan lama</div><div class="skema">B. Kemalangan dan kecederaan boleh berlaku</div></div><div class="card in" style="flex:.8;border-color:var(--accd);border-width:6px"><p>Keselamatan ialah <span class="hl"><b>tanggungjawab bersama</b></span>. Patuhi peraturan supaya semua orang selamat.</p></div></div>
+<p class="ruj">DSKP SP 1.1.5 · Buku teks ms 4, 12</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Kemalangan boleh berlaku jika kita tidak mematuhi peraturan keselamatan (ms 4). Keselamatan merupakan tanggungjawab bersama (Nota Guru ms 4). TP5: membuat kesimpulan kesan mengabaikan amalan keselamatan.<br><b>DSKP SP 1.1.5</b> · Buku teks ms 4, 12.</div></aside>
+</section>
+<section class="slide" data-sec="SP 1.1.4–1.1.5">
+<span class="tag in">Aktiviti · Kumpulan</span><h2 class="in" style="margin-bottom:24px">Buat poster keselamatan bengkel</h2><div class="row" style="gap:44px;align-items:flex-start"><div class="col" style="flex:1"><div class="card in"><p class="small">1. Pilih <b>satu</b> peraturan atau amalan keselamatan.<br>2. Lukis gambar dan satu tanda keselamatan.<br>3. Tulis ayat pendek: punca dan kesan.<br>4. Bentang dan tampal di sudut bengkel.</p></div><div class="card in" style="text-align:center;padding:24px"><div class="timer" data-timer>15:00</div><div class="row" style="justify-content:center;gap:14px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="900">15 min</button><button class="btn ghost" data-t="1200">20 min</button><button class="btn dark" data-tgo>Mula / Henti</button></div></div></div><div class="col in" style="align-items:center;flex:none"><div id="wheelWrap"><canvas id="wheel" width="560" height="560"></canvas></div><div class="row" style="gap:16px;align-items:center"><button class="btn" data-spin>Putar!</button><button class="btn ghost" data-editnames>Nama</button></div><div class="pill" data-winner style="min-width:360px;justify-content:center">Siapa bentang dulu?</div></div><div class="panel" id="namesPanel" style="right:120px;top:150px;width:620px;padding:28px"><h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3><textarea rows="8" data-names>Kumpulan 1&#10;Kumpulan 2&#10;Kumpulan 3&#10;Kumpulan 4&#10;Kumpulan 5&#10;Kumpulan 6</textarea><button class="btn" style="margin-top:16px" data-savenames>Simpan</button></div></div>
+<p class="ruj">DSKP SP 1.1.4–1.1.5</p>
+<aside class="nota"><h4>Nota Guru · 25 minit</h4><div>TP6: menghasilkan dokumentasi keselamatan dan amalan kerja yang baik di dalam bengkel (DSKP). Poster ialah cadangan guru untuk dokumentasi. Guna roda untuk memilih kumpulan pembentang.<br><b>DSKP SP 1.1.4–1.1.5</b> (isi daripada DSKP; buku teks tiada halaman berkaitan).</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Kuiz akhir</span><ol class="qdata"><li data-a="0"><b>Jari Amin luka terkena pisau. Apakah tindakan pertama?</b><i>beritahu guru dengan segera</i><i>sembunyikan luka</i><i>teruskan kerja</i><i>basuh pisau</i><em>Beritahu guru dahulu.</em></li><li data-a="2"><b>Kawan terkena renjatan elektrik. Kita tidak boleh …</b><i>memanggil guru</i><i>menjerit minta tolong</i><i>menyentuh kawan itu</i><i>menjauhi wayar</i><em>Jangan sentuh: kita juga boleh terkena renjatan.</em></li><li data-a="1"><b>Semasa kebakaran, kita keluar mengikut …</b><i>tingkap</i><i>pelan laluan kecemasan</i><i>jalan pintas</i><i>kawan yang berlari</i><em>Ikut pelan laluan kecemasan dan tanda keluar.</em></li><li data-a="3"><b>Membawa beg masuk ke dalam bengkel menyebabkan …</b><i>pembaziran</i><i>udara tidak cukup</i><i>barang hilang</i><i>laluan terhalang dan ruang sempit</i><em>Ruang kerja sempit dan menghalang laluan.</em></li><li data-a="0"><b>Alatan perlu … selepas digunakan.</b><i>dibersihkan dan disimpan di tempatnya</i><i>dibawa pulang</i><i>dibiarkan di atas meja</i><i>dicuci dengan minyak</i><em>Bersihkan alatan dan simpan di tempatnya.</em></li></ol><div data-quiz class="in"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1</span><span class="pill" data-qscore>Markah: 0</span></div><h2 data-qtext style="font-size:56px;min-height:140px"></h2><div class="opts" data-qopts></div><div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf style="flex:1"></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div></div>
+<p class="ruj">DSKP SP 1.1.3–1.1.5 · Buku teks ms 6, 12</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Kuiz SP 1.1.3–1.1.5. Nama Amin ialah contoh rekaan.<br><b>DSKP SP 1.1.3–1.1.5</b> · Buku teks ms 4, 6, 12.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Rumusan</span><h2 class="in" style="margin-bottom:10px">Peta konsep</h2><div class="cm in" data-cm style="color:var(--accd)"><svg width="1680" height="660" style="position:absolute;inset:0" data-cmlines></svg><div class="node root" style="left:560px;top:10px;width:560px">Keselamatan di bengkel</div><div class="node" data-p="0" style="left:40px;top:210px;width:500px">Langkah jika berlaku kemalangan</div><div class="node" data-p="0" style="left:590px;top:210px;width:500px">Amalan keselamatan</div><div class="node" data-p="0" style="left:1140px;top:210px;width:500px">Kesan mengabaikan amalan</div><div class="node" data-p="1" style="left:40px;top:430px;width:500px">Beritahu guru · rawat luka ringan · jangan sentuh mangsa renjatan · keluar ikut laluan</div><div class="node" data-p="2" style="left:590px;top:430px;width:500px">Kebersihan bengkel · penyelenggaraan peralatan</div><div class="node" data-p="3" style="left:1140px;top:430px;width:500px">Kecederaan · laluan terhalang · pembaziran</div></div><button class="btn" data-cmbtn style="position:absolute;right:120px;top:96px">Tambah ▶</button>
+<p class="ruj">DSKP SP 1.1.3–1.1.5 · Buku teks ms 13</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Rujuk Imbas Kembali ms 13. Uji Minda ms 13 sesuai sebagai kerja rumah.<br><b>DSKP SP 1.1.3–1.1.5</b> · Buku teks ms 13.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Refleksi</span><h2 class="in" style="margin-bottom:22px">Sejauh mana kamu faham?</h2><div class="row in" data-rate style="gap:24px;margin-bottom:8px;flex-wrap:wrap"><button class="btn ghost" style="font-size:30px;padding:14px 28px">Belum faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Sedikit faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Boleh ajar kawan</button></div><p class="fb in" data-ratefb></p><div class="card in" style="margin-top:4px;padding:22px 34px"><p class="c-mu">"Saya tahu apa yang perlu dibuat jika berlaku kemalangan dan saya mengamalkan keselamatan di bengkel."</p></div><div class="card in" style="margin-top:22px;padding:22px 30px"><h3 style="margin-bottom:12px;font-size:34px">Standard prestasi (DSKP)</h3><div class="tprow"><span><b>TP3</b> Menunjuk cara langkah yang perlu diambil semasa berlakunya kemalangan</span><span><b>TP4</b> Menghuraikan amalan keselamatan untuk mengelakkan kemalangan</span><span><b>TP5</b> Membuat kesimpulan kesan mengabaikan amalan keselamatan</span><span><b>TP6</b> Menghasilkan dokumentasi keselamatan dan amalan kerja yang baik</span></div></div>
+<p class="ruj">DSKP Standard Prestasi TP3–TP6</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>TP3 hingga TP6 berkaitan subtopik ini (Standard Prestasi DSKP).<br><b>DSKP SP 1.1.3–1.1.5</b> · Buku teks ms 13.</div></aside>
+</section>
+
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid" aria-label="Menu slaid"></button>
+  <button class="ctl main" id="bPrev" title="Sebelum" aria-label="Slaid sebelum"></button>
+  <span id="count">1</span>
+  <button class="ctl main" id="bNext" title="Seterusnya" aria-label="Slaid seterusnya"></button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)" aria-label="Nota guru"></button>
+  <button class="ctl" id="bSound" title="Bunyi" aria-label="Bunyi"></button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini" aria-label="Set semula slaid"></button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)" aria-label="Skrin penuh"></button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+</div></div>
+<div id="addonUI">
+  <div id="toast"></div>
+  <div id="editBar"><span>Mod Edit: klik teks untuk ubah</span><button data-ed="del">Padam dipilih</button><button data-ed="slide">Padam slaid</button><button class="pri" data-ed="save">Simpan</button><button data-ed="done">Selesai ✓</button></div>
+  <div class="panel" id="printPanel">
+    <h3 style="margin-bottom:14px">Cetak nota</h3>
+    <p class="small" style="margin-bottom:10px">Pilih bahagian:</p>
+    <div data-secs></div>
+    <hr style="margin:16px 0;border:none;border-top:3px dashed var(--ink2)">
+    <label><input type="checkbox" data-skema> Sertakan skema jawapan</label>
+    <div class="row" style="gap:16px;margin-top:20px"><button class="btn" data-doprint>Cetak</button><button class="btn ghost" data-closeprint>Tutup</button></div>
+    <p class="small" style="margin-top:14px;color:var(--ink2);font-size:24px">Jika tetingkap cetak tidak muncul, buka dek ini dalam tab baharu.</p>
+  </div>
+</div>
+<div id="printArea"></div>
+<script>
+const WHEEL=[['#22C55E','#0B2A1A'],['#0B2A1A','#FFFFFF'],['#F97316','#0B2A1A'],['#86EFAC','#0B2A1A'],['#3D6150','#FFFFFF'],['#FDBA74','#0B2A1A']];
+/* === IKON (SVG garis, tiada emoji) === */
+const ICO=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IK={menu:ICO('<path d="M4 6h16M4 12h16M4 18h16"/>'),prev:ICO('<path d="M15 5l-7 7 7 7"/>'),next:ICO('<path d="M9 5l7 7-7 7"/>'),
+  notes:ICO('<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/>'),snd:ICO('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'),
+  mute:ICO('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>'),reset:ICO('<path d="M4 4v6h6"/><path d="M5 10a8 8 0 1 1 2 7"/>'),
+  full:ICO('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),edit:ICO('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'),
+  save:ICO('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>'),undo:ICO('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+  print:ICO('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>')};
+
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+
+/* === BUNYI (WEB AUDIO) === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+['bMenu:menu','bPrev:prev','bNext:next','bNotes:notes','bSound:snd','bReset:reset','bFull:full'].forEach(s=>{const[id,k]=s.split(':');document.getElementById(id).innerHTML=IK[k]});
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.innerHTML=muted?IK.mute:IK.snd};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  document.body.classList.toggle('ondark',slides[cur].classList.contains('divider'));
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.hot,input,textarea,select,label,canvas,.panel,.opt,td.rv';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=slides[cur].dataset.editedHtml||original[cur];initSlide(slides[cur])};
+
+/* === KLIK UNTUK DEDAH (kotak & sel jadual) === */
+function initReveal(root){root.querySelectorAll('[data-reveal],td.rv').forEach(r=>{r.classList.remove('open');r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}}})}
+/* === KAD IMBAS === */
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>{f.classList.remove('on');f.onclick=()=>f.classList.toggle('on')})}
+
+/* === SERET & LEPAS (Pointer Events: tetikus + sentuhan) === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} betul`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} · Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === LANGKAH BERPERINGKAT (.step muncul satu demi satu) === */
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach((s,i)=>{s.style.opacity=i?.12:1;s.style.transition='opacity .35s'});let k=1;btn.textContent='Seterusnya ▶';
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;k++;beep(true)}if(k>=items.length)btn.textContent='Lengkap ✓'}}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;if(el._run)clearInterval(el._run);let left=parseInt(el.textContent)*60,run=null;el.classList.remove('end');
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=el._run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cs=getComputedStyle(document.body),cols=WHEEL,ink=cs.getPropertyValue('--ink').trim()||'#111';x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length][0];x.fill();x.lineWidth=6;x.strokeStyle=ink;x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=cols[i%cols.length][1];x.font='700 '+(n>10?20:30)+'px Atkinson Hyperlegible, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n);const seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;c.style.transition='';void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent=names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === HOTSPOT (data dibaca daripada <ol class="hotdata">) === */
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();
+  const hs=[...root.querySelectorAll('[data-hot]')],data=[...root.querySelectorAll('.hotdata li')].map(li=>[(li.querySelector('b')||{}).textContent||'',(li.querySelector('span')||{}).textContent||'']);
+  const N=hs.length,lab=info.dataset.lab||'Bahagian';hs.forEach(h=>h.classList.remove('seen'));info.innerHTML=info.dataset.empty||'';if(cnt)cnt.textContent=`0 / ${N} ditemui`;
+  hs.forEach(h=>h.onclick=()=>{const d=data[h.dataset.hot]||['',''];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">${lab} ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${d[0]}</h3><p>${d[1]}</p>`;
+    if(cnt)cnt.textContent=`${seen.size} / ${N} ditemui`+(seen.size===N?' · Lengkap!':'')})}
+
+/* === SOALAN PILIHAN TUNGGAL === */
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const a=JSON.parse(q.dataset.q).a,fb=q.parentNode.querySelector('[data-qfb]')||root.querySelector('[data-qfb]');if(fb)fb.textContent='';
+  q.querySelectorAll('.opt').forEach((o,i)=>{o.classList.remove('right','wrong');o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(i===a?'right':'wrong');beep(i===a);if(fb)fb.textContent=(i===a?'Betul. ':'Belum tepat. ')+(o.dataset.why||'')}})})}
+
+/* === KUIZ AKHIR (soalan dibaca daripada .qdata) === */
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const qd=root.querySelector('.qdata');const quiz=[...qd.children].map(li=>({q:(li.querySelector('b')||{}).textContent||'',o:[...li.querySelectorAll('i')].map(x=>x.textContent),a:+li.dataset.a,w:(li.querySelector('em')||{}).textContent||''}));const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.textContent=(ok?'Betul. ':'Jawapan: '+L[q.a]+'. ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-acc">${sc} / ${quiz.length}</span>`;O.innerHTML='';F.textContent=sc===quiz.length?'Cemerlang! Semua betul.':sc>=Math.ceil(quiz.length*.6)?'Bagus! Ulang kaji soalan yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='Ulang kuiz ↺';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+
+/* === PETA KONSEP === */
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');svg.innerHTML='';
+  const els=[...cm.querySelectorAll('.node')];els.forEach((e,i)=>e.classList.toggle('on',i===0));let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=el.dataset.p;el.classList.add('on');
+    if(p!==undefined&&els[+p]){const a=els[+p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✓'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa. Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba terangkan kepada kawan kamu.','Luar biasa! Kamu sedia untuk subtopik seterusnya.'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='');b.style.background='var(--hl)';fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN SETIAP SLAID === */
+function initSlide(s){[initReveal,initFlip,initDD,initSteps,initTimer,initWheel,initHot,initQ,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h0=parseInt(location.hash.slice(1));go(h0>0?h0-1:0);
+
+/* === UJI KEFUNGSIAN (dek 1.1c): suis keadaan → keputusan output, rekod ujian === */
+function initUji(root){const u=root.querySelector('[data-uji]');if(!u)return;const st={gelap:false,halang:false,rosak:false},log=[];
+  const tb=u.querySelector('[data-ulog]'),fb=u.querySelector('[data-ufb]');
+  const draw=()=>{u.querySelectorAll('[data-us]').forEach(b=>b.classList.toggle('on',st[b.dataset.us]));
+    const led=st.gelap,stop=st.halang&&!st.rosak,buz=stop;
+    u.querySelector('[data-led]').style.opacity=led?1:0;u.querySelector('[data-buz]').style.opacity=buz?1:0;u.querySelector('[data-wall]').style.opacity=st.halang?1:.0;
+    u.querySelector('[data-dark]').style.opacity=st.gelap?.55:0;u.querySelector('[data-car]').classList.toggle('run',!stop);
+    u.querySelector('[data-o1]').textContent=led?'MENYALA':'PADAM';u.querySelector('[data-o2]').textContent=stop?'BERHENTI':'BERGERAK';u.querySelector('[data-o3]').textContent=buz?'BERBUNYI':'SENYAP';
+    if(st.halang&&st.rosak)fb.textContent='Kereta tidak berhenti walaupun ada halangan. Rekod dengan jujur: ujian GAGAL.';else fb.textContent=''};
+  u.querySelectorAll('[data-us]').forEach(b=>b.onclick=()=>{st[b.dataset.us]=!st[b.dataset.us];beep(true);draw()});
+  const render=()=>{tb.innerHTML=log.length?log.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td><b class="${r[2]?'c-gr':'c-red'}">${r[2]?'Lulus':'Gagal'}</b></td></tr>`).join(''):'<tr><td colspan="4" class="c-mu">Belum ada rekod.</td></tr>'};
+  u.querySelector('[data-urec]').onclick=()=>{if(!st.gelap&&!st.halang){fb.textContent='Pilih sekurang-kurangnya satu keadaan ujian dahulu.';beep(false);return}
+    if(log.length>=6)log.shift();const k=[st.gelap?'Gelap':'',st.halang?'Halangan':''].filter(Boolean).join(' + ');
+    const o=[st.gelap?'LED menyala':'',st.halang?(st.rosak?'tidak berhenti':'berhenti + pembaz'):''].filter(Boolean).join(', ');
+    log.push([k,o,!(st.halang&&st.rosak)]);render();beep(!(st.halang&&st.rosak))};
+  u.querySelector('[data-uclr]').onclick=()=>{log.length=0;st.gelap=st.halang=st.rosak=false;render();draw()};
+  render();draw()}
+initUji.done=true;slides.forEach(s=>{try{initUji(s)}catch(e){console.error(e)}});
+const _initSlide=initSlide;initSlide=function(s){_initSlide(s);try{initUji(s)}catch(e){console.error(e)}};
+
+/* === ADDON: EDIT / PADAM / SIMPAN / CETAK === */
+{
+const KEY='slaid-edit:'+document.title;
+const stageEl=document.getElementById('stage'),bar=document.getElementById('bar'),ui=document.getElementById('addonUI');
+stageEl.appendChild(ui);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+/* butang tambahan dalam bar */
+const mk=(ic,title,fn)=>{const b=document.createElement('button');b.className='ctl';b.innerHTML=ic;b.title=title;b.onclick=fn;bar.insertBefore(b,document.getElementById('bFull'));return b};
+const EDITABLE='h1,h2,h3,h4,p,li,td,th,.qdata b,.qdata i,.qdata em,.chip,.pill:not([data-score]):not([data-hotcount]),.m-item,.node,.tag,.opt,.face>div,.ans,.card>div:not(:has(*))';
+let editing=false,selected=null;
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);
+  slides.forEach(s=>s.querySelectorAll(EDITABLE).forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')}));
+  if(!on&&selected){selected.classList.remove('sel-del');selected=null}}
+/* pilih elemen untuk dipadam */
+stageEl.addEventListener('click',e=>{if(!editing)return;const t=e.target.closest('.slide.active *');if(!t||t.closest('#editBar,#bar'))return;
+  const blk=t.closest('.card,.chip,.reveal,.flip,.opt,.m-item,.pill,li,p,h2,h3,.node,svg')||t;if(selected)selected.classList.remove('sel-del');selected=blk;blk.classList.add('sel-del')},true);
+/* sekat interaksi biasa semasa edit (kecuali menaip) */
+['pointerdown'].forEach(ev=>stageEl.addEventListener(ev,e=>{if(editing&&e.target.closest('.flip,.chip,[data-reveal]')&&!e.target.isContentEditable){e.stopPropagation()}},true));
+const clean=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));d.querySelectorAll('.sel-del').forEach(x=>x.classList.remove('sel-del'));return d.innerHTML};
+function save(){const wasEdit=editing;if(wasEdit)setEdit(false);
+  const data={v:1,slides:slides.map(s=>s.dataset.deleted?null:(s.dataset.editedHtml||null)),deleted:slides.map(s=>!!s.dataset.deleted)};
+  if(ls.set(data))toast('Disimpan ✓');else toast('Tidak dapat simpan dalam pelayar ini');if(wasEdit)setEdit(true)}
+/* simpan HTML yang diedit: ambil semasa edit selesai supaya keadaan interaktif tak tersimpan */
+function snapshot(){slides.forEach((s,i)=>{s.dataset.editedHtml=clean(s.innerHTML)})}
+document.querySelector('[data-ed="del"]').onclick=()=>{if(!selected){toast('Klik dahulu elemen yang hendak dipadam');return}selected.remove();selected=null;toast('Dipadam. Tekan Simpan untuk kekal')};
+document.querySelector('[data-ed="slide"]').onclick=()=>{if(slides.filter(s=>!s.dataset.deleted).length<=1)return;const s=slides[cur];s.dataset.deleted='1';s.style.display='none';toast('Slaid dipadam. Tekan Simpan untuk kekal');nextAlive(1)};
+document.querySelector('[data-ed="save"]').onclick=()=>{snapshot();save()};
+document.querySelector('[data-ed="done"]').onclick=()=>{snapshot();setEdit(false);slides.forEach(initSlide);go(cur)};
+function nextAlive(d){let i=cur;for(let k=0;k<slides.length;k++){i+=d;if(i<0||i>=slides.length)break;if(!slides[i].dataset.deleted){go(i);return}}for(let j=0;j<slides.length;j++)if(!slides[j].dataset.deleted){go(j);return}}
+/* langkau slaid dipadam semasa navigasi */
+const _go=go;window.go=go=function(i){if(slides[i]&&slides[i].dataset.deleted){const d=i>=cur?1:-1;let j=i;while(slides[j]&&slides[j].dataset.deleted)j+=d;if(!slides[j])return;i=j}_go(i)};
+mk(IK.edit,'Edit isi (E)',()=>{if(editing){snapshot();setEdit(false);slides.forEach(initSlide);go(cur)}else{slides.forEach((s,i)=>{s.innerHTML=s.dataset.editedHtml||original[i]});setEdit(true);toast('Mod Edit aktif')}});
+mk(IK.save,'Simpan',()=>{snapshot();save()});
+mk(IK.undo,'Pulih isi asal',()=>{ls.del();slides.forEach((s,i)=>{s.innerHTML=original[i];delete s.dataset.editedHtml;delete s.dataset.deleted;s.style.display='';initSlide(s)});setEdit(false);go(0);toast('Isi asal dipulihkan')});
+mk(IK.print,'Cetak (P)',()=>{document.getElementById('printPanel').classList.toggle('show')});
+/* muat suntingan tersimpan */
+const saved=ls.get();
+if(saved&&saved.slides&&saved.slides.length===slides.length){slides.forEach((s,i)=>{if(saved.deleted&&saved.deleted[i]){s.dataset.deleted='1';s.style.display='none'}else if(saved.slides[i]){s.innerHTML=saved.slides[i];s.dataset.editedHtml=saved.slides[i];initSlide(s)}});
+  const hh=parseInt(location.hash.slice(1));go(hh>0?hh-1:0);if(slides[cur].dataset.deleted)nextAlive(1);toast('Suntingan tersimpan dimuatkan')}
+/* === CETAK === */
+const secs=[...new Set(slides.map(s=>s.dataset.sec||'Umum'))],box=document.querySelector('[data-secs]');
+box.innerHTML=secs.map((s,i)=>`<label><input type="checkbox" checked data-sec-i="${i}"> ${s.replace(/</g,'&lt;')}</label>`).join('');
+document.querySelector('[data-closeprint]').onclick=()=>document.getElementById('printPanel').classList.remove('show');
+document.querySelector('[data-doprint]').onclick=()=>{const pick=new Set([...box.querySelectorAll('input:checked')].map(c=>secs[+c.dataset.secI]));const sk=document.querySelector('[data-skema]').checked;
+  const pa=document.getElementById('printArea');pa.className=sk?'with-skema':'';
+  const h1=slides[0].querySelector('h1'),title=h1?h1.innerText.replace(/\s+/g,' ').trim():document.title;
+  let html=`<div class="ph"><h1>${title.replace(/</g,'&lt;')}</h1><p>${document.title.replace(/</g,'&lt;')}${sk?' · dengan skema jawapan':''}</p><p>Nama: ______________________ &nbsp; Kelas: __________ &nbsp; Tarikh: __________</p></div>`;
+  slides.forEach((s,i)=>{if(s.dataset.deleted||!pick.has(s.dataset.sec||'Umum'))return;const c=document.createElement('div');c.innerHTML=s.dataset.editedHtml||original[i];
+    c.querySelectorAll('.reveal').forEach(r=>{const a=r.querySelector('.ans');if(a){a.classList.add('skema');r.insertAdjacentHTML('beforeend','<span class="ans-line"></span><span class="ans-line"></span>')}});
+    c.querySelectorAll('[data-qtext],[data-qopts],[data-qf],[data-qnext],[data-qnum],[data-qscore]').forEach(x=>x.remove());
+    c.querySelectorAll('.qdata li').forEach(li=>{const is=[...li.querySelectorAll('i')];is.forEach((x,k)=>x.textContent='ABCDEFG'[k]+'. '+x.textContent);const a=+li.dataset.a,ex=li.querySelector('em');const t=(is[a]?is[a].textContent:'')+(ex?' — '+ex.textContent:'');if(ex)ex.remove();li.insertAdjacentHTML('beforeend',`<em class="skema">${t.replace(/</g,'&lt;')}</em>`)});
+    c.querySelectorAll('.chip').forEach(ch=>{const b=ch.closest('[data-dd]');if(b&&ch.dataset.ans){const bin=b.querySelector(`[data-bin="${ch.dataset.ans}"] h3`);if(bin)ch.insertAdjacentHTML('beforeend',` <span class="skema">${bin.textContent.trim()}</span>`)}});
+    html+=`<div class="pslide ${s.classList.contains('divider')?'divider':''}"><div class="seclabel">${(s.dataset.sec||'').replace(/</g,'&lt;')}</div>${c.innerHTML}</div>`});
+  pa.innerHTML=html;document.getElementById('printPanel').classList.remove('show');toast('Membuka tetingkap cetak…');setTimeout(()=>{try{window.print()}catch(e){toast('Buka fail dalam Chrome untuk cetak')}},400)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable){e.stopImmediatePropagation();return}if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='e'||e.key==='E')bar.querySelector('[title^="Edit"]').click();if(e.key==='p'||e.key==='P')document.getElementById('printPanel').classList.toggle('show')},true);
+}
+
+</script>
+</body>
+</html>

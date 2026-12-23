@@ -46,7 +46,7 @@ function viewSplash() {
     <img src="${BAB.logo}" alt="Logo ${APPNAME}" width="150" height="150">
     <h1>${BAB.tajuk}</h1>
     <p class="slogan">${BAB.slogan.map(([t, c]) => `<span style="color:var(--${c})">${t}</span>`).join(' ')}</p>
-    <p class="sub">${BAB.label || 'Bab'} ${BAB.no} · Tingkatan ${BAB.ting}</p>
+    <p class="sub">${BAB.label || 'Bab'} ${BAB.no} · ${BAB.ting >= 4 ? 'Tahun' : 'Tingkatan'} ${BAB.ting}</p>
     <a class="btn pri big" href="#/nota">Jom Mula! ${IC.arrow}</a>
   </main>`;
 }
@@ -66,7 +66,7 @@ function viewNotaList() {
   const ringkas = HAS_DEK ? `<section class="ringkas"><h2 class="h2r">Slaid ringkas</h2><p class="lead" style="margin:0 0 10px">Versi ringkas untuk Pelan Mengajar dan Cetak PDF.</p>
     <div class="rgrid">${SUBS.map(s => `<a class="btn sec" href="#/nota/${s.no}/${firstN(s.no)}" style="min-height:44px"><b style="color:${subCol(s.no)}">${s.no}</b>&nbsp;${SHORT[s.no] || s.name} · ${SLIDES.filter(x => x.sub === s.no && !x.cover).length} slaid</a>`).join('')}</div></section>` : '';
   return `<div class="wrap">
-    <div class="headrow"><div><p class="eyebrow">${(BAB.label||'Bab').toUpperCase()} ${BAB.no} · TINGKATAN ${BAB.ting}</p><h1 class="h1">${BAB.tajuk}</h1><p class="lead">${typeof tmRole === 'function' && tmRole() === 'murid' ? 'Pilih subtopik untuk mula belajar.' : 'Pilih subtopik untuk mula mengajar, atau guna Pelan Mengajar untuk susun slaid, latihan dan game.'}</p></div>
+    <div class="headrow"><div><p class="eyebrow">${(BAB.label||'Bab').toUpperCase()} ${BAB.no} · ${BAB.ting >= 4 ? 'TAHUN' : 'TINGKATAN'} ${BAB.ting}</p><h1 class="h1">${BAB.tajuk}</h1><p class="lead">${typeof tmRole === 'function' && tmRole() === 'murid' ? 'Pilih subtopik untuk mula belajar.' : 'Pilih subtopik untuk mula mengajar, atau guna Pelan Mengajar untuk susun slaid, latihan dan game.'}</p></div>
     <button type="button" class="btn sec" id="printAll">${IC.print} Cetak semua nota (PDF)</button></div>
     <div class="subgrid">${cards}</div>${ringkas}</div>`;
 }
@@ -111,7 +111,7 @@ function viewSlide(sub, n) {
       <span class="chip" style="background:${col};color:var(--on)">${sub}</span><span class="nm">${so.name}</span>
       <span class="pg">${s.cover ? 'Tajuk' : `Slaid ${n} / ${s.N}`}</span>
       <button type="button" class="ib" id="printSub" aria-label="Cetak nota subtopik ini">${IC.print}</button>
-      <a class="ib" id="laporBtn" target="_blank" rel="noopener" aria-label="Lapor kesilapan" title="Lapor kesilapan" href="https://docs.google.com/forms/d/e/1FAIpQLSdgxNeB9wg-rd7DI483IefrdaoQHgAqb5-bFadoP-Ey0L5asQ/viewform?usp=pp_url&entry.1811725042=${encodeURIComponent(`T${BAB.ting} ${BAB.label || 'Bab'} ${BAB.no} ${BAB.tajuk}`)}&entry.1194010615=${encodeURIComponent(`${sub} ${so.name}, ${s.cover ? 'Tajuk' : 'Slaid ' + n}`)}">${sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 20)}</a>
+      <a class="ib" id="laporBtn" target="_blank" rel="noopener" aria-label="Lapor kesilapan" title="Lapor kesilapan" href="https://docs.google.com/forms/d/e/1FAIpQLSdgxNeB9wg-rd7DI483IefrdaoQHgAqb5-bFadoP-Ey0L5asQ/viewform?usp=pp_url&entry.1811725042=${encodeURIComponent(`${BAB.ting >= 4 ? 'Thn' : 'T'}${BAB.ting} ${BAB.label || 'Bab'} ${BAB.no} ${BAB.tajuk}`)}&entry.1194010615=${encodeURIComponent(`${sub} ${so.name}, ${s.cover ? 'Tajuk' : 'Slaid ' + n}`)}">${sv('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 20)}</a>
     </div>
     <div class="ajp-main nink" id="ajpMain"><div class="stage" id="stage" style="--c:${themed(so.col, slPal())}">${slideHTML(s, slPal())}</div><canvas id="ink" class="ink${AJ.tool ? ' on' : ''}" aria-hidden="true"></canvas>${penTools(true)}</div>
     <div class="slfoot" style="--c:${col}">

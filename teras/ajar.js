@@ -802,7 +802,7 @@ function rphHTML(pl) {
   const lk = items.flatMap(i => i.t !== 'cikgu' ? [] : i.tpl === 'pautan' ? [i.link] : i.tpl === 'bebas' ? (i.els || []).filter(e => e.k === 'l').map(e => e.url) : []).filter(u => ajUrl(u));
   const vid = lk.some(u => ajYt(u)), web = lk.some(u => !ajYt(u));
   const bbm = `TerokaRBT${parts.length ? ' (' + esc(parts.join(', ')) + ')' : ''}${vid ? ', video YouTube' : ''}${web ? ', laman web' : ''}, LCD / telefon pintar`;
-  const rows = [['Mata pelajaran', BAB.subjek || 'Reka Bentuk dan Teknologi'], ['Tingkatan / Kelas', `Tingkatan ${BAB.ting} · ${rphLine}`], ['Tarikh / Masa', `${rphLine} · ${rphLine}`], ['Bilangan murid', rphLine],
+  const rows = [['Mata pelajaran', BAB.subjek || 'Reka Bentuk dan Teknologi'], [BAB.ting >= 4 ? 'Tahun / Kelas' : 'Tingkatan / Kelas', `${BAB.ting >= 4 ? 'Tahun' : 'Tingkatan'} ${BAB.ting} · ${rphLine}`], ['Tarikh / Masa', `${rphLine} · ${rphLine}`], ['Bilangan murid', rphLine],
     ['Bab / Tajuk', `${BAB.label || 'Bab'} ${BAB.no} · ${esc(BAB.tajuk)}`], ['Standard Kandungan', sk], ['Objektif', obj], ['Aktiviti', akt], ['BBM', bbm],
     ['Refleksi', `${rphLine} / ${rphLine} murid mencapai objektif.<br>Catatan: ${rphLine}${rphLine}`]];
   return `<table class="rphtab"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>`;

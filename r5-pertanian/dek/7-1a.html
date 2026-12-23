@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT T5 Bab 7 · 7.1a Pertanian Bandar dan Sistem Takungan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bgout);overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;color:inherit}
+svg{overflow:visible}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden;background-image:var(--pattern);background-size:var(--patsize,80px 80px)}
+.slide{position:absolute;inset:0;padding:84px 120px 150px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;transform:translateY(26px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .55s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{display:inline-flex;align-items:center;gap:12px;font:700 27px var(--body);letter-spacing:.07em;text-transform:uppercase;background:var(--ink);color:var(--tagc);padding:8px 22px;border-radius:var(--tagr,8px);margin-bottom:22px}
+.tag:before{content:"";width:16px;height:16px;border-radius:var(--dotr,50%);background:var(--acc)}
+h1{font:var(--h1w,700) 104px/1.03 var(--head);letter-spacing:-.02em}
+h2{font:var(--h2w,700) 70px/1.06 var(--head);letter-spacing:-.012em;margin-bottom:34px;max-width:1650px}
+h3{font:var(--h2w,700) 42px/1.15 var(--head)}
+p,li{font-size:36px;line-height:1.4}
+.big{font-size:46px}.small{font-size:31px}
+.hl{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 6px}
+.c-acc{color:var(--accd)}.c-acc2{color:var(--acc2d)}.c-red{color:var(--red)}.c-gr{color:var(--green)}.c-mu{color:var(--ink2)}
+.ruj{position:absolute;right:120px;bottom:112px;font:600 22px var(--body);color:var(--ink2);opacity:.85;letter-spacing:.02em}
+.divider .ruj{color:var(--divmu)}
+
+/* === KOMPONEN ASAS === */
+.card{background:var(--card);border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:34px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:26px}
+.btn{font:700 32px var(--body);border:4px solid var(--ink);background:var(--hl);color:var(--ink);border-radius:999px;padding:14px 38px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:var(--card)}.btn.dark{background:var(--ink);color:var(--card)}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 29px var(--body);padding:10px 26px;border-radius:999px;border:3px solid var(--ink);background:var(--card)}
+.ico{width:1em;height:1em;vertical-align:-.12em;flex:none}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:26px 34px;background:var(--card);cursor:pointer;min-height:112px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 32px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(-45deg,var(--card),var(--card) 18px,var(--paper2) 18px,var(--paper2) 36px);text-align:center;padding:0 20px}
+.reveal .cover:before{content:"";width:26px;height:26px;border-radius:50%;border:4px solid var(--ink2);flex:none;background:radial-gradient(var(--ink2) 30%,transparent 34%)}
+.reveal.open{border-style:solid;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:26px 34px}
+.flip .back{transform:rotateY(180deg);background:var(--card)}
+.flip .hint{position:absolute;right:24px;bottom:14px;font-size:22px;opacity:.75}
+.flip .face p{font-size:32px}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:18px;min-height:96px}
+.chip{font:700 30px/1.25 var(--body);background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:14px 22px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:560px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.chip.ok{background:var(--okbg);border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:20px;min-height:300px;display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:12px;transition:background .2s;background:var(--card)}
+.bin h3{width:100%;font-size:36px}
+.bin .chip{padding:10px 16px;font-size:27px}
+.bin.over{background:var(--overbg)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--acc);border:5px solid var(--card);box-shadow:0 0 0 4px var(--ink);font:800 32px var(--head);color:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--ink2);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 var(--pulse)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 24px transparent}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 transparent}}
+.hotdata{display:none}
+
+/* === PILIHAN JAWAPAN === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.opt{font:600 32px/1.3 var(--body);text-align:left;background:var(--card);border:4px solid var(--ink);border-radius:20px;padding:18px 26px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:center;font-size:28px}
+.opt.right{background:var(--okbg);border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:var(--badbg);border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 32px var(--body);min-height:48px;margin-top:20px}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:16px;padding:0 40px;z-index:50}
+#bar .ctl{width:66px;height:66px;border-radius:50%;border:3px solid var(--ink);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink)}
+#bar .ctl svg{width:32px;height:32px}
+#bar .ctl.main{width:82px;height:82px;background:var(--ink);color:var(--card)}
+#bar .ctl.off{opacity:.5}
+#prog{flex:1;height:14px;background:var(--progbg);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--body);min-width:110px;text-align:center}
+.secLabel{font:700 25px var(--body);color:var(--ink2);min-width:300px}
+body.ondark #count,body.ondark #secLabel{color:var(--divmu)}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:var(--card);border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:26px}
+#menu button{display:block;width:100%;text-align:left;font:600 27px var(--body);border:none;background:none;padding:11px 16px;border-radius:14px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:30px 36px;background:var(--notebg)}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:27px;line-height:1.45}
+#notes li{font-size:27px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA & RODA === */
+.timer{font:800 160px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+#wheelWrap{position:relative;width:430px;height:430px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--ink)}
+#wheel{width:430px;height:430px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none;background:var(--card);color:var(--ink)}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:660px}
+.node{position:absolute;padding:18px 26px;border:4px solid var(--ink);border-radius:22px;background:var(--card);font:700 30px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.root{background:var(--ink);color:var(--card)}
+.node.on{opacity:1;transform:none}
+
+/* === PEMBAHAGI === */
+.divider{background:var(--divbg);color:#fff}
+.divider .num{font:var(--h1w,700) 340px/.8 var(--head);color:var(--acc)}
+.divider h2{color:#fff;font-size:96px}
+.divider p{color:var(--divmu)}
+.divider .tag{background:var(--acc);color:var(--ink)}
+.divider .tag:before{background:var(--ink)}
+.divider .wm{position:absolute;right:50px;bottom:150px;width:420px;height:420px;opacity:.13}
+
+/* === BLOK (gambar rajah blok) === */
+.blk{display:block;text-align:center;font:700 30px/1.2 var(--body);border:4px solid var(--ink);border-radius:16px;padding:16px 18px;background:var(--card);box-shadow:0 5px 0 var(--ink)}
+.blk.i{background:var(--cin)}.blk.p{background:var(--cpr)}.blk.o{background:var(--cout)}
+.ipo{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;align-items:center;gap:10px}
+.ipo .hd{font:700 30px var(--body);text-align:center;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.ipo .ar{height:6px;background:var(--ink);position:relative}
+.ipo .ar:after{content:"";position:absolute;right:-6px;top:-11px;border:14px solid transparent;border-left:20px solid var(--ink);border-right:0}
+.colstack{display:flex;flex-direction:column;gap:16px}
+
+/* === JADUAL === */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:4px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.tbl th{background:var(--ink);color:var(--card);font:700 28px var(--body);text-align:left;padding:14px 18px}
+.tbl td{font-size:28px;line-height:1.35;padding:12px 18px;border-top:2px solid var(--paper2);vertical-align:top}
+.tbl td.rv{cursor:pointer}
+.tbl td.rv>span{opacity:0;transition:opacity .3s}
+.tbl td.rv.open>span{opacity:1}
+.tbl td.rv:not(.open){background:repeating-linear-gradient(-45deg,var(--card),var(--card) 14px,var(--paper2) 14px,var(--paper2) 28px)}
+
+/* === ANGKA BERNOMBOR === */
+.nlist{display:flex;flex-direction:column;gap:16px}
+.nlist .card{display:flex;gap:22px;align-items:flex-start;padding:20px 28px}
+.nlist .n{flex:none;width:58px;height:58px;border-radius:14px;background:var(--acc);color:var(--ink);font:800 32px var(--head);display:flex;align-items:center;justify-content:center;border:3px solid var(--ink)}
+.tprow{display:flex;gap:16px;flex-wrap:wrap}.tprow span{flex:1 1 30%;font-size:26px;padding:10px 14px;border-radius:16px;background:var(--paper2)}
+.tprow b{color:var(--accd)}
+.col>.tag{align-self:flex-start}
+body.ondark #bar .ctl.main{background:var(--acc);color:var(--ink)}
+.ipo.sm{grid-template-columns:1fr 36px 1fr 36px 1fr;gap:6px}.ipo.sm .blk{font-size:24px;padding:12px 8px}.ipo.sm .hd{font-size:22px}
+.stepfix{position:absolute;right:120px;bottom:150px}
+.node{color:var(--ink)}.node.root{color:var(--card)}
+/* === ADDON: skrin === */
+.print-only,.skema{display:none!important}
+#toast{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 30px var(--body);padding:14px 30px;border-radius:999px;z-index:120;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#editBar{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:none;gap:14px;z-index:110;background:var(--card);border:4px solid var(--ink);border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);align-items:center}
+body.editing #editBar{display:flex}
+#editBar button{font:700 26px var(--body);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;background:var(--card);color:var(--ink)}
+#editBar button.pri{background:var(--hl)}
+#editBar span{font:700 24px var(--body);color:var(--ink2)}
+body.editing [contenteditable=true]{outline:3px dashed rgba(47,111,222,.55);outline-offset:4px;cursor:text}
+body.editing [contenteditable=true]:focus{outline:4px solid var(--acc);background:rgba(47,111,222,.06)}
+body.editing .sel-del{outline:5px solid var(--red)!important;background:rgba(214,40,57,.08)!important}
+body.editing .reveal .ans{opacity:1}body.editing .reveal .cover{display:none}
+body.editing .flip .inner{transform:none!important}
+body.editing .flip .face{position:relative;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;height:auto;margin-bottom:10px}
+body.editing .flip{overflow:auto}
+#printPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:900px;overflow:auto;padding:36px 42px;z-index:130}
+#printPanel label{display:flex;align-items:center;gap:16px;font:600 30px var(--body);padding:8px 0;cursor:pointer}
+#printPanel input[type=checkbox]{width:34px;height:34px;accent-color:var(--acc)}
+#printArea{display:none}
+.qdata{display:none}
+body.editing .slide .qdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:var(--notebg);border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .qdata li{font-size:24px;margin-bottom:12px}body.editing .qdata b,body.editing .qdata i,body.editing .qdata em{display:block}
+body.editing .qdata:before{content:"Soalan kuiz (edit di sini; data-a = nombor jawapan betul, 0 = A)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+/* === ADDON: cetak === */
+@media print{
+  #printArea .qdata{display:block!important;padding-left:6mm}#printArea .qdata li{margin-bottom:3mm}#printArea .qdata b{display:block}#printArea .qdata i{display:block;font-style:normal;margin-left:4mm}#printArea .qdata em{display:none}#printArea.with-skema .qdata em.skema{display:block!important}
+  @page{size:A4;margin:14mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #viewport{display:none!important}
+  #printArea{display:block!important;font-family:var(--body);color:#000}
+  #printArea .ph{border-bottom:3px solid #000;margin-bottom:10mm;padding-bottom:4mm}
+  #printArea .ph h1{font:800 22pt/1.1 var(--head)}#printArea .ph p{font-size:11pt}
+  #printArea .pslide{break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px dashed #999}
+  #printArea .pslide *:not(svg *){position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;animation:none!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;height:auto!important;width:auto!important}
+  #printArea .seclabel{font:700 9pt var(--body);text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #printArea h1,#printArea .divider .num{font:800 20pt/1.15 var(--head)!important;color:#000!important}
+  #printArea h2{font:800 16pt/1.2 var(--head)!important;margin:2mm 0 3mm!important;color:#000!important}
+  #printArea h3{font:800 12.5pt/1.25 var(--head)!important;color:#000!important}
+  #printArea p,#printArea li,#printArea .chip,#printArea .pill,#printArea .opt,#printArea .m-item,#printArea .node,#printArea td,#printArea th,#printArea div{font-size:11pt!important;line-height:1.4!important}
+  #printArea .tag{font-size:8pt!important;padding:1mm 3mm!important;margin-bottom:2mm!important}
+  #printArea .card,#printArea .reveal,#printArea .flip .face,#printArea .bin,#printArea .chip,#printArea .opt,#printArea .m-item{border:1px solid #444!important;border-radius:3mm!important;padding:2.5mm 4mm!important;margin:1.5mm 0!important;background:#fff!important;color:#000!important}
+  #printArea .row,#printArea .opts,#printArea .chips,#printArea .match{display:flex!important;flex-wrap:wrap!important;gap:3mm!important}
+  #printArea .row>*,#printArea .opts>*{flex:1 1 45%!important}
+  #printArea svg{max-height:70mm!important;width:auto!important;max-width:100%!important}
+  #printArea .flip .inner{display:block!important}
+  #printArea .flip .back{border-style:dashed!important}
+  #printArea .flip .face{color:#000!important}#printArea .flip .face *{color:#000!important}
+  #printArea .reveal .cover,#printArea button,#printArea input,#printArea textarea,#printArea canvas,#printArea .hot,#printArea .timer,#printArea .ba .handle,#printArea .nota,#printArea .stopno,#printArea .hint,#printArea [data-noprint]{display:none!important}
+  #printArea .ans-line{display:block!important;border-bottom:1px solid #000;height:9mm;margin:1mm 0}
+  #printArea .print-only{display:block!important}
+  #printArea.with-skema .skema{display:block!important;border:1.5px solid #0a7;background:#effaf4!important;padding:2mm 4mm!important;margin-top:2mm!important;border-radius:2mm}
+  #printArea.with-skema .skema::before{content:"Skema: ";font-weight:800}
+}
+@media print{#wheelWrap:after,.wheelWrap:after{display:none!important}}
+
+@media print{#printArea .ruj{display:block!important;font-size:8pt!important;color:#555!important}#printArea .tbl td.rv>span{opacity:1!important;visibility:hidden}#printArea.with-skema .tbl td.rv>span{visibility:visible}#printArea .tbl td.rv{background:none!important}#printArea .tbl{border:1px solid #444!important}#printArea .tbl th{background:#eee!important;color:#000!important}#printArea .blk{border:1px solid #444!important;box-shadow:none!important;background:#fff!important}#printArea .ipo{display:grid!important}}
+body.editing .slide .hotdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:var(--notebg);border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .hotdata li{font-size:26px}body.editing .hotdata b,body.editing .hotdata span{display:block}
+body.editing .tbl td.rv>span{opacity:1}
+@media print{#printArea .hotdata{display:block!important;padding-left:6mm}#printArea .hotdata b{display:block}#printArea #wheelWrap:after,#printArea .wm,#printArea .tag:before{display:none!important}}
+:root{--red:#C2410C;--green:#15803D;--okbg:#DCFCE7;--badbg:#FEE2E2;--card:#FFFFFF;--body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;--r:24px;--bgout:#10240E;--paper:#F1F8EC;--paper2:#D9ECCB;--ink:#1F3A1A;--ink2:#4D6B45;--acc:#84CC16;--accd:#3F7A12;--acc2:#F97316;--acc2d:#C2410C;--hl:#FDE68A;--tagc:#D9F99D;--shadow:0 8px 0 rgba(31,58,26,.16);--overbg:rgba(132,204,22,.18);--pulse:rgba(132,204,22,.6);--progbg:rgba(31,58,26,.12);--notebg:#FFFBEB;--divbg:#1F3A1A;--divmu:#BEF264;--cin:#ECFCCB;--cpr:#FEF3C7;--cout:#DCFCE7;--h1w:800;--h2w:700;--pattern:radial-gradient(circle at 10px 10px,rgba(63,122,18,.10) 3px,transparent 3.5px);--patsize:46px 46px;--head:'Baloo 2','Segoe UI',sans-serif}
+p,li{font-size:38px}.small{font-size:33px}.big{font-size:48px}h2{font-size:66px}.tbl td{font-size:32px}.tbl th{font-size:30px}.chip{font-size:31px}.bin .chip{font-size:29px}.opt{font-size:33px}.flip .face p{font-size:34px}.reveal .cover{font-size:32px}.node{font-size:31px}.blk{font-size:31px}.fsvg text{font-family:inherit}.icard{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:22px 20px}.tbl.cpt td{font-size:28px;padding:9px 18px}.icard svg{width:200px;height:150px}.icard h3{font-size:36px}.icard p{font-size:31px}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section class="slide" data-sec="Pengenalan">
+<div class="row" style="height:100%;align-items:center"><div class="col" style="flex:1.2"><span class="tag in">RBT · Tahun 5 · Bab 7 Teknologi Pertanian</span><h1 class="in">Pertanian Bandar<br>dan <span class="c-acc">Sistem Takungan</span></h1><div class="card in" style="margin-top:10px;padding:24px 34px"><p class="small" style="font-weight:700;margin-bottom:6px">Pada akhir pelajaran, saya boleh:</p><p class="small">1. menerangkan maksud pertanian bandar<br>2. menyatakan kebaikan pertanian bandar<br>3. menjelaskan sistem penanaman secara takungan</p></div></div><div class="in" style="flex:.8;display:flex;justify-content:center"><svg viewBox="0 0 640 450" style="width:560px;height:400px;" role="img" aria-label="Bekas pengairan kendiri"><path d="M120 60 L100 430 H420 L400 60 Z" fill="#E0F2FE" stroke="#1F3A1A" stroke-width="5"/><rect x="104" y="320" width="312" height="108" fill="#60A5FA" opacity=".55"/><path d="M140 250 H380 L330 330 H190 Z" fill="#D6D3D1" stroke="#1F3A1A" stroke-width="4"/><rect x="225" y="300" width="70" height="120" fill="#B45309" stroke="#1F3A1A" stroke-width="4"/><circle cx="238" cy="320" r="8" fill="#92400E"/><circle cx="260" cy="320" r="8" fill="#92400E"/><circle cx="282" cy="320" r="8" fill="#92400E"/><circle cx="238" cy="342" r="8" fill="#92400E"/><circle cx="260" cy="342" r="8" fill="#92400E"/><circle cx="282" cy="342" r="8" fill="#92400E"/><circle cx="238" cy="364" r="8" fill="#92400E"/><circle cx="260" cy="364" r="8" fill="#92400E"/><circle cx="282" cy="364" r="8" fill="#92400E"/><circle cx="238" cy="386" r="8" fill="#92400E"/><circle cx="260" cy="386" r="8" fill="#92400E"/><circle cx="282" cy="386" r="8" fill="#92400E"/><path d="M118 90 H402 V250 H138 Z" fill="#78350F" opacity=".85"/><g transform="translate(180,92) scale(0.9)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(260,92) scale(0.9)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(340,92) scale(0.9)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><rect x="350" y="30" width="26" height="300" fill="#fff" stroke="#1F3A1A" stroke-width="4"/><rect x="70" y="40" width="12" height="300" fill="#FDE68A" stroke="#1F3A1A" stroke-width="3"/><circle cx="76" cy="330" r="12" fill="#FDE68A" stroke="#1F3A1A" stroke-width="3"/><circle cx="112" cy="315" r="8" fill="#1F3A1A"/></svg></div></div>
+<p class="ruj">DSKP SP 7.1.1–7.1.2 · Buku teks ms 64–65</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Subtopik ini meliputi SP 7.1.1 dan 7.1.2. Buku teks menamakan unit ini "Unit 4"; dalam DSKP ia Bab 7.<br>Nota guru ms 65: minta murid namakan tanaman di kawasan rumah mereka.<br><b>SP 7.1.1–7.1.2</b> · Buku teks ms 64–65.</div></aside>
+</section>
+<section class="slide" data-sec="Pengenalan">
+<span class="tag in">Jom fikir!</span><h2 class="in">Rumah kita kecil. Boleh bercucuk tanam?</h2><div class="row" style="align-items:stretch"><div class="card in" style="flex:.8;display:flex;align-items:center;justify-content:center"><svg width="460" height="345" viewBox="0 0 200 150" style="" role="img" aria-label="Susunan tanaman"><rect x="20" y="10" width="160" height="130" fill="#E7E5E4" stroke="#1F3A1A" stroke-width="4"/><rect x="40" y="36" width="120" height="12" fill="#A16207" stroke="#1F3A1A" stroke-width="3"/><path d="M55.0 18 H85.0 L75.0 36 H65.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><path d="M115.0 18 H145.0 L135.0 36 H125.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(70,20) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(130,20) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><rect x="40" y="76" width="120" height="12" fill="#A16207" stroke="#1F3A1A" stroke-width="3"/><path d="M55.0 58 H85.0 L75.0 76 H65.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><path d="M115.0 58 H145.0 L135.0 76 H125.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(70,60) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(130,60) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><rect x="40" y="116" width="120" height="12" fill="#A16207" stroke="#1F3A1A" stroke-width="3"/><path d="M55.0 98 H85.0 L75.0 116 H65.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><path d="M115.0 98 H145.0 L135.0 116 H125.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(70,100) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(130,100) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g></svg></div><div class="col in" style="flex:1.2"><div class="reveal" data-reveal><div class="cover">Klik: Ayah Alia tanam apa?</div><div class="ans"><p>Sayur dan herba di <b>sudut tanaman</b> untuk menghias rumah.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Pokok ditanam dalam apa?</div><div class="ans"><p>Dalam <b>bekas</b>, guna <b>sistem takungan</b>.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Apa kelebihan sistem takungan?</div><div class="ans"><p>Tidak perlu siram setiap hari. Boleh bercucuk tanam walaupun kawasan <b>terhad</b>.</p></div></div></div></div>
+<p class="ruj">DSKP SP 7.1.1 · Buku teks ms 64–65</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Dialog Alia dan rakan (ms 64–65). Nota guru: bincang faedah membina landskap di kawasan rumah atau kejiranan.<br><b>SP 7.1.1</b> · Buku teks ms 64–65.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 7.1.1">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5"><path d="M50 95 V40"/><path d="M50 60 C20 50 15 20 45 22 C50 35 50 48 50 60Z"/><path d="M50 45 C80 30 88 5 58 6 C52 20 50 32 50 45Z"/></g></svg><div class="row" style="height:100%;align-items:center;gap:80px"><div class="num in">A</div><div class="col"><span class="tag in">Bahagian A</span><h2 class="in">Pertanian Bandar</h2><p class="in">SP 7.1.1 Menerangkan maksud pertanian bandar</p></div></div>
+<p class="ruj">DSKP SP 7.1.1 · Buku teks ms 66</p>
+<aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian A.<br><b>SP 7.1.1</b> · Buku teks ms 66–68.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.1">
+<span class="tag in">SP 7.1.1 · Maksud</span><h2 class="in" style="margin-bottom:24px">Apakah pertanian bandar?</h2><div class="card in" style="border-color:var(--accd);border-width:6px;margin-bottom:26px"><p class="big">Aktiviti <b>bercucuk tanam</b> untuk menghasilkan <span class="hl">tanaman makanan</span> di sekitar rumah yang mempunyai <b>ruang terhad</b>.</p></div><p class="in" style="margin-bottom:14px">Contoh kediaman yang ruangnya terhad:</p><div class="in" style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px"><div class="card icard"><svg viewBox="0 0 200 150" style="" role="img" aria-label="Kediaman"><rect x="50" y="20" width="100" height="120" fill="#FDE68A" stroke="#1F3A1A" stroke-width="4"/><rect x="62" y="32" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="90" y="32" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="118" y="32" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="62" y="58" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="90" y="58" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="118" y="58" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="62" y="84" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="90" y="84" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="118" y="84" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="62" y="110" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="90" y="110" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="118" y="110" width="18" height="16" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><path d="M129.0 118 H151.0 L141.0 134 H139.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(140,118) scale(0.4)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g></svg><h3>Rumah pangsa</h3></div><div class="card icard"><svg viewBox="0 0 200 150" style="" role="img" aria-label="Kediaman"><rect x="70" y="6" width="60" height="134" fill="#BAE6FD" stroke="#1F3A1A" stroke-width="4"/><rect x="80" y="16" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="104" y="16" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="80" y="36" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="104" y="36" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="80" y="56" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="104" y="56" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="80" y="76" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="104" y="76" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="80" y="96" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="104" y="96" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="80" y="116" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><rect x="104" y="116" width="16" height="12" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><path d="M130 60 h22 v8 h-22" fill="none" stroke="#1F3A1A" stroke-width="3"/><g transform="translate(142,60) scale(0.35)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g></svg><h3>Kondominium</h3></div><div class="card icard"><svg viewBox="0 0 200 150" style="" role="img" aria-label="Kediaman"><path d="M20 70 L47 40 L75 70 V140 H20 Z" fill="#FECACA" stroke="#1F3A1A" stroke-width="4"/><rect x="38" y="105" width="18" height="35" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><path d="M75 70 L102 40 L130 70 V140 H75 Z" fill="#FECACA" stroke="#1F3A1A" stroke-width="4"/><rect x="93" y="105" width="18" height="35" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><path d="M130 70 L157 40 L185 70 V140 H130 Z" fill="#FECACA" stroke="#1F3A1A" stroke-width="4"/><rect x="148" y="105" width="18" height="35" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><path d="M21.0 124 H39.0 L29.0 140 H31.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(30,124) scale(0.35)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g></svg><h3>Rumah teres</h3></div><div class="card icard"><svg viewBox="0 0 200 150" style="" role="img" aria-label="Kediaman"><rect x="10" y="120" width="180" height="20" fill="#86EFAC" stroke="#1F3A1A" stroke-width="3"/><path d="M60 70 L100 36 L140 70 V122 H60 Z" fill="#FDE68A" stroke="#1F3A1A" stroke-width="4"/><rect x="88" y="92" width="22" height="30" fill="#fff" stroke="#1F3A1A" stroke-width="2"/><g transform="translate(30,122) scale(0.45)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(170,122) scale(0.45)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g></svg><h3>Kawasan tanah lot</h3></div></div>
+<p class="ruj">DSKP SP 7.1.1 · Buku teks ms 66</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Definisi buku teks ms 66. Catatan DSKP: pertanian bandar berkaitan <b>ruang yang ada</b> dan <b>bahan atau alatan</b> yang digunakan.<br>Soalan buku teks: "Adakah pertanian bandar mampu memperoleh hasil seperti pertanian di luar bandar?"<br><b>SP 7.1.1</b> · Buku teks ms 66.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.1">
+<span class="tag in">SP 7.1.1 · Kaedah penanaman</span><h2 class="in" style="margin-bottom:22px">Konvensional atau teknologi moden?</h2><div class="row in" style="gap:30px;align-items:stretch"><div class="card" style="flex:1"><h3 class="c-acc2" style="margin-bottom:10px">Secara konvensional</h3><p>Contoh: menanam <b>di atas batas</b>.</p></div><div class="card" style="flex:1"><h3 class="c-acc" style="margin-bottom:10px">Secara teknologi moden</h3><p>Contoh: <b>hidroponik</b> dan <b>fertigasi</b>.</p></div></div><p class="in" style="margin:26px 0 14px">Cara menyusun tanaman supaya <b>jimat ruang</b>:</p><div class="in" style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px"><div class="card icard"><svg viewBox="0 0 200 150" style="" role="img" aria-label="Susunan tanaman"><rect x="20" y="10" width="160" height="130" fill="#E7E5E4" stroke="#1F3A1A" stroke-width="4"/><rect x="40" y="36" width="120" height="12" fill="#A16207" stroke="#1F3A1A" stroke-width="3"/><path d="M55.0 18 H85.0 L75.0 36 H65.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><path d="M115.0 18 H145.0 L135.0 36 H125.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(70,20) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(130,20) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><rect x="40" y="76" width="120" height="12" fill="#A16207" stroke="#1F3A1A" stroke-width="3"/><path d="M55.0 58 H85.0 L75.0 76 H65.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><path d="M115.0 58 H145.0 L135.0 76 H125.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(70,60) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(130,60) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><rect x="40" y="116" width="120" height="12" fill="#A16207" stroke="#1F3A1A" stroke-width="3"/><path d="M55.0 98 H85.0 L75.0 116 H65.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><path d="M115.0 98 H145.0 L135.0 116 H125.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(70,100) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(130,100) scale(0.3)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g></svg><h3>Bertingkat pada dinding</h3></div><div class="card icard"><svg viewBox="0 0 200 150" style="" role="img" aria-label="Susunan tanaman"><rect x="0" y="120" width="200" height="30" fill="#86EFAC"/><path d="M25.0 90 H75.0 L65.0 124 H35.0 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(50,92) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><path d="M100.0 96 H140.0 L130.0 124 H110.0 Z" fill="#FB923C" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(120,98) scale(0.55)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><path d="M155.0 100 H185.0 L175.0 122 H165.0 Z" fill="#EA580C" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(170,102) scale(0.45)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g></svg><h3>Tanaman berpasu di halaman</h3></div><div class="card icard"><svg viewBox="0 0 200 150" style="" role="img" aria-label="Susunan tanaman"><rect x="88" y="10" width="24" height="135" fill="#A16207" stroke="#1F3A1A" stroke-width="3"/><path d="M52.0 22 H88.0 L78.0 42 H62.0 Z" fill="#22C55E" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(70,24) scale(0.28)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><path d="M112.0 52 H148.0 L138.0 72 H122.0 Z" fill="#22C55E" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(130,54) scale(0.28)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><path d="M52.0 82 H88.0 L78.0 102 H62.0 Z" fill="#22C55E" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(70,84) scale(0.28)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><path d="M112.0 112 H148.0 L138.0 132 H122.0 Z" fill="#22C55E" stroke="#1F3A1A" stroke-width="4"/><g transform="translate(130,114) scale(0.28)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g></svg><h3>Susunan menegak</h3></div></div>
+<p class="ruj">DSKP SP 7.1.1 · Buku teks ms 66–67</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Buku teks ms 66–67. Contoh kaedah (hidroponik, fertigasi, di atas batas) daripada nota guru ms 66. Susunan pokok yang kreatif menjadikan kawasan cantik dan menarik.<br>Nota guru ms 67: bincang kos menanam pada ruang yang berbeza.<br><b>SP 7.1.1</b> · Buku teks ms 66–67.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.1">
+<span class="tag in">SP 7.1.1 · Kad imbas</span><h2 class="in" style="margin-bottom:22px">Kebaikan pertanian bandar</h2><div class="in" style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:330px;gap:20px"><div class="flip"><div class="inner"><div class="face" style="background:var(--accd);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Makanan sendiri</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Menghasilkan <b>sumber makanan</b> sendiri.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--ink);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Alam sekitar</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Guna <b>bahan guna semula</b> sebagai bekas tanaman.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--acc2);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Baja kompos</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Jadikan <b>sisa buangan dapur</b> sebagai baja kompos.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--hl);color:var(--ink);align-items:center;text-align:center"><h3 style="font-size:52px;color:var(--ink)">Pendapatan</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p><b>Pendapatan sampingan</b> jika hasil tanaman dijual.</p></div></div></div></div><div class="card in" style="margin-top:22px;padding:18px 28px"><p class="small"><b>Tahukah kamu?</b> Baja kompos ialah hasil pereputan sisa makanan, sisa tanaman dan najis ternakan.</p></div>
+<p class="ruj">DSKP SP 7.1.1 · Buku teks ms 68</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Buku teks ms 68. Klik setiap kad. Tanya: "Kebaikan mana yang paling penting untuk keluarga kamu?"<br><b>SP 7.1.1</b> · Buku teks ms 68.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.1">
+<span class="tag in">Aktiviti · Seret dan lepas</span><h2 class="in" style="margin-bottom:22px">Kebaikan pertanian bandar atau bukan?</h2><div class="dd in" data-dd><div class="chips" style="margin-bottom:22px;"><div class="chip" data-ans="y">Menghasilkan sumber makanan sendiri</div><div class="chip" data-ans="y">Guna bahan guna semula sebagai bekas</div><div class="chip" data-ans="y">Sisa dapur jadi baja kompos</div><div class="chip" data-ans="y">Pendapatan sampingan</div><div class="chip" data-ans="n">Perlu tanah yang sangat luas</div><div class="chip" data-ans="n">Hanya boleh dibuat di luar bandar</div></div><div class="row" style="gap:24px;"><div class="bin" data-bin="y" style="border-color:var(--accd);min-height:320px"><h3 style="color:var(--accd)">Kebaikan pertanian bandar</h3></div><div class="bin" data-bin="n" style="border-color:var(--red);min-height:320px"><h3 style="color:var(--red)">Bukan</h3></div></div></div><div class="row" style="position:absolute;right:120px;top:96px;gap:20px;align-items:center"><span class="pill" data-score>0 betul</span><button class="btn ghost" data-reset>Cuba lagi ↺</button></div>
+<p class="ruj">DSKP SP 7.1.1 · Buku teks ms 66, 68</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Empat kebaikan daripada buku teks ms 68. Dua pernyataan "Bukan" ialah <b>contoh guru</b> yang bercanggah dengan maksud pertanian bandar (ruang terhad, di sekitar rumah).<br><b>SP 7.1.1</b> · Buku teks ms 66, 68.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 7.1.2">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5"><path d="M20 40 H80 L72 92 H28 Z"/><path d="M50 40 V15 M50 25 C35 15 30 5 45 5 M50 22 C65 12 70 2 56 2"/></g></svg><div class="row" style="height:100%;align-items:center;gap:80px"><div class="num in">B</div><div class="col"><span class="tag in">Bahagian B</span><h2 class="in">Sistem Penanaman Secara Takungan</h2><p class="in">SP 7.1.2 Menjelaskan sistem penanaman secara takungan dalam pertanian bandar</p></div></div>
+<p class="ruj">DSKP SP 7.1.2 · Buku teks ms 69</p>
+<aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian B.<br><b>SP 7.1.2</b> · Buku teks ms 69–71.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.2">
+<span class="tag in">SP 7.1.2 · Kad imbas</span><h2 class="in" style="margin-bottom:22px">Jenis sistem takungan</h2><div class="card in" style="margin-bottom:22px;padding:20px 30px"><p><b>Penanaman secara takungan</b>: menanam dalam bekas atau takungan yang direka khas untuk membekalkan <span class="hl">air dan nutrien secara terkawal</span>.</p></div><div class="in" style="display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:330px;gap:26px"><div class="flip"><div class="inner"><div class="face" style="background:var(--accd);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Hidroponik</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Kultur air. <b>Tidak guna tanah.</b> Air ialah medium penanaman.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--acc2);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Akuaponik</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Gabungkan <b>ternakan ikan</b> dengan <b>tanaman sayuran</b>.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--ink);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Bekas pengairan kendiri</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Ada <b>tiga ruang</b>: takung air, ruang partikel kapilari dan ruang penanaman.</p></div></div></div></div>
+<p class="ruj">DSKP SP 7.1.2 · Buku teks ms 69–70</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Buku teks ms 69–70. Sistem takungan ialah hasil inovasi yang diubah suai dengan teknologi, persekitaran dan keperluan semasa, dan boleh dijalankan di kawasan terhad.<br>Nota guru ms 69: kaitkan dengan penjimatan air, ruang dan masa.<br><b>SP 7.1.2</b> · Buku teks ms 69–70.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.2">
+<span class="tag in">SP 7.1.2 · Klik titik</span><h2 class="in" style="margin-bottom:16px">Bekas pengairan kendiri</h2><div class="row" style="gap:36px;align-items:flex-start"><div class="card in" style="position:relative;width:800px;height:580px;padding:20px"><div style="position:relative;width:760px;height:540px"><svg viewBox="0 0 640 450" style="width:760px;height:534px;" role="img" aria-label="Bekas pengairan kendiri"><path d="M120 60 L100 430 H420 L400 60 Z" fill="#E0F2FE" stroke="#1F3A1A" stroke-width="5"/><rect x="104" y="320" width="312" height="108" fill="#60A5FA" opacity=".55"/><path d="M140 250 H380 L330 330 H190 Z" fill="#D6D3D1" stroke="#1F3A1A" stroke-width="4"/><rect x="225" y="300" width="70" height="120" fill="#B45309" stroke="#1F3A1A" stroke-width="4"/><circle cx="238" cy="320" r="8" fill="#92400E"/><circle cx="260" cy="320" r="8" fill="#92400E"/><circle cx="282" cy="320" r="8" fill="#92400E"/><circle cx="238" cy="342" r="8" fill="#92400E"/><circle cx="260" cy="342" r="8" fill="#92400E"/><circle cx="282" cy="342" r="8" fill="#92400E"/><circle cx="238" cy="364" r="8" fill="#92400E"/><circle cx="260" cy="364" r="8" fill="#92400E"/><circle cx="282" cy="364" r="8" fill="#92400E"/><circle cx="238" cy="386" r="8" fill="#92400E"/><circle cx="260" cy="386" r="8" fill="#92400E"/><circle cx="282" cy="386" r="8" fill="#92400E"/><path d="M118 90 H402 V250 H138 Z" fill="#78350F" opacity=".85"/><g transform="translate(180,92) scale(0.9)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(260,92) scale(0.9)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(340,92) scale(0.9)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><rect x="350" y="30" width="26" height="300" fill="#fff" stroke="#1F3A1A" stroke-width="4"/><rect x="70" y="40" width="12" height="300" fill="#FDE68A" stroke="#1F3A1A" stroke-width="3"/><circle cx="76" cy="330" r="12" fill="#FDE68A" stroke="#1F3A1A" stroke-width="3"/><circle cx="112" cy="315" r="8" fill="#1F3A1A"/></svg><div class="hot" data-hot="0" style="left:90px;top:48px">1</div><div class="hot" data-hot="1" style="left:431px;top:48px">2</div><div class="hot" data-hot="2" style="left:356px;top:190px">3</div><div class="hot" data-hot="3" style="left:309px;top:356px">4</div><div class="hot" data-hot="4" style="left:214px;top:463px">5</div><div class="hot" data-hot="5" style="left:133px;top:374px">6</div></div></div><div class="col in" style="flex:1"><span class="pill" data-hotcount>0 / 6 ditemui</span><div class="card" data-hotinfo data-lab="Bahagian" data-empty="&lt;p class=&quot;c-mu&quot;&gt;Klik nombor pada bekas untuk melihat nama dan fungsi bahagian.&lt;/p&gt;" style="min-height:330px"></div></div></div><ol class="hotdata"><li><b>Penanda aras air</b><span>Menunjukkan aras air dalam takung penanaman.</span></li><li><b>Saluran air</b><span>Untuk mengisi air nutrien ke dalam takung.</span></li><li><b>Ruang medium</b><span>Tempat medium penanaman dan akar pokok.</span></li><li><b>Ruang partikel kapilari</b><span>Bahan yang boleh menyerap air membawa air naik ke bahagian medium.</span></li><li><b>Ruang air</b><span>Takung air di bahagian bawah.</span></li><li><b>Lubang limpah air</b><span>Air berlebihan keluar melalui lubang ini.</span></li></ol>
+<p class="ruj">DSKP SP 7.1.2 · Buku teks ms 70</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Rajah dan fungsi buku teks ms 70 (dilukis semula). Fungsi "ruang medium" dan "ruang air" ialah huraian ringkas guru berdasarkan rajah. Tunjuk bekas sebenar jika ada (nota guru ms 69).<br><b>SP 7.1.2</b> · Buku teks ms 70.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.2">
+<span class="tag in">SP 7.1.2 · Partikel kapilari</span><h2 class="in" style="margin-bottom:22px">Bagaimana air naik ke medium?</h2><div class="row" style="gap:40px;align-items:flex-start"><div class="col in" style="flex:1"><div class="card"><p>Partikel kapilari <b>membawa air naik</b> dari takung air ke bahagian medium penanaman.</p></div><div class="card"><p class="small"><b>Bahan yang boleh menyerap air:</b> benang, LECA (<i>Light Expanded Clay Aggregate</i>), tempurung kelapa sawit, bebola air (<i>waterball</i>).</p></div></div><div class="col in" style="flex:1"><p style="font-weight:700;margin-bottom:18px">Apakah fungsi <b>partikel kapilari</b>?</p><div class="opts" data-q='{"a":0}' style="grid-template-columns:repeat(1,1fr);gap:16px"><button class="opt" data-why="Betul, air bergerak naik melalui bahan yang menyerap air."><b>A</b>Membawa air naik ke medium</button><button class="opt" data-why="Bukan fungsinya."><b>B</b>Menutup lubang limpah</button><button class="opt" data-why="Itu tiada kaitan."><b>C</b>Menjadi makanan ikan</button><button class="opt" data-why="Itu fungsi penanda aras air."><b>D</b>Menunjukkan aras air</button></div><p class="fb" data-qfb></p><div class="print-only">A. Membawa air naik ke medium &nbsp; B. Menutup lubang limpah &nbsp; C. Menjadi makanan ikan &nbsp; D. Menunjukkan aras air</div><div class="skema">A. Membawa air naik dari takung air ke medium.</div></div></div>
+<p class="ruj">DSKP SP 7.1.2 · Buku teks ms 69–71</p>
+<aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Buku teks ms 69–71 dan catatan DSKP (bebola air, tempurung kelapa sawit). <b>Eksperimen STEM (ms 71):</b> buat dua takung, satu guna LECA dan satu guna tali mop; perhati bahan mana lebih cepat membasahkan medium.<br>Buku teks menulis "Light Expended Clay Aggregate"; ejaan biasa ialah <i>Expanded</i>.<br><b>SP 7.1.2</b> · Buku teks ms 69–71.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.2">
+<span class="tag in">SP 7.1.2 · Hidroponik</span><h2 class="in" style="margin-bottom:16px">Kultur air dalam: tanpa kitaran semula</h2><div class="row" style="gap:30px;align-items:flex-start"><div class="card in" style="flex:none;padding:12px"><svg viewBox="0 0 560 360" style="width:520px;height:334px;" role="img" aria-label="Kultur air dalam tanpa kitaran semula"><rect x="80" y="150" width="400" height="180" rx="10" fill="#60A5FA" opacity=".55" stroke="#1F3A1A" stroke-width="5"/><rect x="70" y="120" width="420" height="34" rx="6" fill="#E5E7EB" stroke="#1F3A1A" stroke-width="5"/><path d="M150 120 l-20 0 l10 70 h20 l10 -70 Z" fill="#fff" stroke="#1F3A1A" stroke-width="3"/><path d="M160 190 q-10 40 0 90 M160 190 q12 40 4 80" stroke="#A16207" stroke-width="3" fill="none"/><g transform="translate(160,118) scale(0.9)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><path d="M280 120 l-20 0 l10 70 h20 l10 -70 Z" fill="#fff" stroke="#1F3A1A" stroke-width="3"/><path d="M290 190 q-10 40 0 90 M290 190 q12 40 4 80" stroke="#A16207" stroke-width="3" fill="none"/><g transform="translate(290,118) scale(0.9)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><path d="M410 120 l-20 0 l10 70 h20 l10 -70 Z" fill="#fff" stroke="#1F3A1A" stroke-width="3"/><path d="M420 190 q-10 40 0 90 M420 190 q12 40 4 80" stroke="#A16207" stroke-width="3" fill="none"/><g transform="translate(420,118) scale(0.9)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><text x="280" y="300" fill="#1E3A8A" font-size="20" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif" text-anchor="middle" dominant-baseline="central">larutan nutrien (statik)</text></svg></div><div class="in" style="flex:1"><table class="tbl cpt"><thead><tr><th style="width:32%">Bahagian</th><th style="width:68%">Fungsi</th></tr></thead><tbody><tr><td>Larutan nutrien</td><td class="rv"><span>Berada dalam takung, <b>statik</b> (tidak dikitar semula). Membekalkan nutrien kepada tumbuhan.</span></td></tr><tr><td>Akar pokok</td><td class="rv"><span>Mesti <b>terendam</b> dalam larutan nutrien untuk menyerap nutrien.</span></td></tr><tr><td>Raga tanaman</td><td class="rv"><span>Bekas untuk meletakkan pokok yang ditanam.</span></td></tr><tr><td>Penutup takung</td><td class="rv"><span>Memegang raga tanaman; elak larutan nutrien terdedah kepada <b>cahaya matahari</b>.</span></td></tr></tbody></table></div></div>
+<p class="ruj">DSKP SP 7.1.2 · Buku teks ms 71</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Buku teks ms 71. Klik petak berjalur satu demi satu.<br><b>SP 7.1.2</b> · Buku teks ms 71.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.2">
+<span class="tag in">SP 7.1.2 · Kitaran semula</span><h2 class="in" style="margin-bottom:18px">Air yang beredar semula</h2><div class="row in" style="gap:26px;align-items:stretch"><div class="card" style="flex:1;padding:16px 20px"><h3 class="c-acc" style="margin-bottom:6px">Kultur air dalam (dengan kitaran semula)</h3><svg viewBox="0 0 560 360" style="width:560px;height:330px;" role="img" aria-label="Kultur air dalam dengan kitaran semula"><rect x="60" y="80" width="420" height="40" rx="8" fill="#E5E7EB" stroke="#1F3A1A" stroke-width="5"/><g transform="translate(110,82) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(190,82) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(270,82) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(350,82) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(430,82) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><rect x="200" y="240" width="200" height="100" rx="10" fill="#60A5FA" opacity=".6" stroke="#1F3A1A" stroke-width="5"/><text x="300" y="290" fill="#1F3A1A" font-size="18" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif" text-anchor="middle" dominant-baseline="central">Tangki nutrien</text><circle cx="110" cy="300" r="30" fill="#FDE68A" stroke="#1F3A1A" stroke-width="4"/><text x="110" y="300" fill="#1F3A1A" font-size="17" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif" text-anchor="middle" dominant-baseline="central">Pam</text><path d="M200 310 H140" stroke="#2563EB" stroke-width="7"/><path d="M110 270 V100 H62" stroke="#2563EB" stroke-width="7" fill="none"/><path d="M480 100 H520 V290 H400" stroke="#2563EB" stroke-width="7" fill="none"/><path d="M412 280 l-14 10 l14 10" fill="none" stroke="#2563EB" stroke-width="6"/><text x="124" y="190" fill="#1F3A1A" font-size="17" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif" text-anchor="start" dominant-baseline="central">Salur air masuk</text><text x="508" y="190" fill="#1F3A1A" font-size="17" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif" text-anchor="end" dominant-baseline="central">Salur air keluar</text><text x="300" y="160" fill="#1F3A1A" font-size="17" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif" text-anchor="middle" dominant-baseline="central">Palung + raga tanaman</text><rect x="30" y="200" width="56" height="34" rx="6" fill="#fff" stroke="#1F3A1A" stroke-width="3"/><text x="58" y="217" fill="#1F3A1A" font-size="13" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif" text-anchor="middle" dominant-baseline="central">Pemasa</text></svg><p class="small">Larutan nutrien <b>dipam</b> ke palung, kemudian mengalir semula ke takungan.</p></div><div class="card" style="flex:1;padding:16px 20px"><h3 class="c-acc2" style="margin-bottom:6px">Akuaponik</h3><svg viewBox="0 0 520 330" style="width:520px;height:330px;" role="img" aria-label="Akuaponik"><rect x="60" y="60" width="400" height="40" rx="8" fill="#E5E7EB" stroke="#1F3A1A" stroke-width="5"/><g transform="translate(100,62) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(180,62) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(260,62) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(340,62) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><g transform="translate(420,62) scale(0.7)"><path d="M0 0 V-40" stroke="#15803D" stroke-width="5"/><path d="M0 -20 C-30 -30 -34 -56 -6 -52 C-2 -40 -2 -30 0 -20Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/><path d="M0 -30 C26 -44 36 -66 8 -66 C2 -54 0 -42 0 -30Z" fill="#4ADE80" stroke="#1F3A1A" stroke-width="3"/></g><rect x="120" y="200" width="280" height="110" rx="10" fill="#60A5FA" opacity=".6" stroke="#1F3A1A" stroke-width="5"/><path d="M170 250 q20 -16 40 0 q-20 16 -40 0 Z M170 250 l-14 -10 v20 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="2"/><path d="M250 250 q20 -16 40 0 q-20 16 -40 0 Z M250 250 l-14 -10 v20 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="2"/><path d="M330 250 q20 -16 40 0 q-20 16 -40 0 Z M330 250 l-14 -10 v20 Z" fill="#F97316" stroke="#1F3A1A" stroke-width="2"/><path d="M140 200 V110" stroke="#2563EB" stroke-width="7"/><path d="M440 100 V230 H400" stroke="#2563EB" stroke-width="7" fill="none"/><text x="260" y="290" fill="#1F3A1A" font-size="18" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif" text-anchor="middle" dominant-baseline="central">Tangki ikan</text><text x="260" y="140" fill="#1F3A1A" font-size="17" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif" text-anchor="middle" dominant-baseline="central">tinja ikan = nutrien untuk sayur</text></svg><p class="small">Larutan nutrien datang daripada <b>tinja ikan</b>.</p></div></div>
+<p class="ruj">DSKP SP 7.1.2 · Buku teks ms 69, 71</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Buku teks ms 69 (akuaponik: tanaman, palung, raga, salur air, pam, ikan, tangki ikan) dan ms 71 (pemasa, pam, palung, tangki nutrien).<br><b>SP 7.1.2</b> · Buku teks ms 69, 71.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.2">
+<span class="tag in">Aktiviti · Seret dan lepas</span><h2 class="in" style="margin-bottom:20px">Ciri ini milik sistem mana?</h2><div class="dd in" data-dd><div class="chips" style="margin-bottom:22px;"><div class="chip" data-ans="h">Tidak menggunakan tanah</div><div class="chip" data-ans="h">Larutan nutrien statik</div><div class="chip" data-ans="a">Ada ikan dalam tangki</div><div class="chip" data-ans="a">Nutrien daripada tinja ikan</div><div class="chip" data-ans="k">Ada ruang partikel kapilari</div><div class="chip" data-ans="k">Ada lubang limpah air dan penanda aras</div></div><div class="row" style="gap:24px;"><div class="bin" data-bin="h" style="border-color:var(--accd);min-height:300px"><h3 style="color:var(--accd)">Hidroponik</h3></div><div class="bin" data-bin="a" style="border-color:var(--acc2d);min-height:300px"><h3 style="color:var(--acc2d)">Akuaponik</h3></div><div class="bin" data-bin="k" style="border-color:var(--ink);min-height:300px"><h3 style="color:var(--ink)">Bekas pengairan kendiri</h3></div></div></div><div class="row" style="position:absolute;right:120px;top:96px;gap:20px;align-items:center"><span class="pill" data-score>0 betul</span><button class="btn ghost" data-reset>Cuba lagi ↺</button></div>
+<p class="ruj">DSKP SP 7.1.2 · Buku teks ms 69–71</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Ciri daripada buku teks ms 69–71.<br><b>SP 7.1.2</b> · Buku teks ms 69–71.</div></aside>
+</section>
+<section class="slide" data-sec="SP 7.1.2">
+<span class="tag in">Aktiviti · Perbincangan</span><h2 class="in" style="margin-bottom:22px">Takungan atau konvensional?</h2><div class="row" style="gap:44px;align-items:flex-start"><div class="col" style="flex:1"><div class="card in"><p class="small">1. Dalam kumpulan, bandingkan tanaman <b>secara takungan</b> dengan tanaman <b>secara konvensional</b>.<br>2. Fikir tentang <b>air, ruang dan masa</b>.<br>3. Wakil kumpulan bentang.</p></div><div class="card in" style="text-align:center;padding:24px"><div class="timer" data-timer>10:00</div><div class="row" style="justify-content:center;gap:14px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-t="300">5 min</button><button class="btn ghost" data-t="600">10 min</button><button class="btn ghost" data-t="900">15 min</button><button class="btn dark" data-tgo>Mula / Henti</button></div></div></div><div class="col in" style="align-items:center;flex:none"><div id="wheelWrap"><canvas id="wheel" width="560" height="560"></canvas></div><div class="row" style="gap:16px;align-items:center"><button class="btn" data-spin>Putar!</button><button class="btn ghost" data-editnames>Nama</button></div><div class="pill" data-winner style="min-width:360px;justify-content:center">Siapa bentang dulu?</div></div><div class="panel" id="namesPanel" style="right:120px;top:150px;width:620px;padding:28px"><h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3><textarea rows="8" data-names>Kumpulan 1&#10;Kumpulan 2&#10;Kumpulan 3&#10;Kumpulan 4&#10;Kumpulan 5&#10;Kumpulan 6</textarea><button class="btn" style="margin-top:16px" data-savenames>Simpan</button></div></div>
+<p class="ruj">DSKP SP 7.1.2 · Buku teks ms 71</p>
+<aside class="nota"><h4>Nota Guru · 15 minit</h4><div>Aktiviti buku teks ms 71: "Buat perbandingan kelebihan antara tanaman secara takungan dengan tanaman secara konvensional". Jangkaan jawapan (nota guru ms 69): takungan menjimatkan air, ruang dan masa. Uji Minda soalan 5 (ms 82).<br><b>SP 7.1.2</b> · Buku teks ms 69, 71, 82.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Kuiz akhir</span><ol class="qdata"><li data-a="1"><b>Pertanian bandar ialah aktiviti bercucuk tanam di sekitar rumah yang mempunyai ruang …</b><i>luas</i><i>terhad</i><i>berbukit</i><i>berair</i><em>Definisi buku teks ms 66.</em></li><li data-a="1"><b>Contoh kaedah penanaman secara teknologi moden ialah …</b><i>di atas batas</i><i>hidroponik</i><i>membakar sampah</i><i>menebang pokok</i><em>Nota guru ms 66.</em></li><li data-a="1"><b>Sistem yang menggabungkan ternakan ikan dengan tanaman sayuran ialah …</b><i>hidroponik</i><i>akuaponik</i><i>konvensional</i><i>kompos</i><em>Buku teks ms 69.</em></li><li data-a="2"><b>Bahagian yang menunjukkan aras air dalam bekas pengairan kendiri ialah …</b><i>saluran air</i><i>ruang medium</i><i>penanda aras air</i><i>lubang limpah</i><em>Buku teks ms 70.</em></li><li data-a="1"><b>Dalam kultur air dalam tanpa kitaran semula, akar pokok mesti …</b><i>kering</i><i>terendam dalam larutan nutrien</i><i>dipotong</i><i>terdedah kepada matahari</i><em>Buku teks ms 71.</em></li></ol><div data-quiz class="in"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1</span><span class="pill" data-qscore>Markah: 0</span></div><h2 data-qtext style="font-size:56px;min-height:140px"></h2><div class="opts" data-qopts></div><div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf style="flex:1"></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div></div>
+<p class="ruj">DSKP SP 7.1.1–7.1.2 · Buku teks ms 66–71</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Boleh dijawab secara kelas atau individu.<br><b>SP 7.1.1–7.1.2</b> · Buku teks ms 66–71.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Rumusan</span><h2 class="in" style="margin-bottom:10px">Peta konsep</h2><div class="cm in" data-cm style="color:var(--accd)"><svg width="1680" height="660" style="position:absolute;inset:0" data-cmlines></svg><div class="node root" style="left:560px;top:10px;width:560px">Pertanian bandar</div><div class="node" data-p="0" style="left:40px;top:210px;width:500px">Maksud: bercucuk tanam di ruang terhad</div><div class="node" data-p="0" style="left:590px;top:210px;width:500px">Kebaikan: makanan, alam sekitar, kompos, pendapatan</div><div class="node" data-p="0" style="left:1140px;top:210px;width:500px">Sistem takungan</div><div class="node" data-p="1" style="left:40px;top:430px;width:500px">Konvensional · teknologi moden</div><div class="node" data-p="2" style="left:590px;top:430px;width:500px">Susun bertingkat, berpasu, menegak</div><div class="node" data-p="3" style="left:1140px;top:430px;width:500px">Hidroponik · akuaponik · bekas pengairan kendiri</div></div><button class="btn" data-cmbtn style="position:absolute;right:120px;top:96px">Tambah ▶</button>
+<p class="ruj">DSKP SP 7.1.1–7.1.2 · Buku teks ms 82</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Rujuk Imbas Kembali buku teks ms 82.<br><b>SP 7.1.1–7.1.2</b> · Buku teks ms 82.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Refleksi</span><h2 class="in" style="margin-bottom:22px">Sejauh mana kamu faham?</h2><div class="row in" data-rate style="gap:24px;margin-bottom:8px;flex-wrap:wrap"><button class="btn ghost" style="font-size:30px;padding:14px 28px">Belum faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Sedikit faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Boleh ajar kawan</button></div><p class="fb in" data-ratefb></p><div class="card in" style="margin-top:4px;padding:22px 34px"><p class="c-mu">"Saya boleh menerangkan maksud pertanian bandar dan menjelaskan sistem penanaman secara takungan."</p></div><div class="card in" style="margin-top:22px;padding:22px 30px"><h3 style="margin-bottom:12px;font-size:34px">Standard prestasi (DSKP)</h3><div class="tprow"><span><b>TP1</b> Menyatakan maksud pertanian bandar</span><span><b>TP2</b> Menerangkan sistem penanaman secara takungan</span></div></div>
+<p class="ruj">DSKP Standard Prestasi TP1, TP2</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>TP1 dan TP2 DSKP SK 7.1.<br><b>SP 7.1.1–7.1.2</b> · Buku teks ms 66–71.</div></aside>
+</section>
+
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid" aria-label="Menu slaid"></button>
+  <button class="ctl main" id="bPrev" title="Sebelum" aria-label="Slaid sebelum"></button>
+  <span id="count">1</span>
+  <button class="ctl main" id="bNext" title="Seterusnya" aria-label="Slaid seterusnya"></button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)" aria-label="Nota guru"></button>
+  <button class="ctl" id="bSound" title="Bunyi" aria-label="Bunyi"></button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini" aria-label="Set semula slaid"></button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)" aria-label="Skrin penuh"></button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+</div></div>
+<div id="addonUI">
+  <div id="toast"></div>
+  <div id="editBar"><span>Mod Edit: klik teks untuk ubah</span><button data-ed="del">Padam dipilih</button><button data-ed="slide">Padam slaid</button><button class="pri" data-ed="save">Simpan</button><button data-ed="done">Selesai ✓</button></div>
+  <div class="panel" id="printPanel">
+    <h3 style="margin-bottom:14px">Cetak nota</h3>
+    <p class="small" style="margin-bottom:10px">Pilih bahagian:</p>
+    <div data-secs></div>
+    <hr style="margin:16px 0;border:none;border-top:3px dashed var(--ink2)">
+    <label><input type="checkbox" data-skema> Sertakan skema jawapan</label>
+    <div class="row" style="gap:16px;margin-top:20px"><button class="btn" data-doprint>Cetak</button><button class="btn ghost" data-closeprint>Tutup</button></div>
+    <p class="small" style="margin-top:14px;color:var(--ink2);font-size:24px">Jika tetingkap cetak tidak muncul, buka dek ini dalam tab baharu.</p>
+  </div>
+</div>
+<div id="printArea"></div>
+<script>
+const WHEEL=[['#84CC16','#1F3A1A'],['#FDE68A','#1F3A1A'],['#1F3A1A','#FFFFFF'],['#F97316','#FFFFFF'],['#D9F99D','#1F3A1A'],['#4D6B45','#FFFFFF']];
+/* === IKON (SVG garis, tiada emoji) === */
+const ICO=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IK={menu:ICO('<path d="M4 6h16M4 12h16M4 18h16"/>'),prev:ICO('<path d="M15 5l-7 7 7 7"/>'),next:ICO('<path d="M9 5l7 7-7 7"/>'),
+  notes:ICO('<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/>'),snd:ICO('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'),
+  mute:ICO('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>'),reset:ICO('<path d="M4 4v6h6"/><path d="M5 10a8 8 0 1 1 2 7"/>'),
+  full:ICO('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),edit:ICO('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'),
+  save:ICO('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>'),undo:ICO('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+  print:ICO('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>')};
+
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+
+/* === BUNYI (WEB AUDIO) === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+['bMenu:menu','bPrev:prev','bNext:next','bNotes:notes','bSound:snd','bReset:reset','bFull:full'].forEach(s=>{const[id,k]=s.split(':');document.getElementById(id).innerHTML=IK[k]});
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.innerHTML=muted?IK.mute:IK.snd};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  document.body.classList.toggle('ondark',slides[cur].classList.contains('divider'));
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.hot,input,textarea,select,label,canvas,.panel,.opt,td.rv';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=slides[cur].dataset.editedHtml||original[cur];initSlide(slides[cur])};
+
+/* === KLIK UNTUK DEDAH (kotak & sel jadual) === */
+function initReveal(root){root.querySelectorAll('[data-reveal],td.rv').forEach(r=>{r.classList.remove('open');r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}}})}
+/* === KAD IMBAS === */
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>{f.classList.remove('on');f.onclick=()=>f.classList.toggle('on')})}
+
+/* === SERET & LEPAS (Pointer Events: tetikus + sentuhan) === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} betul`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} · Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === LANGKAH BERPERINGKAT (.step muncul satu demi satu) === */
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach((s,i)=>{s.style.opacity=i?.12:1;s.style.transition='opacity .35s'});let k=1;btn.textContent='Seterusnya ▶';
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;k++;beep(true)}if(k>=items.length)btn.textContent='Lengkap ✓'}}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;if(el._run)clearInterval(el._run);let left=parseInt(el.textContent)*60,run=null;el.classList.remove('end');
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=el._run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cs=getComputedStyle(document.body),cols=WHEEL,ink=cs.getPropertyValue('--ink').trim()||'#111';x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length][0];x.fill();x.lineWidth=6;x.strokeStyle=ink;x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=cols[i%cols.length][1];x.font='700 '+(n>10?20:30)+'px Atkinson Hyperlegible, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n);const seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;c.style.transition='';void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent=names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === HOTSPOT (data dibaca daripada <ol class="hotdata">) === */
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();
+  const hs=[...root.querySelectorAll('[data-hot]')],data=[...root.querySelectorAll('.hotdata li')].map(li=>[(li.querySelector('b')||{}).textContent||'',(li.querySelector('span')||{}).textContent||'']);
+  const N=hs.length,lab=info.dataset.lab||'Bahagian';hs.forEach(h=>h.classList.remove('seen'));info.innerHTML=info.dataset.empty||'';if(cnt)cnt.textContent=`0 / ${N} ditemui`;
+  hs.forEach(h=>h.onclick=()=>{const d=data[h.dataset.hot]||['',''];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">${lab} ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${d[0]}</h3><p>${d[1]}</p>`;
+    if(cnt)cnt.textContent=`${seen.size} / ${N} ditemui`+(seen.size===N?' · Lengkap!':'')})}
+
+/* === SOALAN PILIHAN TUNGGAL === */
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const a=JSON.parse(q.dataset.q).a,fb=q.parentNode.querySelector('[data-qfb]')||root.querySelector('[data-qfb]');if(fb)fb.textContent='';
+  q.querySelectorAll('.opt').forEach((o,i)=>{o.classList.remove('right','wrong');o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(i===a?'right':'wrong');beep(i===a);if(fb)fb.textContent=(i===a?'Betul. ':'Belum tepat. ')+(o.dataset.why||'')}})})}
+
+/* === KUIZ AKHIR (soalan dibaca daripada .qdata) === */
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const qd=root.querySelector('.qdata');const quiz=[...qd.children].map(li=>({q:(li.querySelector('b')||{}).textContent||'',o:[...li.querySelectorAll('i')].map(x=>x.textContent),a:+li.dataset.a,w:(li.querySelector('em')||{}).textContent||''}));const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.textContent=(ok?'Betul. ':'Jawapan: '+L[q.a]+'. ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-acc">${sc} / ${quiz.length}</span>`;O.innerHTML='';F.textContent=sc===quiz.length?'Cemerlang! Semua betul.':sc>=Math.ceil(quiz.length*.6)?'Bagus! Ulang kaji soalan yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='Ulang kuiz ↺';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+
+/* === PETA KONSEP === */
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');svg.innerHTML='';
+  const els=[...cm.querySelectorAll('.node')];els.forEach((e,i)=>e.classList.toggle('on',i===0));let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=el.dataset.p;el.classList.add('on');
+    if(p!==undefined&&els[+p]){const a=els[+p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✓'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa. Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba terangkan kepada kawan kamu.','Luar biasa! Kamu sedia untuk subtopik seterusnya.'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='');b.style.background='var(--hl)';fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN SETIAP SLAID === */
+function initSlide(s){[initReveal,initFlip,initDD,initSteps,initTimer,initWheel,initHot,initQ,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h0=parseInt(location.hash.slice(1));go(h0>0?h0-1:0);
+
+
+/* === ADDON: EDIT / PADAM / SIMPAN / CETAK === */
+{
+const KEY='slaid-edit:'+document.title;
+const stageEl=document.getElementById('stage'),bar=document.getElementById('bar'),ui=document.getElementById('addonUI');
+stageEl.appendChild(ui);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+/* butang tambahan dalam bar */
+const mk=(ic,title,fn)=>{const b=document.createElement('button');b.className='ctl';b.innerHTML=ic;b.title=title;b.onclick=fn;bar.insertBefore(b,document.getElementById('bFull'));return b};
+const EDITABLE='h1,h2,h3,h4,p,li,td,th,.qdata b,.qdata i,.qdata em,.chip,.pill:not([data-score]):not([data-hotcount]),.m-item,.node,.tag,.opt,.face>div,.ans,.card>div:not(:has(*))';
+let editing=false,selected=null;
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);
+  slides.forEach(s=>s.querySelectorAll(EDITABLE).forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')}));
+  if(!on&&selected){selected.classList.remove('sel-del');selected=null}}
+/* pilih elemen untuk dipadam */
+stageEl.addEventListener('click',e=>{if(!editing)return;const t=e.target.closest('.slide.active *');if(!t||t.closest('#editBar,#bar'))return;
+  const blk=t.closest('.card,.chip,.reveal,.flip,.opt,.m-item,.pill,li,p,h2,h3,.node,svg')||t;if(selected)selected.classList.remove('sel-del');selected=blk;blk.classList.add('sel-del')},true);
+/* sekat interaksi biasa semasa edit (kecuali menaip) */
+['pointerdown'].forEach(ev=>stageEl.addEventListener(ev,e=>{if(editing&&e.target.closest('.flip,.chip,[data-reveal]')&&!e.target.isContentEditable){e.stopPropagation()}},true));
+const clean=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));d.querySelectorAll('.sel-del').forEach(x=>x.classList.remove('sel-del'));return d.innerHTML};
+function save(){const wasEdit=editing;if(wasEdit)setEdit(false);
+  const data={v:1,slides:slides.map(s=>s.dataset.deleted?null:(s.dataset.editedHtml||null)),deleted:slides.map(s=>!!s.dataset.deleted)};
+  if(ls.set(data))toast('Disimpan ✓');else toast('Tidak dapat simpan dalam pelayar ini');if(wasEdit)setEdit(true)}
+/* simpan HTML yang diedit: ambil semasa edit selesai supaya keadaan interaktif tak tersimpan */
+function snapshot(){slides.forEach((s,i)=>{s.dataset.editedHtml=clean(s.innerHTML)})}
+document.querySelector('[data-ed="del"]').onclick=()=>{if(!selected){toast('Klik dahulu elemen yang hendak dipadam');return}selected.remove();selected=null;toast('Dipadam. Tekan Simpan untuk kekal')};
+document.querySelector('[data-ed="slide"]').onclick=()=>{if(slides.filter(s=>!s.dataset.deleted).length<=1)return;const s=slides[cur];s.dataset.deleted='1';s.style.display='none';toast('Slaid dipadam. Tekan Simpan untuk kekal');nextAlive(1)};
+document.querySelector('[data-ed="save"]').onclick=()=>{snapshot();save()};
+document.querySelector('[data-ed="done"]').onclick=()=>{snapshot();setEdit(false);slides.forEach(initSlide);go(cur)};
+function nextAlive(d){let i=cur;for(let k=0;k<slides.length;k++){i+=d;if(i<0||i>=slides.length)break;if(!slides[i].dataset.deleted){go(i);return}}for(let j=0;j<slides.length;j++)if(!slides[j].dataset.deleted){go(j);return}}
+/* langkau slaid dipadam semasa navigasi */
+const _go=go;window.go=go=function(i){if(slides[i]&&slides[i].dataset.deleted){const d=i>=cur?1:-1;let j=i;while(slides[j]&&slides[j].dataset.deleted)j+=d;if(!slides[j])return;i=j}_go(i)};
+mk(IK.edit,'Edit isi (E)',()=>{if(editing){snapshot();setEdit(false);slides.forEach(initSlide);go(cur)}else{slides.forEach((s,i)=>{s.innerHTML=s.dataset.editedHtml||original[i]});setEdit(true);toast('Mod Edit aktif')}});
+mk(IK.save,'Simpan',()=>{snapshot();save()});
+mk(IK.undo,'Pulih isi asal',()=>{ls.del();slides.forEach((s,i)=>{s.innerHTML=original[i];delete s.dataset.editedHtml;delete s.dataset.deleted;s.style.display='';initSlide(s)});setEdit(false);go(0);toast('Isi asal dipulihkan')});
+mk(IK.print,'Cetak (P)',()=>{document.getElementById('printPanel').classList.toggle('show')});
+/* muat suntingan tersimpan */
+const saved=ls.get();
+if(saved&&saved.slides&&saved.slides.length===slides.length){slides.forEach((s,i)=>{if(saved.deleted&&saved.deleted[i]){s.dataset.deleted='1';s.style.display='none'}else if(saved.slides[i]){s.innerHTML=saved.slides[i];s.dataset.editedHtml=saved.slides[i];initSlide(s)}});
+  const hh=parseInt(location.hash.slice(1));go(hh>0?hh-1:0);if(slides[cur].dataset.deleted)nextAlive(1);toast('Suntingan tersimpan dimuatkan')}
+/* === CETAK === */
+const secs=[...new Set(slides.map(s=>s.dataset.sec||'Umum'))],box=document.querySelector('[data-secs]');
+box.innerHTML=secs.map((s,i)=>`<label><input type="checkbox" checked data-sec-i="${i}"> ${s.replace(/</g,'&lt;')}</label>`).join('');
+document.querySelector('[data-closeprint]').onclick=()=>document.getElementById('printPanel').classList.remove('show');
+document.querySelector('[data-doprint]').onclick=()=>{const pick=new Set([...box.querySelectorAll('input:checked')].map(c=>secs[+c.dataset.secI]));const sk=document.querySelector('[data-skema]').checked;
+  const pa=document.getElementById('printArea');pa.className=sk?'with-skema':'';
+  const h1=slides[0].querySelector('h1'),title=h1?h1.innerText.replace(/\s+/g,' ').trim():document.title;
+  let html=`<div class="ph"><h1>${title.replace(/</g,'&lt;')}</h1><p>${document.title.replace(/</g,'&lt;')}${sk?' · dengan skema jawapan':''}</p><p>Nama: ______________________ &nbsp; Kelas: __________ &nbsp; Tarikh: __________</p></div>`;
+  slides.forEach((s,i)=>{if(s.dataset.deleted||!pick.has(s.dataset.sec||'Umum'))return;const c=document.createElement('div');c.innerHTML=s.dataset.editedHtml||original[i];
+    c.querySelectorAll('.reveal').forEach(r=>{const a=r.querySelector('.ans');if(a){a.classList.add('skema');r.insertAdjacentHTML('beforeend','<span class="ans-line"></span><span class="ans-line"></span>')}});
+    c.querySelectorAll('[data-qtext],[data-qopts],[data-qf],[data-qnext],[data-qnum],[data-qscore]').forEach(x=>x.remove());
+    c.querySelectorAll('.qdata li').forEach(li=>{const is=[...li.querySelectorAll('i')];is.forEach((x,k)=>x.textContent='ABCDEFG'[k]+'. '+x.textContent);const a=+li.dataset.a,ex=li.querySelector('em');const t=(is[a]?is[a].textContent:'')+(ex?' — '+ex.textContent:'');if(ex)ex.remove();li.insertAdjacentHTML('beforeend',`<em class="skema">${t.replace(/</g,'&lt;')}</em>`)});
+    c.querySelectorAll('.chip').forEach(ch=>{const b=ch.closest('[data-dd]');if(b&&ch.dataset.ans){const bin=b.querySelector(`[data-bin="${ch.dataset.ans}"] h3`);if(bin)ch.insertAdjacentHTML('beforeend',` <span class="skema">${bin.textContent.trim()}</span>`)}});
+    html+=`<div class="pslide ${s.classList.contains('divider')?'divider':''}"><div class="seclabel">${(s.dataset.sec||'').replace(/</g,'&lt;')}</div>${c.innerHTML}</div>`});
+  pa.innerHTML=html;document.getElementById('printPanel').classList.remove('show');toast('Membuka tetingkap cetak…');setTimeout(()=>{try{window.print()}catch(e){toast('Buka fail dalam Chrome untuk cetak')}},400)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable){e.stopImmediatePropagation();return}if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='e'||e.key==='E')bar.querySelector('[title^="Edit"]').click();if(e.key==='p'||e.key==='P')document.getElementById('printPanel').classList.toggle('show')},true);
+}
+
+</script>
+</body>
+</html>

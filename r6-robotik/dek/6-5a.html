@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT Tahun 6 6.5a: Elemen Sistem Robotik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bgout);overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;color:inherit}
+svg{overflow:visible}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden;background-image:var(--pattern);background-size:var(--patsize,80px 80px)}
+.slide{position:absolute;inset:0;padding:84px 120px 150px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;transform:translateY(26px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .55s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{display:inline-flex;align-items:center;gap:12px;font:700 27px var(--body);letter-spacing:.07em;text-transform:uppercase;background:var(--ink);color:var(--tagc);padding:8px 22px;border-radius:var(--tagr,8px);margin-bottom:22px}
+.tag:before{content:"";width:16px;height:16px;border-radius:var(--dotr,50%);background:var(--acc)}
+h1{font:var(--h1w,700) 104px/1.03 var(--head);letter-spacing:-.02em}
+h2{font:var(--h2w,700) 70px/1.06 var(--head);letter-spacing:-.012em;margin-bottom:34px;max-width:1650px}
+h3{font:var(--h2w,700) 42px/1.15 var(--head)}
+p,li{font-size:36px;line-height:1.4}
+.big{font-size:46px}.small{font-size:31px}
+.hl{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 6px}
+.c-acc{color:var(--accd)}.c-acc2{color:var(--acc2d)}.c-red{color:var(--red)}.c-gr{color:var(--green)}.c-mu{color:var(--ink2)}
+.ruj{position:absolute;right:120px;bottom:112px;font:600 22px var(--body);color:var(--ink2);opacity:.85;letter-spacing:.02em}
+.divider .ruj{color:var(--divmu)}
+
+/* === KOMPONEN ASAS === */
+.card{background:var(--card);border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:34px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:26px}
+.btn{font:700 32px var(--body);border:4px solid var(--ink);background:var(--hl);color:var(--ink);border-radius:999px;padding:14px 38px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:var(--card)}.btn.dark{background:var(--ink);color:var(--card)}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 29px var(--body);padding:10px 26px;border-radius:999px;border:3px solid var(--ink);background:var(--card)}
+.ico{width:1em;height:1em;vertical-align:-.12em;flex:none}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:26px 34px;background:var(--card);cursor:pointer;min-height:112px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 32px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(-45deg,var(--card),var(--card) 18px,var(--paper2) 18px,var(--paper2) 36px);text-align:center;padding:0 20px}
+.reveal .cover:before{content:"";width:26px;height:26px;border-radius:50%;border:4px solid var(--ink2);flex:none;background:radial-gradient(var(--ink2) 30%,transparent 34%)}
+.reveal.open{border-style:solid;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:26px 34px}
+.flip .back{transform:rotateY(180deg);background:var(--card)}
+.flip .hint{position:absolute;right:24px;bottom:14px;font-size:22px;opacity:.75}
+.flip .face p{font-size:32px}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:18px;min-height:96px}
+.chip{font:700 30px/1.25 var(--body);background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:14px 22px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:560px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.chip.ok{background:var(--okbg);border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:20px;min-height:300px;display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:12px;transition:background .2s;background:var(--card)}
+.bin h3{width:100%;font-size:36px}
+.bin .chip{padding:10px 16px;font-size:27px}
+.bin.over{background:var(--overbg)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--acc);border:5px solid var(--card);box-shadow:0 0 0 4px var(--ink);font:800 32px var(--head);color:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--ink2);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 var(--pulse)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 24px transparent}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 transparent}}
+.hotdata{display:none}
+
+/* === PILIHAN JAWAPAN === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.opt{font:600 32px/1.3 var(--body);text-align:left;background:var(--card);border:4px solid var(--ink);border-radius:20px;padding:18px 26px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:center;font-size:28px}
+.opt.right{background:var(--okbg);border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:var(--badbg);border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 32px var(--body);min-height:48px;margin-top:20px}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:16px;padding:0 40px;z-index:50}
+#bar .ctl{width:66px;height:66px;border-radius:50%;border:3px solid var(--ink);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink)}
+#bar .ctl svg{width:32px;height:32px}
+#bar .ctl.main{width:82px;height:82px;background:var(--ink);color:var(--card)}
+#bar .ctl.off{opacity:.5}
+#prog{flex:1;height:14px;background:var(--progbg);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--body);min-width:110px;text-align:center}
+.secLabel{font:700 25px var(--body);color:var(--ink2);min-width:300px}
+body.ondark #count,body.ondark #secLabel{color:var(--divmu)}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:var(--card);border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:26px}
+#menu button{display:block;width:100%;text-align:left;font:600 27px var(--body);border:none;background:none;padding:11px 16px;border-radius:14px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:30px 36px;background:var(--notebg)}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:27px;line-height:1.45}
+#notes li{font-size:27px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA & RODA === */
+.timer{font:800 160px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+#wheelWrap{position:relative;width:430px;height:430px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--ink)}
+#wheel{width:430px;height:430px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none;background:var(--card);color:var(--ink)}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:660px}
+.node{position:absolute;padding:18px 26px;border:4px solid var(--ink);border-radius:22px;background:var(--card);font:700 30px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.root{background:var(--ink);color:var(--card)}
+.node.on{opacity:1;transform:none}
+
+/* === PEMBAHAGI === */
+.divider{background:var(--divbg);color:#fff}
+.divider .num{font:var(--h1w,700) 340px/.8 var(--head);color:var(--acc)}
+.divider h2{color:#fff;font-size:96px}
+.divider p{color:var(--divmu)}
+.divider .tag{background:var(--acc);color:var(--ink)}
+.divider .tag:before{background:var(--ink)}
+.divider .wm{position:absolute;right:50px;bottom:150px;width:420px;height:420px;opacity:.13}
+
+/* === BLOK (gambar rajah blok) === */
+.blk{display:block;text-align:center;font:700 30px/1.2 var(--body);border:4px solid var(--ink);border-radius:16px;padding:16px 18px;background:var(--card);box-shadow:0 5px 0 var(--ink)}
+.blk.i{background:var(--cin)}.blk.p{background:var(--cpr)}.blk.o{background:var(--cout)}
+.ipo{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;align-items:center;gap:10px}
+.ipo .hd{font:700 30px var(--body);text-align:center;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.ipo .ar{height:6px;background:var(--ink);position:relative}
+.ipo .ar:after{content:"";position:absolute;right:-6px;top:-11px;border:14px solid transparent;border-left:20px solid var(--ink);border-right:0}
+.colstack{display:flex;flex-direction:column;gap:16px}
+
+/* === JADUAL === */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:4px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.tbl th{background:var(--ink);color:var(--card);font:700 28px var(--body);text-align:left;padding:14px 18px}
+.tbl td{font-size:28px;line-height:1.35;padding:12px 18px;border-top:2px solid var(--paper2);vertical-align:top}
+.tbl td.rv{cursor:pointer}
+.tbl td.rv>span{opacity:0;transition:opacity .3s}
+.tbl td.rv.open>span{opacity:1}
+.tbl td.rv:not(.open){background:repeating-linear-gradient(-45deg,var(--card),var(--card) 14px,var(--paper2) 14px,var(--paper2) 28px)}
+
+/* === ANGKA BERNOMBOR === */
+.nlist{display:flex;flex-direction:column;gap:16px}
+.nlist .card{display:flex;gap:22px;align-items:flex-start;padding:20px 28px}
+.nlist .n{flex:none;width:58px;height:58px;border-radius:14px;background:var(--acc);color:var(--ink);font:800 32px var(--head);display:flex;align-items:center;justify-content:center;border:3px solid var(--ink)}
+.tprow{display:flex;gap:16px;flex-wrap:wrap}.tprow span{flex:1 1 30%;font-size:26px;padding:10px 14px;border-radius:16px;background:var(--paper2)}
+.tprow b{color:var(--accd)}
+.col>.tag{align-self:flex-start}
+body.ondark #bar .ctl.main{background:var(--acc);color:var(--ink)}
+.ipo.sm{grid-template-columns:1fr 36px 1fr 36px 1fr;gap:6px}.ipo.sm .blk{font-size:24px;padding:12px 8px}.ipo.sm .hd{font-size:22px}
+.stepfix{position:absolute;right:120px;bottom:150px}
+.node{color:var(--ink)}.node.root{color:var(--card)}
+/* === ADDON: skrin === */
+.print-only,.skema{display:none!important}
+#toast{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 30px var(--body);padding:14px 30px;border-radius:999px;z-index:120;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#editBar{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:none;gap:14px;z-index:110;background:var(--card);border:4px solid var(--ink);border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);align-items:center}
+body.editing #editBar{display:flex}
+#editBar button{font:700 26px var(--body);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;background:var(--card);color:var(--ink)}
+#editBar button.pri{background:var(--hl)}
+#editBar span{font:700 24px var(--body);color:var(--ink2)}
+body.editing [contenteditable=true]{outline:3px dashed rgba(47,111,222,.55);outline-offset:4px;cursor:text}
+body.editing [contenteditable=true]:focus{outline:4px solid var(--acc);background:rgba(47,111,222,.06)}
+body.editing .sel-del{outline:5px solid var(--red)!important;background:rgba(214,40,57,.08)!important}
+body.editing .reveal .ans{opacity:1}body.editing .reveal .cover{display:none}
+body.editing .flip .inner{transform:none!important}
+body.editing .flip .face{position:relative;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;height:auto;margin-bottom:10px}
+body.editing .flip{overflow:auto}
+#printPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:900px;overflow:auto;padding:36px 42px;z-index:130}
+#printPanel label{display:flex;align-items:center;gap:16px;font:600 30px var(--body);padding:8px 0;cursor:pointer}
+#printPanel input[type=checkbox]{width:34px;height:34px;accent-color:var(--acc)}
+#printArea{display:none}
+.qdata{display:none}
+body.editing .slide .qdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:var(--notebg);border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .qdata li{font-size:24px;margin-bottom:12px}body.editing .qdata b,body.editing .qdata i,body.editing .qdata em{display:block}
+body.editing .qdata:before{content:"Soalan kuiz (edit di sini; data-a = nombor jawapan betul, 0 = A)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+/* === ADDON: cetak === */
+@media print{
+  #printArea .qdata{display:block!important;padding-left:6mm}#printArea .qdata li{margin-bottom:3mm}#printArea .qdata b{display:block}#printArea .qdata i{display:block;font-style:normal;margin-left:4mm}#printArea .qdata em{display:none}#printArea.with-skema .qdata em.skema{display:block!important}
+  @page{size:A4;margin:14mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #viewport{display:none!important}
+  #printArea{display:block!important;font-family:var(--body);color:#000}
+  #printArea .ph{border-bottom:3px solid #000;margin-bottom:10mm;padding-bottom:4mm}
+  #printArea .ph h1{font:800 22pt/1.1 var(--head)}#printArea .ph p{font-size:11pt}
+  #printArea .pslide{break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px dashed #999}
+  #printArea .pslide *:not(svg *){position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;animation:none!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;height:auto!important;width:auto!important}
+  #printArea .seclabel{font:700 9pt var(--body);text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #printArea h1,#printArea .divider .num{font:800 20pt/1.15 var(--head)!important;color:#000!important}
+  #printArea h2{font:800 16pt/1.2 var(--head)!important;margin:2mm 0 3mm!important;color:#000!important}
+  #printArea h3{font:800 12.5pt/1.25 var(--head)!important;color:#000!important}
+  #printArea p,#printArea li,#printArea .chip,#printArea .pill,#printArea .opt,#printArea .m-item,#printArea .node,#printArea td,#printArea th,#printArea div{font-size:11pt!important;line-height:1.4!important}
+  #printArea .tag{font-size:8pt!important;padding:1mm 3mm!important;margin-bottom:2mm!important}
+  #printArea .card,#printArea .reveal,#printArea .flip .face,#printArea .bin,#printArea .chip,#printArea .opt,#printArea .m-item{border:1px solid #444!important;border-radius:3mm!important;padding:2.5mm 4mm!important;margin:1.5mm 0!important;background:#fff!important;color:#000!important}
+  #printArea .row,#printArea .opts,#printArea .chips,#printArea .match{display:flex!important;flex-wrap:wrap!important;gap:3mm!important}
+  #printArea .row>*,#printArea .opts>*{flex:1 1 45%!important}
+  #printArea svg{max-height:70mm!important;width:auto!important;max-width:100%!important}
+  #printArea .flip .inner{display:block!important}
+  #printArea .flip .back{border-style:dashed!important}
+  #printArea .flip .face{color:#000!important}#printArea .flip .face *{color:#000!important}
+  #printArea .reveal .cover,#printArea button,#printArea input,#printArea textarea,#printArea canvas,#printArea .hot,#printArea .timer,#printArea .ba .handle,#printArea .nota,#printArea .stopno,#printArea .hint,#printArea [data-noprint]{display:none!important}
+  #printArea .ans-line{display:block!important;border-bottom:1px solid #000;height:9mm;margin:1mm 0}
+  #printArea .print-only{display:block!important}
+  #printArea.with-skema .skema{display:block!important;border:1.5px solid #0a7;background:#effaf4!important;padding:2mm 4mm!important;margin-top:2mm!important;border-radius:2mm}
+  #printArea.with-skema .skema::before{content:"Skema: ";font-weight:800}
+}
+@media print{#wheelWrap:after,.wheelWrap:after{display:none!important}}
+
+@media print{#printArea .ruj{display:block!important;font-size:8pt!important;color:#555!important}#printArea .tbl td.rv>span{opacity:1!important;visibility:hidden}#printArea.with-skema .tbl td.rv>span{visibility:visible}#printArea .tbl td.rv{background:none!important}#printArea .tbl{border:1px solid #444!important}#printArea .tbl th{background:#eee!important;color:#000!important}#printArea .blk{border:1px solid #444!important;box-shadow:none!important;background:#fff!important}#printArea .ipo{display:grid!important}}
+body.editing .slide .hotdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:var(--notebg);border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .hotdata li{font-size:26px}body.editing .hotdata b,body.editing .hotdata span{display:block}
+body.editing .tbl td.rv>span{opacity:1}
+@media print{#printArea .hotdata{display:block!important;padding-left:6mm}#printArea .hotdata b{display:block}#printArea #wheelWrap:after,#printArea .wm,#printArea .tag:before{display:none!important}}
+:root{--red:#C2410C;--green:#15803D;--okbg:#DCFCE7;--badbg:#FEE2E2;--card:#FFFFFF;--body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;--r:22px;--bgout:#061A17;--paper:#ECFDF8;--paper2:#CDEFE6;--ink:#0B2E2A;--ink2:#3F6A63;--acc:#14B8A6;--accd:#0F766E;--acc2:#F43F5E;--acc2d:#BE123C;--hl:#FDE68A;--tagc:#99F6E4;--shadow:0 8px 0 rgba(11,46,42,.16);--overbg:rgba(20,184,166,.18);--pulse:rgba(20,184,166,.6);--progbg:rgba(11,46,42,.12);--notebg:#FFFBEB;--divbg:#0B2E2A;--divmu:#A7F3D0;--cin:#CCFBF1;--cpr:#FEF3C7;--cout:#FFE4E6;--tagr:4px;--dotr:2px;--pattern:linear-gradient(rgba(15,118,110,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(15,118,110,.07) 2px,transparent 2px);--patsize:44px 44px;--head:'Chakra Petch','Segoe UI',sans-serif}
+.simb{font:700 30px var(--body);border:4px solid var(--ink);border-radius:16px;padding:14px 22px;background:var(--card);box-shadow:0 5px 0 var(--ink);text-align:left;color:var(--ink)}.simb.on{background:var(--hl)}p,li{font-size:38px;line-height:1.38}.small{font-size:32px}.big{font-size:48px}.flip .face p{font-size:34px}.chip{font-size:31px}.opt{font-size:32px}.reveal .cover{font-size:32px}.tbl td,.tbl th{font-size:32px}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section class="slide" data-sec="Pengenalan">
+<div class="row" style="height:100%;align-items:center"><div class="col" style="flex:1.2"><span class="tag in">RBT · Tahun 6 · Bab 6 · Reka Bentuk Pengaturcaraan</span><h1 class="in">Elemen<br><span class="c-acc">Sistem</span><br>Robotik</h1><div class="card in" style="margin-top:10px;padding:24px 34px"><p class="small" style="font-weight:700;margin-bottom:6px">Pada akhir pelajaran, saya boleh:</p><p class="small">1. menyatakan empat elemen sistem robotik<br>2. menghuraikan elemen sistem robotik pada robot<br>3. menjelaskan pemasangan perkakasan pada robot</p></div></div><div class="in" style="flex:.8;display:flex;justify-content:center"><svg viewBox="0 0 640 430" width="470" height="316" role="img" aria-label="Robot beroda dan perkakasannya"><rect x="110" y="150" width="400" height="150" rx="24" style="fill:var(--acc);stroke:var(--ink);stroke-width:6px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.2"/><rect x="150" y="170" width="120" height="60" rx="10" style="fill:var(--acc2);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.6"/><text x="210" y="200" style="fill:var(--ink);font:700 20px var(--body)" text-anchor="middle" dominant-baseline="central">Bateri</text><rect x="300" y="168" width="140" height="80" rx="10" style="fill:var(--accd);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.85"/><text x="370" y="208" style="fill:#fff;font:700 20px var(--body)" text-anchor="middle" dominant-baseline="central">Papan</text><rect x="520" y="185" width="80" height="70" rx="10" style="fill:var(--card);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round"/><circle cx="545" cy="220" r="14" style="fill:none;stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><circle cx="578" cy="220" r="14" style="fill:none;stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><rect x="210" y="300" width="100" height="44" rx="8" style="fill:var(--paper2);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><text x="260" y="322" style="fill:var(--ink);font:700 16px var(--body)" text-anchor="middle" dominant-baseline="central">Motor AT</text><circle cx="170" cy="330" r="52" style="fill:var(--ink)"/><circle cx="170" cy="330" r="20" style="fill:var(--hl);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><circle cx="450" cy="330" r="52" style="fill:var(--ink)"/><circle cx="450" cy="330" r="20" style="fill:var(--hl);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><rect x="360" y="96" width="70" height="54" rx="8" style="fill:var(--hl);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><path d="M395 96 L395 40 L470 30" style="fill:none;stroke:var(--ink);stroke-width:10px;stroke-linejoin:round;stroke-linecap:round"/><text x="395" y="123" style="fill:var(--ink);font:700 15px var(--body)" text-anchor="middle" dominant-baseline="central">Servo</text></svg></div></div>
+<p class="ruj">DSKP SP 6.5.1–6.5.3 · Buku teks ms 23–27</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Subtopik ini meliputi SP 6.5.1 hingga 6.5.3. Tahun 4 dan 5 murid sudah belajar pengaturcaraan.<br><b>Soalan pembuka:</b> "Pernah lihat robot? Apa kerjanya?"<br><b>SP 6.5.1–6.5.3</b> · Buku teks ms 23–27.</div></aside>
+</section>
+<section class="slide" data-sec="Pengenalan">
+<span class="tag in">Jom fikir!</span><h2 class="in">Robot kelas ini sudah berfungsi!</h2><div class="row" style="align-items:stretch"><div class="card in" style="flex:.9;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 640 430" width="600" height="403" role="img" aria-label="Robot beroda dan perkakasannya"><rect x="110" y="150" width="400" height="150" rx="24" style="fill:var(--acc);stroke:var(--ink);stroke-width:6px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.2"/><rect x="150" y="170" width="120" height="60" rx="10" style="fill:var(--acc2);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.6"/><text x="210" y="200" style="fill:var(--ink);font:700 20px var(--body)" text-anchor="middle" dominant-baseline="central">Bateri</text><rect x="300" y="168" width="140" height="80" rx="10" style="fill:var(--accd);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.85"/><text x="370" y="208" style="fill:#fff;font:700 20px var(--body)" text-anchor="middle" dominant-baseline="central">Papan</text><rect x="520" y="185" width="80" height="70" rx="10" style="fill:var(--card);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round"/><circle cx="545" cy="220" r="14" style="fill:none;stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><circle cx="578" cy="220" r="14" style="fill:none;stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><rect x="210" y="300" width="100" height="44" rx="8" style="fill:var(--paper2);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><text x="260" y="322" style="fill:var(--ink);font:700 16px var(--body)" text-anchor="middle" dominant-baseline="central">Motor AT</text><circle cx="170" cy="330" r="52" style="fill:var(--ink)"/><circle cx="170" cy="330" r="20" style="fill:var(--hl);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><circle cx="450" cy="330" r="52" style="fill:var(--ink)"/><circle cx="450" cy="330" r="20" style="fill:var(--hl);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><rect x="360" y="96" width="70" height="54" rx="8" style="fill:var(--hl);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><path d="M395 96 L395 40 L470 30" style="fill:none;stroke:var(--ink);stroke-width:10px;stroke-linejoin:round;stroke-linecap:round"/><text x="395" y="123" style="fill:var(--ink);font:700 15px var(--body)" text-anchor="middle" dominant-baseline="central">Servo</text></svg></div><div class="col in" style="flex:1.1"><div class="reveal" data-reveal><div class="cover">Klik: Apa yang murid muat naik ke robot?</div><div class="ans"><p><b>Pengaturcaraan</b> (atur cara) yang mereka bina.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Apa yang perlu dipasang pada badan robot?</div><div class="ans"><p><b>Perkakasan</b>: papan mikropengawal, bateri, sensor, motor.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Selepas itu?</div><div class="ans"><p><b>Uji</b> robot untuk lihat sama ada ia berfungsi.</p></div></div></div></div>
+<p class="ruj">DSKP SP 6.5.1 · Buku teks ms 23</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Situasi murid menguji pengaturcaraan pada set robot (ms 23). Bersoal jawab tentang pengaturcaraan yang pernah dibuat di Tahun 4 dan 5.<br><b>SP 6.5.1</b> · Buku teks ms 23.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 6.5.1">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5"><rect x="22" y="30" width="56" height="44" rx="8"/><circle cx="38" cy="50" r="6"/><circle cx="62" cy="50" r="6"/><path d="M50 30 V16 M42 74 V88 M58 74 V88"/></g></svg><div class="row" style="height:100%;align-items:center;gap:80px"><div class="num in">A</div><div class="col"><span class="tag in">Bahagian A</span><h2 class="in">Robotik dan elemennya</h2><p class="in">SP 6.5.1 Menyatakan elemen sistem robotik</p></div></div>
+<p class="ruj">DSKP SP 6.5.1 · Buku teks ms 24</p>
+<aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian A.<br><b>SP 6.5.1</b> · Buku teks ms 24–25.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.5.1">
+<span class="tag in">SP 6.5.1 · Maksud</span><h2 class="in">Apakah robotik?</h2><div class="card in" style="border-color:var(--accd);border-width:6px"><p class="big">Bidang <b>sains</b> berkaitan <span class="hl">reka bentuk, pembuatan dan penggunaan robot</span>.</p></div><p class="in" style="margin:24px 0 14px;font-weight:700">Robot digunakan dalam industri:</p><div class="row in" style="gap:18px"><div class="card" style="flex:1;text-align:center;padding:22px"><h3 style="font-size:36px">Automotif</h3></div><div class="card" style="flex:1;text-align:center;padding:22px"><h3 style="font-size:36px">Pertanian</h3></div><div class="card" style="flex:1;text-align:center;padding:22px"><h3 style="font-size:36px">Makanan</h3></div><div class="card" style="flex:1;text-align:center;padding:22px"><h3 style="font-size:36px">Elektronik</h3></div></div><div class="in" style="margin-top:22px"><div class="reveal" data-reveal><div class="cover">Klik: Mengapa robot berguna?</div><div class="ans"><p>Robot boleh melakukan tugas yang <b>sukar</b> dan <b>berisiko tinggi</b> kepada manusia.</p></div></div></div>
+<p class="ruj">DSKP SP 6.5.1 · Buku teks ms 24</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Maksud robotik dan empat industri (ms 24). Jejak TMK: bagaimana robot meneroka angkasa lepas? Medan Aktiviti: koleksi gambar robot dalam pelbagai industri.<br><b>Soalan:</b> "Mampukah robot menandingi kecekapan manusia? Mengapa?"<br><b>SP 6.5.1</b> · Buku teks ms 24.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.5.1">
+<span class="tag in">SP 6.5.1 · Kad imbas</span><h2 class="in" style="margin-bottom:24px">Empat elemen sistem robotik</h2><div class="in" style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:380px;gap:26px"><div class="flip"><div class="inner"><div class="face" style="background:var(--accd);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Kawalan</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Menghasilkan <b>tindakan</b> berdasarkan atur cara pada papan mikropengawal.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--ink);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Kuasa</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Membekalkan <b>kuasa elektrik</b>: bateri, panel solar.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--acc2);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Sensor</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p><b>Mengesan perubahan</b> pada persekitaran.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--hl);color:var(--ink);align-items:center;text-align:center"><h3 style="font-size:52px;color:var(--ink)">Pergerakan</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Membolehkan robot <b>bergerak</b> mengikut fungsi.</p></div></div></div></div>
+<p class="ruj">DSKP SP 6.5.1 · Buku teks ms 25</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Asas sistem robotik: kawalan, kuasa, sensor dan pergerakan (ms 25, Nota DSKP).<br>Minta murid sebut keempat-empat elemen tanpa melihat skrin.<br><b>SP 6.5.1</b> · Buku teks ms 25.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.5.1">
+<span class="tag in">Aktiviti · Seret dan lepas</span><h2 class="in" style="margin-bottom:20px">Perkakasan ini elemen apa?</h2><div class="dd in" data-dd><div class="chips" style="margin-bottom:22px;gap:14px"><div class="chip" data-ans="k">Papan mikropengawal</div><div class="chip" data-ans="w">Bateri</div><div class="chip" data-ans="w">Panel solar</div><div class="chip" data-ans="s">Sensor ultrasonik</div><div class="chip" data-ans="s">Paku pengesan air</div><div class="chip" data-ans="p">Motor servo</div><div class="chip" data-ans="p">Motor arus terus</div><div class="chip" data-ans="p">Sendi lengan robot</div></div><div class="row" style="gap:24px;flex-wrap:nowrap"><div class="bin" data-bin="k" style="border-color:var(--accd)"><h3 style="color:var(--accd)">Kawalan</h3></div><div class="bin" data-bin="w" style="border-color:var(--ink)"><h3 style="color:var(--ink)">Kuasa</h3></div><div class="bin" data-bin="s" style="border-color:var(--acc2d)"><h3 style="color:var(--acc2d)">Sensor</h3></div><div class="bin" data-bin="p" style="border-color:var(--ink2)"><h3 style="color:var(--ink2)">Pergerakan</h3></div></div></div><div class="row" style="position:absolute;right:120px;top:96px;gap:20px;align-items:center"><span class="pill" data-score>0 betul</span><button class="btn ghost" data-reset>Cuba lagi ↺</button></div>
+<p class="ruj">DSKP SP 6.5.1 · Buku teks ms 25–27</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Contoh perkakasan daripada ms 25–27 dan ms 29 (paku dijadikan sensor kandungan air).<br><b>SP 6.5.1</b> · Buku teks ms 25–27, 29.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.5.1">
+<span class="tag in">Semak faham</span><h2 class="in">Pilih jawapan yang betul</h2><div class="in"><p style="font-weight:700;margin-bottom:18px">Yang manakah <b>bukan</b> elemen sistem robotik?</p><div class="opts" data-q='{"a":2}' style="grid-template-columns:repeat(2,1fr);gap:16px"><button class="opt" data-why="Sensor ialah elemen sistem robotik."><b>A</b>Sensor</button><button class="opt" data-why="Kuasa ialah elemen sistem robotik."><b>B</b>Kuasa</button><button class="opt" data-why="Betul! Warna bukan elemen sistem robotik."><b>C</b>Warna</button><button class="opt" data-why="Kawalan ialah elemen sistem robotik."><b>D</b>Kawalan</button></div><p class="fb" data-qfb></p><div class="print-only">A. Sensor &nbsp; B. Kuasa &nbsp; C. Warna &nbsp; D. Kawalan</div><div class="skema">C. Warna</div></div>
+<p class="ruj">DSKP SP 6.5.1 · Buku teks ms 25</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Pilihan "Warna" ialah pengganggu <b>contoh guru</b>.<br><b>SP 6.5.1</b> · Buku teks ms 25.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 6.5.2">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5"><rect x="22" y="30" width="56" height="44" rx="8"/><circle cx="38" cy="50" r="6"/><circle cx="62" cy="50" r="6"/><path d="M50 30 V16 M42 74 V88 M58 74 V88"/></g></svg><div class="row" style="height:100%;align-items:center;gap:80px"><div class="num in">B</div><div class="col"><span class="tag in">Bahagian B</span><h2 class="in">Menghuraikan elemen</h2><p class="in">SP 6.5.2 Menghuraikan elemen sistem robotik yang terdapat pada robot</p></div></div>
+<p class="ruj">DSKP SP 6.5.2 · Buku teks ms 25</p>
+<aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian B.<br><b>SP 6.5.2</b> · Buku teks ms 25–26.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.5.2">
+<span class="tag in">SP 6.5.2 · Elemen kawalan dan kuasa</span><h2 class="in" style="margin-bottom:22px">Otak dan tenaga robot</h2><div class="row" style="gap:36px;align-items:stretch"><div class="card in" style="flex:1.2;display:flex;gap:24px;align-items:center"><svg viewBox="0 0 360 270" width="300" height="225" role="img" aria-label="Papan mikropengawal"><rect x="20" y="20" width="320" height="230" rx="22" style="fill:var(--accd);stroke:var(--ink);stroke-width:6px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.9"/><rect x="118" y="52" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="144" y="52" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="170" y="52" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="196" y="52" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="222" y="52" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="118" y="78" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="144" y="78" width="16" height="16" rx="3" style="fill:#FDE047"/><rect x="170" y="78" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="196" y="78" width="16" height="16" rx="3" style="fill:#FDE047"/><rect x="222" y="78" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="118" y="104" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="144" y="104" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="170" y="104" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="196" y="104" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="222" y="104" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="118" y="130" width="16" height="16" rx="3" style="fill:#FDE047"/><rect x="144" y="130" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="170" y="130" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="196" y="130" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="222" y="130" width="16" height="16" rx="3" style="fill:#FDE047"/><rect x="118" y="156" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><rect x="144" y="156" width="16" height="16" rx="3" style="fill:#FDE047"/><rect x="170" y="156" width="16" height="16" rx="3" style="fill:#FDE047"/><rect x="196" y="156" width="16" height="16" rx="3" style="fill:#FDE047"/><rect x="222" y="156" width="16" height="16" rx="3" style="fill:rgba(255,255,255,.22)"/><circle cx="64" cy="114" r="20" style="fill:var(--card);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><text x="64" y="114" style="fill:var(--ink);font:700 18px var(--body)" text-anchor="middle" dominant-baseline="central">A</text><circle cx="296" cy="114" r="20" style="fill:var(--card);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><text x="296" y="114" style="fill:var(--ink);font:700 18px var(--body)" text-anchor="middle" dominant-baseline="central">B</text><rect x="30" y="200" width="44" height="58" rx="8" style="fill:#E7C66A;stroke:var(--ink);stroke-width:3px"/><text x="52" y="230" style="fill:#1F2937;font:700 18px var(--body)" text-anchor="middle" dominant-baseline="central">0</text><rect x="100" y="200" width="44" height="58" rx="8" style="fill:#E7C66A;stroke:var(--ink);stroke-width:3px"/><text x="122" y="230" style="fill:#1F2937;font:700 18px var(--body)" text-anchor="middle" dominant-baseline="central">1</text><rect x="170" y="200" width="44" height="58" rx="8" style="fill:#E7C66A;stroke:var(--ink);stroke-width:3px"/><text x="192" y="230" style="fill:#1F2937;font:700 18px var(--body)" text-anchor="middle" dominant-baseline="central">2</text><rect x="230" y="200" width="44" height="58" rx="8" style="fill:#E7C66A;stroke:var(--ink);stroke-width:3px"/><text x="252" y="230" style="fill:#1F2937;font:700 18px var(--body)" text-anchor="middle" dominant-baseline="central">3V</text><rect x="286" y="200" width="44" height="58" rx="8" style="fill:#E7C66A;stroke:var(--ink);stroke-width:3px"/><text x="308" y="230" style="fill:#1F2937;font:700 15px var(--body)" text-anchor="middle" dominant-baseline="central">GND</text></svg><div><h3 class="c-acc">Kawalan</h3><p class="small">Papan mikropengawal ikut <b>atur cara</b> untuk menghasilkan tindakan:</p><p class="small">• pergerakan mekanikal<br>• bunyi<br>• cahaya</p></div></div><div class="card in" style="flex:.8"><h3 class="c-acc">Kuasa</h3><p class="small">Kuasa elektrik supaya robot beroperasi sepenuhnya.</p><p class="small" style="margin-top:10px">Contoh: <b>bateri</b>, <b>panel solar</b>.</p></div></div><div class="in" style="margin-top:22px"><div class="reveal" data-reveal><div class="cover">Klik: Panel solar guna tenaga apa?</div><div class="ans"><p class="small">Tenaga suria, iaitu <b>tenaga boleh baharu</b>.</p></div></div></div>
+<p class="ruj">DSKP SP 6.5.2 · Buku teks ms 25</p>
+<aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Elemen kawalan dan kuasa (ms 25). Nota Guru: bincang sumber kuasa tenaga boleh baharu atau tenaga fosil.<br>Papan mikropengawal dalam rajah ini lukisan umum, bukan jenama tertentu.<br><b>SP 6.5.2</b> · Buku teks ms 25.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.5.2">
+<span class="tag in">SP 6.5.2 · Elemen sensor</span><h2 class="in" style="margin-bottom:20px">Sensor mengesan perubahan</h2><div class="card in" style="text-align:center;padding:16px"><svg viewBox="0 0 620 300" width="760" height="368" role="img" aria-label="Sensor ultrasonik mengesan objek"><rect x="20" y="90" width="170" height="110" rx="14" style="fill:var(--acc);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.35"/><circle cx="70" cy="145" r="34" style="fill:var(--card);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round"/><circle cx="140" cy="145" r="34" style="fill:var(--card);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round"/><path d="M204 123 Q233 145 204 167" style="fill:none;stroke:var(--accd);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;opacity:1.0"/><path d="M220 98 Q265 145 220 192" style="fill:none;stroke:var(--accd);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;opacity:0.8"/><path d="M236 72 Q297 145 236 218" style="fill:none;stroke:var(--accd);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;opacity:0.6"/><path d="M252 47 Q330 145 252 243" style="fill:none;stroke:var(--accd);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;opacity:0.4"/><rect x="500" y="80" width="80" height="130" rx="10" style="fill:var(--hl);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round"/><text x="540" y="145" style="fill:var(--ink);font:700 20px var(--body)" text-anchor="middle" dominant-baseline="central">Objek</text><line x1="200" y1="250" x2="488.0" y2="250.0" style="fill:none;stroke:var(--ink2);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><path d="M481.6,257.0 L496,250 L481.6,243.0 Z" style="fill:var(--ink2)"/><line x1="496" y1="250" x2="208.0" y2="250.0" style="fill:none;stroke:var(--ink2);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><path d="M214.4,243.0 L200,250 L214.4,257.0 Z" style="fill:var(--ink2)"/><text x="350" y="276" style="fill:var(--ink);font:700 22px var(--body)" text-anchor="middle" dominant-baseline="central">Jarak</text><text x="105" y="60" style="fill:var(--ink);font:700 24px var(--body)" text-anchor="middle" dominant-baseline="central">Sensor</text></svg></div><div class="row in" style="gap:24px;margin-top:20px"><div class="reveal" data-reveal><div class="cover">Klik: Apa yang sensor kesan?</div><div class="ans"><p class="small">Cahaya, haba, tekanan, kelembapan, <b>jarak</b>.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Isyarat dihantar ke mana?</div><div class="ans"><p class="small"><b>Mikropengawal</b>, untuk diproses menjadi output.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Contoh tindakan?</div><div class="ans"><p class="small">Bunyikan penggera, hidupkan lampu.</p></div></div></div>
+<p class="ruj">DSKP SP 6.5.2 · Buku teks ms 26</p>
+<aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Sensor ultrasonik mengesan kedudukan objek dalam jarak tertentu dan menghantar isyarat kepada mikropengawal (ms 26). Minta murid cari jenis sensor lain pada robot dengan bimbingan guru.<br><b>SP 6.5.2</b> · Buku teks ms 26.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.5.2">
+<span class="tag in">SP 6.5.2 · Elemen pergerakan</span><h2 class="in" style="margin-bottom:24px">Bagaimana robot bergerak?</h2><p class="in" style="margin-bottom:20px">Elemen pergerakan membolehkan robot melakukan pelbagai gerakan <b>mengikut fungsi</b> atau kerja.</p><div class="in" style="display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:330px;gap:26px"><div class="flip"><div class="inner"><div class="face" style="background:var(--accd);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Sendi</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Lengan robot bergerak ikut <b>darjah kebebasan</b> atau paksi gerakan pada sendi.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--ink);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Pneumatik</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Penggerak yang guna <b>tekanan udara</b>.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--acc2);color:#fff;align-items:center;text-align:center"><h3 style="font-size:52px;color:#fff">Hidraulik</h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Penggerak yang guna <b>tekanan cecair</b>.</p></div></div></div></div>
+<p class="ruj">DSKP SP 6.5.2 · Buku teks ms 26</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Elemen pergerakan dan Wadah Ilmu pneumatik/hidraulik (ms 26). Bincang dalam kumpulan gerakan robot ketika melakukan kerja yang diprogramkan.<br><b>SP 6.5.2</b> · Buku teks ms 26.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.5.2">
+<span class="tag in">Teka-teki</span><h2 class="in">Elemen apakah saya?</h2><div class="col in" style="gap:20px"><div class="reveal" data-reveal><div class="cover">Saya mengesan objek di hadapan robot.</div><div class="ans"><p><b>Sensor</b> (contoh: sensor ultrasonik)</p></div></div><div class="reveal" data-reveal><div class="cover">Saya mengikut atur cara untuk mengeluarkan bunyi dan cahaya.</div><div class="ans"><p><b>Kawalan</b> (papan mikropengawal)</p></div></div><div class="reveal" data-reveal><div class="cover">Saya memutar roda dan mengangkat lengan robot.</div><div class="ans"><p><b>Pergerakan</b> (motor arus terus, motor servo)</p></div></div><div class="reveal" data-reveal><div class="cover">Tanpa saya, robot tidak boleh hidup.</div><div class="ans"><p><b>Kuasa</b> (bateri, panel solar)</p></div></div></div>
+<p class="ruj">DSKP SP 6.5.2 · Buku teks ms 25–26</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Ulang kaji empat elemen. Boleh dijalankan sebagai pertandingan kumpulan.<br><b>SP 6.5.2</b> · Buku teks ms 25–26.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 6.5.3">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5"><rect x="22" y="30" width="56" height="44" rx="8"/><circle cx="38" cy="50" r="6"/><circle cx="62" cy="50" r="6"/><path d="M50 30 V16 M42 74 V88 M58 74 V88"/></g></svg><div class="row" style="height:100%;align-items:center;gap:80px"><div class="num in">C</div><div class="col"><span class="tag in">Bahagian C</span><h2 class="in">Memasang perkakasan</h2><p class="in">SP 6.5.3 Menjelaskan pemasangan perkakasan pada reka bentuk sebuah robot</p></div></div>
+<p class="ruj">DSKP SP 6.5.3 · Buku teks ms 27</p>
+<aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian C.<br><b>SP 6.5.3</b> · Buku teks ms 27.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.5.3">
+<span class="tag in">SP 6.5.3 · Klik nombor</span><h2 class="in" style="margin-bottom:14px">Di mana perkakasan dipasang?</h2><div class="row" style="gap:40px;align-items:flex-start"><div class="card in" style="position:relative;width:680px;height:470px;padding:20px"><div style="position:relative;width:640px;height:430px"><svg viewBox="0 0 640 430" width="640" height="430" role="img" aria-label="Robot beroda dan perkakasannya"><rect x="110" y="150" width="400" height="150" rx="24" style="fill:var(--acc);stroke:var(--ink);stroke-width:6px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.2"/><rect x="150" y="170" width="120" height="60" rx="10" style="fill:var(--acc2);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.6"/><text x="210" y="200" style="fill:var(--ink);font:700 20px var(--body)" text-anchor="middle" dominant-baseline="central">Bateri</text><rect x="300" y="168" width="140" height="80" rx="10" style="fill:var(--accd);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;fill-opacity:.85"/><text x="370" y="208" style="fill:#fff;font:700 20px var(--body)" text-anchor="middle" dominant-baseline="central">Papan</text><rect x="520" y="185" width="80" height="70" rx="10" style="fill:var(--card);stroke:var(--ink);stroke-width:5px;stroke-linejoin:round;stroke-linecap:round"/><circle cx="545" cy="220" r="14" style="fill:none;stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><circle cx="578" cy="220" r="14" style="fill:none;stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><rect x="210" y="300" width="100" height="44" rx="8" style="fill:var(--paper2);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><text x="260" y="322" style="fill:var(--ink);font:700 16px var(--body)" text-anchor="middle" dominant-baseline="central">Motor AT</text><circle cx="170" cy="330" r="52" style="fill:var(--ink)"/><circle cx="170" cy="330" r="20" style="fill:var(--hl);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><circle cx="450" cy="330" r="52" style="fill:var(--ink)"/><circle cx="450" cy="330" r="20" style="fill:var(--hl);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><rect x="360" y="96" width="70" height="54" rx="8" style="fill:var(--hl);stroke:var(--ink);stroke-width:4px;stroke-linejoin:round;stroke-linecap:round"/><path d="M395 96 L395 40 L470 30" style="fill:none;stroke:var(--ink);stroke-width:10px;stroke-linejoin:round;stroke-linecap:round"/><text x="395" y="123" style="fill:var(--ink);font:700 15px var(--body)" text-anchor="middle" dominant-baseline="central">Servo</text></svg><div class="hot" data-hot="0" style="left:180px;top:170px">1</div><div class="hot" data-hot="1" style="left:370px;top:178px">2</div><div class="hot" data-hot="2" style="left:560px;top:200px">3</div><div class="hot" data-hot="3" style="left:250px;top:305px">4</div><div class="hot" data-hot="4" style="left:390px;top:80px">5</div></div></div><div class="col in" style="flex:1"><span class="pill" data-hotcount>0 / 5 ditemui</span><div class="card" data-hotinfo data-lab="Perkakasan" data-empty="&lt;p class=&quot;c-mu&quot;&gt;Klik nombor pada robot untuk melihat kedudukan perkakasan.&lt;/p&gt;" style="min-height:300px"></div></div></div><ol class="hotdata"><li><b>Kuasa: bateri</b><span>Dipasang pada tempat yang mudah untuk menggantikan bateri.</span></li><li><b>Kawalan: papan mikropengawal</b><span>Dipasang pada kedudukan yang memudahkan pemasangan.</span></li><li><b>Sensor: sensor ultrasonik</b><span>Dipasang di bahagian hadapan untuk mengesan halangan dari jarak tertentu.</span></li><li><b>Pergerakan: motor arus terus</b><span>Dipasang di bahagian bawah supaya robot bergerak ke hadapan atau ke belakang.</span></li><li><b>Pergerakan: motor servo</b><span>Dipasang pada bahagian yang perlu bergerak pada sudut tertentu.</span></li></ol>
+<p class="ruj">DSKP SP 6.5.3 · Buku teks ms 27</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Pemasangan perkakasan pada robot (ms 27). Rajah robot dilukis semula secara ringkas. Tunjukkan contoh beberapa papan mikropengawal yang berbeza kepada murid.<br><b>SP 6.5.3</b> · Buku teks ms 27.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.5.3">
+<span class="tag in">Aktiviti · Seret dan lepas</span><h2 class="in" style="margin-bottom:20px">Padankan perkakasan dengan kedudukannya</h2><div class="dd in" data-dd><div class="chips" style="margin-bottom:22px;gap:14px"><div class="chip" data-ans="h">Sensor ultrasonik</div><div class="chip" data-ans="b">Motor arus terus</div><div class="chip" data-ans="g">Pemegang bateri</div><div class="chip" data-ans="s">Motor servo</div></div><div class="row" style="gap:24px;flex-wrap:nowrap"><div class="bin" data-bin="h" style="border-color:var(--accd);min-height:230px"><h3 style="color:var(--accd)">Bahagian hadapan</h3></div><div class="bin" data-bin="b" style="border-color:var(--ink);min-height:230px"><h3 style="color:var(--ink)">Bahagian bawah</h3></div><div class="bin" data-bin="g" style="border-color:var(--acc2d);min-height:230px"><h3 style="color:var(--acc2d)">Mudah ganti bateri</h3></div><div class="bin" data-bin="s" style="border-color:var(--ink2);min-height:230px"><h3 style="color:var(--ink2)">Gerak pada sudut tertentu</h3></div></div></div><div class="row" style="position:absolute;right:120px;top:96px;gap:20px;align-items:center"><span class="pill" data-score>0 betul</span><button class="btn ghost" data-reset>Cuba lagi ↺</button></div>
+<p class="ruj">DSKP SP 6.5.3 · Buku teks ms 27</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Kedudukan perkakasan mengikut pergerakan robot (ms 27). Kita juga boleh membina sistem robotik sendiri dengan perkakasan, reka bentuk dan atur cara yang kita mahu.<br><b>SP 6.5.3</b> · Buku teks ms 27.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Kuiz akhir</span><ol class="qdata"><li data-a="0"><b>Robotik ialah bidang sains berkaitan …</b><i>robot</i><i>tumbuhan</i><i>cuaca</i><i>muzik</i><em>Reka bentuk, pembuatan dan penggunaan robot.</em></li><li data-a="1"><b>Elemen yang membekalkan tenaga kepada robot ialah …</b><i>sensor</i><i>kuasa</i><i>pergerakan</i><i>kawalan</i><em>Bateri dan panel solar.</em></li><li data-a="2"><b>Sensor ultrasonik mengesan …</b><i>warna</i><i>bau</i><i>jarak objek</i><i>rasa</i><em>Kedudukan objek dalam jarak tertentu.</em></li><li data-a="3"><b>Hidraulik menggunakan tekanan …</b><i>udara</i><i>cahaya</i><i>bunyi</i><i>cecair</i><em>Pneumatik: udara. Hidraulik: cecair.</em></li><li data-a="0"><b>Sensor ultrasonik dipasang di bahagian …</b><i>hadapan</i><i>bawah</i><i>belakang</i><i>dalam kotak</i><em>Untuk mengesan halangan dari jarak tertentu.</em></li></ol><div data-quiz class="in"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1</span><span class="pill" data-qscore>Markah: 0</span></div><h2 data-qtext style="font-size:56px;min-height:140px"></h2><div class="opts" data-qopts></div><div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf style="flex:1"></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div></div>
+<p class="ruj">DSKP SP 6.5.1–6.5.3 · Buku teks ms 24–27</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Kuiz SP 6.5.1–6.5.3.<br><b>SP 6.5.1–6.5.3</b> · Buku teks ms 24–27.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Rumusan</span><h2 class="in" style="margin-bottom:10px">Peta konsep</h2><div class="cm in" data-cm style="color:var(--accd)"><svg width="1680" height="660" style="position:absolute;inset:0" data-cmlines></svg><div class="node root" style="left:560px;top:10px;width:560px">Sistem robotik</div><div class="node" data-p="0" style="left:20px;top:210px;width:390px">Kawalan</div><div class="node" data-p="0" style="left:440px;top:210px;width:390px">Kuasa</div><div class="node" data-p="0" style="left:860px;top:210px;width:390px">Sensor</div><div class="node" data-p="0" style="left:1280px;top:210px;width:390px">Pergerakan</div><div class="node" data-p="1" style="left:20px;top:430px;width:390px">Papan mikropengawal ikut atur cara</div><div class="node" data-p="2" style="left:440px;top:430px;width:390px">Bateri · panel solar · mudah ganti</div><div class="node" data-p="3" style="left:860px;top:430px;width:390px">Ultrasonik di hadapan</div><div class="node" data-p="4" style="left:1280px;top:430px;width:390px">Motor arus terus · motor servo</div></div><button class="btn" data-cmbtn style="position:absolute;right:120px;top:96px">Tambah ▶</button>
+<p class="ruj">DSKP SP 6.5.1–6.5.3 · Buku teks ms 25–27</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Tekan "Tambah" untuk membina peta konsep.<br><b>SP 6.5.1–6.5.3</b> · Buku teks ms 25–27.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Refleksi</span><h2 class="in" style="margin-bottom:22px">Sejauh mana kamu faham?</h2><div class="row in" data-rate style="gap:24px;margin-bottom:8px;flex-wrap:wrap"><button class="btn ghost" style="font-size:30px;padding:14px 28px">Belum faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Sedikit faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Boleh ajar kawan</button></div><p class="fb in" data-ratefb></p><div class="card in" style="margin-top:4px;padding:22px 34px"><p class="c-mu">"Saya boleh menyatakan dan menghuraikan elemen sistem robotik serta kedudukan perkakasannya."</p></div><div class="card in" style="margin-top:22px;padding:22px 30px"><h3 style="margin-bottom:12px;font-size:34px">Standard prestasi (DSKP)</h3><div class="tprow"><span><b>TP1</b> Mengenal pasti elemen sistem robotik</span><span><b>TP2</b> Menerangkan elemen sistem robotik</span></div></div>
+<p class="ruj">DSKP Standard Prestasi TP1, TP2</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>TP1 dan TP2 berkaitan subtopik ini.<br><b>SP 6.5.1–6.5.3</b> · Buku teks ms 24–27.</div></aside>
+</section>
+
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid" aria-label="Menu slaid"></button>
+  <button class="ctl main" id="bPrev" title="Sebelum" aria-label="Slaid sebelum"></button>
+  <span id="count">1</span>
+  <button class="ctl main" id="bNext" title="Seterusnya" aria-label="Slaid seterusnya"></button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)" aria-label="Nota guru"></button>
+  <button class="ctl" id="bSound" title="Bunyi" aria-label="Bunyi"></button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini" aria-label="Set semula slaid"></button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)" aria-label="Skrin penuh"></button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+</div></div>
+<div id="addonUI">
+  <div id="toast"></div>
+  <div id="editBar"><span>Mod Edit: klik teks untuk ubah</span><button data-ed="del">Padam dipilih</button><button data-ed="slide">Padam slaid</button><button class="pri" data-ed="save">Simpan</button><button data-ed="done">Selesai ✓</button></div>
+  <div class="panel" id="printPanel">
+    <h3 style="margin-bottom:14px">Cetak nota</h3>
+    <p class="small" style="margin-bottom:10px">Pilih bahagian:</p>
+    <div data-secs></div>
+    <hr style="margin:16px 0;border:none;border-top:3px dashed var(--ink2)">
+    <label><input type="checkbox" data-skema> Sertakan skema jawapan</label>
+    <div class="row" style="gap:16px;margin-top:20px"><button class="btn" data-doprint>Cetak</button><button class="btn ghost" data-closeprint>Tutup</button></div>
+    <p class="small" style="margin-top:14px;color:var(--ink2);font-size:24px">Jika tetingkap cetak tidak muncul, buka dek ini dalam tab baharu.</p>
+  </div>
+</div>
+<div id="printArea"></div>
+<script>
+const WHEEL=[["#14B8A6", "#0B2E2A"], ["#FDE68A", "#0B2E2A"], ["#0B2E2A", "#FFFFFF"], ["#0F766E", "#FFFFFF"], ["#FFFFFF", "#0B2E2A"], ["#FDE68A", "#0B2E2A"]];
+/* === IKON (SVG garis, tiada emoji) === */
+const ICO=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IK={menu:ICO('<path d="M4 6h16M4 12h16M4 18h16"/>'),prev:ICO('<path d="M15 5l-7 7 7 7"/>'),next:ICO('<path d="M9 5l7 7-7 7"/>'),
+  notes:ICO('<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/>'),snd:ICO('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'),
+  mute:ICO('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>'),reset:ICO('<path d="M4 4v6h6"/><path d="M5 10a8 8 0 1 1 2 7"/>'),
+  full:ICO('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),edit:ICO('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'),
+  save:ICO('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>'),undo:ICO('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+  print:ICO('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>')};
+
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+
+/* === BUNYI (WEB AUDIO) === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+['bMenu:menu','bPrev:prev','bNext:next','bNotes:notes','bSound:snd','bReset:reset','bFull:full'].forEach(s=>{const[id,k]=s.split(':');document.getElementById(id).innerHTML=IK[k]});
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.innerHTML=muted?IK.mute:IK.snd};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  document.body.classList.toggle('ondark',slides[cur].classList.contains('divider'));
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.hot,input,textarea,select,label,canvas,.panel,.opt,td.rv';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=slides[cur].dataset.editedHtml||original[cur];initSlide(slides[cur])};
+
+/* === KLIK UNTUK DEDAH (kotak & sel jadual) === */
+function initReveal(root){root.querySelectorAll('[data-reveal],td.rv').forEach(r=>{r.classList.remove('open');r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}}})}
+/* === KAD IMBAS === */
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>{f.classList.remove('on');f.onclick=()=>f.classList.toggle('on')})}
+
+/* === SERET & LEPAS (Pointer Events: tetikus + sentuhan) === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} betul`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} · Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === LANGKAH BERPERINGKAT (.step muncul satu demi satu) === */
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach((s,i)=>{s.style.opacity=i?.12:1;s.style.transition='opacity .35s'});let k=1;btn.textContent='Seterusnya ▶';
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;k++;beep(true)}if(k>=items.length)btn.textContent='Lengkap ✓'}}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;if(el._run)clearInterval(el._run);let left=parseInt(el.textContent)*60,run=null;el.classList.remove('end');
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=el._run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cs=getComputedStyle(document.body),cols=WHEEL,ink=cs.getPropertyValue('--ink').trim()||'#111';x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length][0];x.fill();x.lineWidth=6;x.strokeStyle=ink;x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=cols[i%cols.length][1];x.font='700 '+(n>10?20:30)+'px Atkinson Hyperlegible, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n);const seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;c.style.transition='';void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent=names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === HOTSPOT (data dibaca daripada <ol class="hotdata">) === */
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();
+  const hs=[...root.querySelectorAll('[data-hot]')],data=[...root.querySelectorAll('.hotdata li')].map(li=>[(li.querySelector('b')||{}).textContent||'',(li.querySelector('span')||{}).textContent||'']);
+  const N=hs.length,lab=info.dataset.lab||'Bahagian';hs.forEach(h=>h.classList.remove('seen'));info.innerHTML=info.dataset.empty||'';if(cnt)cnt.textContent=`0 / ${N} ditemui`;
+  hs.forEach(h=>h.onclick=()=>{const d=data[h.dataset.hot]||['',''];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">${lab} ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${d[0]}</h3><p>${d[1]}</p>`;
+    if(cnt)cnt.textContent=`${seen.size} / ${N} ditemui`+(seen.size===N?' · Lengkap!':'')})}
+
+/* === SOALAN PILIHAN TUNGGAL === */
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const a=JSON.parse(q.dataset.q).a,fb=q.parentNode.querySelector('[data-qfb]')||root.querySelector('[data-qfb]');if(fb)fb.textContent='';
+  q.querySelectorAll('.opt').forEach((o,i)=>{o.classList.remove('right','wrong');o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(i===a?'right':'wrong');beep(i===a);if(fb)fb.textContent=(i===a?'Betul. ':'Belum tepat. ')+(o.dataset.why||'')}})})}
+
+/* === KUIZ AKHIR (soalan dibaca daripada .qdata) === */
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const qd=root.querySelector('.qdata');const quiz=[...qd.children].map(li=>({q:(li.querySelector('b')||{}).textContent||'',o:[...li.querySelectorAll('i')].map(x=>x.textContent),a:+li.dataset.a,w:(li.querySelector('em')||{}).textContent||''}));const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.textContent=(ok?'Betul. ':'Jawapan: '+L[q.a]+'. ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-acc">${sc} / ${quiz.length}</span>`;O.innerHTML='';F.textContent=sc===quiz.length?'Cemerlang! Semua betul.':sc>=Math.ceil(quiz.length*.6)?'Bagus! Ulang kaji soalan yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='Ulang kuiz ↺';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+
+/* === PETA KONSEP === */
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');svg.innerHTML='';
+  const els=[...cm.querySelectorAll('.node')];els.forEach((e,i)=>e.classList.toggle('on',i===0));let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=el.dataset.p;el.classList.add('on');
+    if(p!==undefined&&els[+p]){const a=els[+p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✓'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa. Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba terangkan kepada kawan kamu.','Luar biasa! Kamu sedia untuk subtopik seterusnya.'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='');b.style.background='var(--hl)';fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN SETIAP SLAID === */
+function initSlide(s){[initReveal,initFlip,initDD,initSteps,initTimer,initWheel,initHot,initQ,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h0=parseInt(location.hash.slice(1));go(h0>0?h0-1:0);
+
+/* === UJI KEFUNGSIAN (dek 1.1c): suis keadaan → keputusan output, rekod ujian === */
+function initUji(root){const u=root.querySelector('[data-uji]');if(!u)return;const st={gelap:false,halang:false,rosak:false},log=[];
+  const tb=u.querySelector('[data-ulog]'),fb=u.querySelector('[data-ufb]');
+  const draw=()=>{u.querySelectorAll('[data-us]').forEach(b=>b.classList.toggle('on',st[b.dataset.us]));
+    const led=st.gelap,stop=st.halang&&!st.rosak,buz=stop;
+    u.querySelector('[data-led]').style.opacity=led?1:0;u.querySelector('[data-buz]').style.opacity=buz?1:0;u.querySelector('[data-wall]').style.opacity=st.halang?1:.0;
+    u.querySelector('[data-dark]').style.opacity=st.gelap?.55:0;u.querySelector('[data-car]').classList.toggle('run',!stop);
+    u.querySelector('[data-o1]').textContent=led?'MENYALA':'PADAM';u.querySelector('[data-o2]').textContent=stop?'BERHENTI':'BERGERAK';u.querySelector('[data-o3]').textContent=buz?'BERBUNYI':'SENYAP';
+    if(st.halang&&st.rosak)fb.textContent='Kereta tidak berhenti walaupun ada halangan. Rekod dengan jujur: ujian GAGAL.';else fb.textContent=''};
+  u.querySelectorAll('[data-us]').forEach(b=>b.onclick=()=>{st[b.dataset.us]=!st[b.dataset.us];beep(true);draw()});
+  const render=()=>{tb.innerHTML=log.length?log.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td><b class="${r[2]?'c-gr':'c-red'}">${r[2]?'Lulus':'Gagal'}</b></td></tr>`).join(''):'<tr><td colspan="4" class="c-mu">Belum ada rekod.</td></tr>'};
+  u.querySelector('[data-urec]').onclick=()=>{if(!st.gelap&&!st.halang){fb.textContent='Pilih sekurang-kurangnya satu keadaan ujian dahulu.';beep(false);return}
+    if(log.length>=6)log.shift();const k=[st.gelap?'Gelap':'',st.halang?'Halangan':''].filter(Boolean).join(' + ');
+    const o=[st.gelap?'LED menyala':'',st.halang?(st.rosak?'tidak berhenti':'berhenti + pembaz'):''].filter(Boolean).join(', ');
+    log.push([k,o,!(st.halang&&st.rosak)]);render();beep(!(st.halang&&st.rosak))};
+  u.querySelector('[data-uclr]').onclick=()=>{log.length=0;st.gelap=st.halang=st.rosak=false;render();draw()};
+  render();draw()}
+initUji.done=true;slides.forEach(s=>{try{initUji(s)}catch(e){console.error(e)}});
+const _initSlide=initSlide;initSlide=function(s){_initSlide(s);try{initUji(s)}catch(e){console.error(e)}};
+
+/* === ADDON: EDIT / PADAM / SIMPAN / CETAK === */
+{
+const KEY='slaid-edit:'+document.title;
+const stageEl=document.getElementById('stage'),bar=document.getElementById('bar'),ui=document.getElementById('addonUI');
+stageEl.appendChild(ui);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+/* butang tambahan dalam bar */
+const mk=(ic,title,fn)=>{const b=document.createElement('button');b.className='ctl';b.innerHTML=ic;b.title=title;b.onclick=fn;bar.insertBefore(b,document.getElementById('bFull'));return b};
+const EDITABLE='h1,h2,h3,h4,p,li,td,th,.qdata b,.qdata i,.qdata em,.chip,.pill:not([data-score]):not([data-hotcount]),.m-item,.node,.tag,.opt,.face>div,.ans,.card>div:not(:has(*))';
+let editing=false,selected=null;
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);
+  slides.forEach(s=>s.querySelectorAll(EDITABLE).forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')}));
+  if(!on&&selected){selected.classList.remove('sel-del');selected=null}}
+/* pilih elemen untuk dipadam */
+stageEl.addEventListener('click',e=>{if(!editing)return;const t=e.target.closest('.slide.active *');if(!t||t.closest('#editBar,#bar'))return;
+  const blk=t.closest('.card,.chip,.reveal,.flip,.opt,.m-item,.pill,li,p,h2,h3,.node,svg')||t;if(selected)selected.classList.remove('sel-del');selected=blk;blk.classList.add('sel-del')},true);
+/* sekat interaksi biasa semasa edit (kecuali menaip) */
+['pointerdown'].forEach(ev=>stageEl.addEventListener(ev,e=>{if(editing&&e.target.closest('.flip,.chip,[data-reveal]')&&!e.target.isContentEditable){e.stopPropagation()}},true));
+const clean=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));d.querySelectorAll('.sel-del').forEach(x=>x.classList.remove('sel-del'));return d.innerHTML};
+function save(){const wasEdit=editing;if(wasEdit)setEdit(false);
+  const data={v:1,slides:slides.map(s=>s.dataset.deleted?null:(s.dataset.editedHtml||null)),deleted:slides.map(s=>!!s.dataset.deleted)};
+  if(ls.set(data))toast('Disimpan ✓');else toast('Tidak dapat simpan dalam pelayar ini');if(wasEdit)setEdit(true)}
+/* simpan HTML yang diedit: ambil semasa edit selesai supaya keadaan interaktif tak tersimpan */
+function snapshot(){slides.forEach((s,i)=>{s.dataset.editedHtml=clean(s.innerHTML)})}
+document.querySelector('[data-ed="del"]').onclick=()=>{if(!selected){toast('Klik dahulu elemen yang hendak dipadam');return}selected.remove();selected=null;toast('Dipadam. Tekan Simpan untuk kekal')};
+document.querySelector('[data-ed="slide"]').onclick=()=>{if(slides.filter(s=>!s.dataset.deleted).length<=1)return;const s=slides[cur];s.dataset.deleted='1';s.style.display='none';toast('Slaid dipadam. Tekan Simpan untuk kekal');nextAlive(1)};
+document.querySelector('[data-ed="save"]').onclick=()=>{snapshot();save()};
+document.querySelector('[data-ed="done"]').onclick=()=>{snapshot();setEdit(false);slides.forEach(initSlide);go(cur)};
+function nextAlive(d){let i=cur;for(let k=0;k<slides.length;k++){i+=d;if(i<0||i>=slides.length)break;if(!slides[i].dataset.deleted){go(i);return}}for(let j=0;j<slides.length;j++)if(!slides[j].dataset.deleted){go(j);return}}
+/* langkau slaid dipadam semasa navigasi */
+const _go=go;window.go=go=function(i){if(slides[i]&&slides[i].dataset.deleted){const d=i>=cur?1:-1;let j=i;while(slides[j]&&slides[j].dataset.deleted)j+=d;if(!slides[j])return;i=j}_go(i)};
+mk(IK.edit,'Edit isi (E)',()=>{if(editing){snapshot();setEdit(false);slides.forEach(initSlide);go(cur)}else{slides.forEach((s,i)=>{s.innerHTML=s.dataset.editedHtml||original[i]});setEdit(true);toast('Mod Edit aktif')}});
+mk(IK.save,'Simpan',()=>{snapshot();save()});
+mk(IK.undo,'Pulih isi asal',()=>{ls.del();slides.forEach((s,i)=>{s.innerHTML=original[i];delete s.dataset.editedHtml;delete s.dataset.deleted;s.style.display='';initSlide(s)});setEdit(false);go(0);toast('Isi asal dipulihkan')});
+mk(IK.print,'Cetak (P)',()=>{document.getElementById('printPanel').classList.toggle('show')});
+/* muat suntingan tersimpan */
+const saved=ls.get();
+if(saved&&saved.slides&&saved.slides.length===slides.length){slides.forEach((s,i)=>{if(saved.deleted&&saved.deleted[i]){s.dataset.deleted='1';s.style.display='none'}else if(saved.slides[i]){s.innerHTML=saved.slides[i];s.dataset.editedHtml=saved.slides[i];initSlide(s)}});
+  const hh=parseInt(location.hash.slice(1));go(hh>0?hh-1:0);if(slides[cur].dataset.deleted)nextAlive(1);toast('Suntingan tersimpan dimuatkan')}
+/* === CETAK === */
+const secs=[...new Set(slides.map(s=>s.dataset.sec||'Umum'))],box=document.querySelector('[data-secs]');
+box.innerHTML=secs.map((s,i)=>`<label><input type="checkbox" checked data-sec-i="${i}"> ${s.replace(/</g,'&lt;')}</label>`).join('');
+document.querySelector('[data-closeprint]').onclick=()=>document.getElementById('printPanel').classList.remove('show');
+document.querySelector('[data-doprint]').onclick=()=>{const pick=new Set([...box.querySelectorAll('input:checked')].map(c=>secs[+c.dataset.secI]));const sk=document.querySelector('[data-skema]').checked;
+  const pa=document.getElementById('printArea');pa.className=sk?'with-skema':'';
+  const h1=slides[0].querySelector('h1'),title=h1?h1.innerText.replace(/\s+/g,' ').trim():document.title;
+  let html=`<div class="ph"><h1>${title.replace(/</g,'&lt;')}</h1><p>${document.title.replace(/</g,'&lt;')}${sk?' · dengan skema jawapan':''}</p><p>Nama: ______________________ &nbsp; Kelas: __________ &nbsp; Tarikh: __________</p></div>`;
+  slides.forEach((s,i)=>{if(s.dataset.deleted||!pick.has(s.dataset.sec||'Umum'))return;const c=document.createElement('div');c.innerHTML=s.dataset.editedHtml||original[i];
+    c.querySelectorAll('.reveal').forEach(r=>{const a=r.querySelector('.ans');if(a){a.classList.add('skema');r.insertAdjacentHTML('beforeend','<span class="ans-line"></span><span class="ans-line"></span>')}});
+    c.querySelectorAll('[data-qtext],[data-qopts],[data-qf],[data-qnext],[data-qnum],[data-qscore]').forEach(x=>x.remove());
+    c.querySelectorAll('.qdata li').forEach(li=>{const is=[...li.querySelectorAll('i')];is.forEach((x,k)=>x.textContent='ABCDEFG'[k]+'. '+x.textContent);const a=+li.dataset.a,ex=li.querySelector('em');const t=(is[a]?is[a].textContent:'')+(ex?' — '+ex.textContent:'');if(ex)ex.remove();li.insertAdjacentHTML('beforeend',`<em class="skema">${t.replace(/</g,'&lt;')}</em>`)});
+    c.querySelectorAll('.chip').forEach(ch=>{const b=ch.closest('[data-dd]');if(b&&ch.dataset.ans){const bin=b.querySelector(`[data-bin="${ch.dataset.ans}"] h3`);if(bin)ch.insertAdjacentHTML('beforeend',` <span class="skema">${bin.textContent.trim()}</span>`)}});
+    html+=`<div class="pslide ${s.classList.contains('divider')?'divider':''}"><div class="seclabel">${(s.dataset.sec||'').replace(/</g,'&lt;')}</div>${c.innerHTML}</div>`});
+  pa.innerHTML=html;document.getElementById('printPanel').classList.remove('show');toast('Membuka tetingkap cetak…');setTimeout(()=>{try{window.print()}catch(e){toast('Buka fail dalam Chrome untuk cetak')}},400)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable){e.stopImmediatePropagation();return}if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='e'||e.key==='E')bar.querySelector('[title^="Edit"]').click();if(e.key==='p'||e.key==='P')document.getElementById('printPanel').classList.toggle('show')},true);
+}
+
+</script>
+</body>
+</html>

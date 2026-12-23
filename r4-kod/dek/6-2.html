@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RBT Tahun 4 6.2: Pembangunan Kod Arahan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bgout);overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer;color:inherit}
+svg{overflow:visible}
+
+/* === PENTAS TETAP 1920x1080 === */
+#viewport{position:fixed;inset:0}
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;background:var(--paper);overflow:hidden;background-image:var(--pattern);background-size:var(--patsize,80px 80px)}
+.slide{position:absolute;inset:0;padding:84px 120px 150px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;transform:translateY(26px)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;transform:none}
+.slide.active .in{animation:rise .55s both}
+.slide.active .in:nth-child(2){animation-delay:.08s}.slide.active .in:nth-child(3){animation-delay:.16s}
+.slide.active .in:nth-child(4){animation-delay:.24s}.slide.active .in:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TIPOGRAFI === */
+.tag{display:inline-flex;align-items:center;gap:12px;font:700 27px var(--body);letter-spacing:.07em;text-transform:uppercase;background:var(--ink);color:var(--tagc);padding:8px 22px;border-radius:var(--tagr,8px);margin-bottom:22px}
+.tag:before{content:"";width:16px;height:16px;border-radius:var(--dotr,50%);background:var(--acc)}
+h1{font:var(--h1w,700) 104px/1.03 var(--head);letter-spacing:-.02em}
+h2{font:var(--h2w,700) 70px/1.06 var(--head);letter-spacing:-.012em;margin-bottom:34px;max-width:1650px}
+h3{font:var(--h2w,700) 42px/1.15 var(--head)}
+p,li{font-size:36px;line-height:1.4}
+.big{font-size:46px}.small{font-size:31px}
+.hl{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 6px}
+.c-acc{color:var(--accd)}.c-acc2{color:var(--acc2d)}.c-red{color:var(--red)}.c-gr{color:var(--green)}.c-mu{color:var(--ink2)}
+.ruj{position:absolute;right:120px;bottom:112px;font:600 22px var(--body);color:var(--ink2);opacity:.85;letter-spacing:.02em}
+.divider .ruj{color:var(--divmu)}
+
+/* === KOMPONEN ASAS === */
+.card{background:var(--card);border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:34px 40px}
+.row{display:flex;gap:40px}.col{display:flex;flex-direction:column;gap:26px}
+.btn{font:700 32px var(--body);border:4px solid var(--ink);background:var(--hl);color:var(--ink);border-radius:999px;padding:14px 38px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn.ghost{background:var(--card)}.btn.dark{background:var(--ink);color:var(--card)}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 29px var(--body);padding:10px 26px;border-radius:999px;border:3px solid var(--ink);background:var(--card)}
+.ico{width:1em;height:1em;vertical-align:-.12em;flex:none}
+
+/* === KLIK UNTUK DEDAH === */
+.reveal{position:relative;border:4px dashed var(--ink2);border-radius:var(--r);padding:26px 34px;background:var(--card);cursor:pointer;min-height:112px}
+.reveal .ans{opacity:0;transition:opacity .35s}
+.reveal .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;font:700 32px var(--body);color:var(--ink2);border-radius:var(--r);background:repeating-linear-gradient(-45deg,var(--card),var(--card) 18px,var(--paper2) 18px,var(--paper2) 36px);text-align:center;padding:0 20px}
+.reveal .cover:before{content:"";width:26px;height:26px;border-radius:50%;border:4px solid var(--ink2);flex:none;background:radial-gradient(var(--ink2) 30%,transparent 34%)}
+.reveal.open{border-style:solid;cursor:default}
+.reveal.open .ans{opacity:1}.reveal.open .cover{display:none}
+
+/* === KAD IMBAS === */
+.flip{perspective:1600px;cursor:pointer}
+.flip .inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;padding:26px 34px}
+.flip .back{transform:rotateY(180deg);background:var(--card)}
+.flip .hint{position:absolute;right:24px;bottom:14px;font-size:22px;opacity:.75}
+.flip .face p{font-size:32px}
+
+/* === SERET & LEPAS === */
+.chips{display:flex;flex-wrap:wrap;gap:18px;min-height:96px}
+.chip{font:700 30px/1.25 var(--body);background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:14px 22px;box-shadow:0 5px 0 var(--ink);cursor:grab;touch-action:none;user-select:none;max-width:560px}
+.chip.drag{position:fixed;z-index:999;cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+.chip.ok{background:var(--okbg);border-color:var(--green);box-shadow:0 5px 0 var(--green);cursor:default}
+.bin{flex:1;border:4px dashed var(--ink);border-radius:var(--r);padding:20px;min-height:300px;display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:12px;transition:background .2s;background:var(--card)}
+.bin h3{width:100%;font-size:36px}
+.bin .chip{padding:10px 16px;font-size:27px}
+.bin.over{background:var(--overbg)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+
+/* === HOTSPOT === */
+.hot{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--acc);border:5px solid var(--card);box-shadow:0 0 0 4px var(--ink);font:800 32px var(--head);color:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:pulse 1.8s infinite}
+.hot.seen{background:var(--ink2);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 var(--pulse)}70%{box-shadow:0 0 0 4px var(--ink),0 0 0 24px transparent}100%{box-shadow:0 0 0 4px var(--ink),0 0 0 0 transparent}}
+.hotdata{display:none}
+
+/* === PILIHAN JAWAPAN === */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.opt{font:600 32px/1.3 var(--body);text-align:left;background:var(--card);border:4px solid var(--ink);border-radius:20px;padding:18px 26px;box-shadow:0 6px 0 var(--ink);display:flex;gap:18px;align-items:center}
+.opt b{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:center;font-size:28px}
+.opt.right{background:var(--okbg);border-color:var(--green);box-shadow:0 6px 0 var(--green)}
+.opt.wrong{background:var(--badbg);border-color:var(--red);box-shadow:0 6px 0 var(--red)}
+.fb{font:700 32px var(--body);min-height:48px;margin-top:20px}
+
+/* === BAR KAWALAN === */
+#bar{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;gap:16px;padding:0 40px;z-index:50}
+#bar .ctl{width:66px;height:66px;border-radius:50%;border:3px solid var(--ink);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--ink)}
+#bar .ctl svg{width:32px;height:32px}
+#bar .ctl.main{width:82px;height:82px;background:var(--ink);color:var(--card)}
+#bar .ctl.off{opacity:.5}
+#prog{flex:1;height:14px;background:var(--progbg);border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+#count{font:700 30px var(--body);min-width:110px;text-align:center}
+.secLabel{font:700 25px var(--body);color:var(--ink2);min-width:300px}
+body.ondark #count,body.ondark #secLabel{color:var(--divmu)}
+
+/* === PANEL === */
+.panel{position:absolute;z-index:80;background:var(--card);border:4px solid var(--ink);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.3);display:none}
+.panel.show{display:block}
+#menu{left:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:26px}
+#menu button{display:block;width:100%;text-align:left;font:600 27px var(--body);border:none;background:none;padding:11px 16px;border-radius:14px}
+#menu button:hover,#menu button.cur{background:var(--paper2)}
+#notes{right:40px;bottom:120px;width:780px;max-height:820px;overflow:auto;padding:30px 36px;background:var(--notebg)}
+#notes h4{font:700 34px var(--head);margin-bottom:12px}
+#notes div{font-size:27px;line-height:1.45}
+#notes li{font-size:27px;margin-left:30px}
+.nota{display:none}
+
+/* === PEMASA & RODA === */
+.timer{font:800 160px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.end{color:var(--red);animation:shake .5s 3}
+#wheelWrap{position:relative;width:430px;height:430px}
+#wheelWrap:after{content:"";position:absolute;top:-18px;left:50%;margin-left:-26px;border:26px solid transparent;border-top:46px solid var(--ink)}
+#wheel{width:430px;height:430px;transition:transform 4.2s cubic-bezier(.17,.89,.2,1)}
+textarea{font:600 28px var(--body);border:3px solid var(--ink);border-radius:18px;padding:16px;width:100%;resize:none;background:var(--card);color:var(--ink)}
+
+/* === PETA KONSEP === */
+.cm{position:relative;width:1680px;height:660px}
+.node{position:absolute;padding:18px 26px;border:4px solid var(--ink);border-radius:22px;background:var(--card);font:700 30px/1.25 var(--body);box-shadow:var(--shadow);opacity:0;transform:scale(.8);transition:all .4s;text-align:center}
+.node.root{background:var(--ink);color:var(--card)}
+.node.on{opacity:1;transform:none}
+
+/* === PEMBAHAGI === */
+.divider{background:var(--divbg);color:#fff}
+.divider .num{font:var(--h1w,700) 340px/.8 var(--head);color:var(--acc)}
+.divider h2{color:#fff;font-size:96px}
+.divider p{color:var(--divmu)}
+.divider .tag{background:var(--acc);color:var(--ink)}
+.divider .tag:before{background:var(--ink)}
+.divider .wm{position:absolute;right:50px;bottom:150px;width:420px;height:420px;opacity:.13}
+
+/* === BLOK (gambar rajah blok) === */
+.blk{display:block;text-align:center;font:700 30px/1.2 var(--body);border:4px solid var(--ink);border-radius:16px;padding:16px 18px;background:var(--card);box-shadow:0 5px 0 var(--ink)}
+.blk.i{background:var(--cin)}.blk.p{background:var(--cpr)}.blk.o{background:var(--cout)}
+.ipo{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;align-items:center;gap:10px}
+.ipo .hd{font:700 30px var(--body);text-align:center;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.ipo .ar{height:6px;background:var(--ink);position:relative}
+.ipo .ar:after{content:"";position:absolute;right:-6px;top:-11px;border:14px solid transparent;border-left:20px solid var(--ink);border-right:0}
+.colstack{display:flex;flex-direction:column;gap:16px}
+
+/* === JADUAL === */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:4px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.tbl th{background:var(--ink);color:var(--card);font:700 28px var(--body);text-align:left;padding:14px 18px}
+.tbl td{font-size:28px;line-height:1.35;padding:12px 18px;border-top:2px solid var(--paper2);vertical-align:top}
+.tbl td.rv{cursor:pointer}
+.tbl td.rv>span{opacity:0;transition:opacity .3s}
+.tbl td.rv.open>span{opacity:1}
+.tbl td.rv:not(.open){background:repeating-linear-gradient(-45deg,var(--card),var(--card) 14px,var(--paper2) 14px,var(--paper2) 28px)}
+
+/* === ANGKA BERNOMBOR === */
+.nlist{display:flex;flex-direction:column;gap:16px}
+.nlist .card{display:flex;gap:22px;align-items:flex-start;padding:20px 28px}
+.nlist .n{flex:none;width:58px;height:58px;border-radius:14px;background:var(--acc);color:var(--ink);font:800 32px var(--head);display:flex;align-items:center;justify-content:center;border:3px solid var(--ink)}
+.tprow{display:flex;gap:16px;flex-wrap:wrap}.tprow span{flex:1 1 30%;font-size:26px;padding:10px 14px;border-radius:16px;background:var(--paper2)}
+.tprow b{color:var(--accd)}
+.col>.tag{align-self:flex-start}
+body.ondark #bar .ctl.main{background:var(--acc);color:var(--ink)}
+.ipo.sm{grid-template-columns:1fr 36px 1fr 36px 1fr;gap:6px}.ipo.sm .blk{font-size:24px;padding:12px 8px}.ipo.sm .hd{font-size:22px}
+.stepfix{position:absolute;right:120px;bottom:150px}
+.node{color:var(--ink)}.node.root{color:var(--card)}
+/* === ADDON: skrin === */
+.print-only,.skema{display:none!important}
+#toast{position:absolute;left:50%;top:30px;transform:translateX(-50%);background:var(--ink);color:#fff;font:700 30px var(--body);padding:14px 30px;border-radius:999px;z-index:120;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#editBar{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:none;gap:14px;z-index:110;background:var(--card);border:4px solid var(--ink);border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);align-items:center}
+body.editing #editBar{display:flex}
+#editBar button{font:700 26px var(--body);border:3px solid var(--ink);border-radius:999px;padding:8px 20px;background:var(--card);color:var(--ink)}
+#editBar button.pri{background:var(--hl)}
+#editBar span{font:700 24px var(--body);color:var(--ink2)}
+body.editing [contenteditable=true]{outline:3px dashed rgba(47,111,222,.55);outline-offset:4px;cursor:text}
+body.editing [contenteditable=true]:focus{outline:4px solid var(--acc);background:rgba(47,111,222,.06)}
+body.editing .sel-del{outline:5px solid var(--red)!important;background:rgba(214,40,57,.08)!important}
+body.editing .reveal .ans{opacity:1}body.editing .reveal .cover{display:none}
+body.editing .flip .inner{transform:none!important}
+body.editing .flip .face{position:relative;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;height:auto;margin-bottom:10px}
+body.editing .flip{overflow:auto}
+#printPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;max-height:900px;overflow:auto;padding:36px 42px;z-index:130}
+#printPanel label{display:flex;align-items:center;gap:16px;font:600 30px var(--body);padding:8px 0;cursor:pointer}
+#printPanel input[type=checkbox]{width:34px;height:34px;accent-color:var(--acc)}
+#printArea{display:none}
+.qdata{display:none}
+body.editing .slide .qdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:var(--notebg);border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .qdata li{font-size:24px;margin-bottom:12px}body.editing .qdata b,body.editing .qdata i,body.editing .qdata em{display:block}
+body.editing .qdata:before{content:"Soalan kuiz (edit di sini; data-a = nombor jawapan betul, 0 = A)";display:block;font:700 22px var(--body);margin:0 0 10px -30px}
+/* === ADDON: cetak === */
+@media print{
+  #printArea .qdata{display:block!important;padding-left:6mm}#printArea .qdata li{margin-bottom:3mm}#printArea .qdata b{display:block}#printArea .qdata i{display:block;font-style:normal;margin-left:4mm}#printArea .qdata em{display:none}#printArea.with-skema .qdata em.skema{display:block!important}
+  @page{size:A4;margin:14mm}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  #viewport{display:none!important}
+  #printArea{display:block!important;font-family:var(--body);color:#000}
+  #printArea .ph{border-bottom:3px solid #000;margin-bottom:10mm;padding-bottom:4mm}
+  #printArea .ph h1{font:800 22pt/1.1 var(--head)}#printArea .ph p{font-size:11pt}
+  #printArea .pslide{break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px dashed #999}
+  #printArea .pslide *:not(svg *){position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;animation:none!important;box-shadow:none!important;max-width:100%!important;min-height:0!important;height:auto!important;width:auto!important}
+  #printArea .seclabel{font:700 9pt var(--body);text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #printArea h1,#printArea .divider .num{font:800 20pt/1.15 var(--head)!important;color:#000!important}
+  #printArea h2{font:800 16pt/1.2 var(--head)!important;margin:2mm 0 3mm!important;color:#000!important}
+  #printArea h3{font:800 12.5pt/1.25 var(--head)!important;color:#000!important}
+  #printArea p,#printArea li,#printArea .chip,#printArea .pill,#printArea .opt,#printArea .m-item,#printArea .node,#printArea td,#printArea th,#printArea div{font-size:11pt!important;line-height:1.4!important}
+  #printArea .tag{font-size:8pt!important;padding:1mm 3mm!important;margin-bottom:2mm!important}
+  #printArea .card,#printArea .reveal,#printArea .flip .face,#printArea .bin,#printArea .chip,#printArea .opt,#printArea .m-item{border:1px solid #444!important;border-radius:3mm!important;padding:2.5mm 4mm!important;margin:1.5mm 0!important;background:#fff!important;color:#000!important}
+  #printArea .row,#printArea .opts,#printArea .chips,#printArea .match{display:flex!important;flex-wrap:wrap!important;gap:3mm!important}
+  #printArea .row>*,#printArea .opts>*{flex:1 1 45%!important}
+  #printArea svg{max-height:70mm!important;width:auto!important;max-width:100%!important}
+  #printArea .flip .inner{display:block!important}
+  #printArea .flip .back{border-style:dashed!important}
+  #printArea .flip .face{color:#000!important}#printArea .flip .face *{color:#000!important}
+  #printArea .reveal .cover,#printArea button,#printArea input,#printArea textarea,#printArea canvas,#printArea .hot,#printArea .timer,#printArea .ba .handle,#printArea .nota,#printArea .stopno,#printArea .hint,#printArea [data-noprint]{display:none!important}
+  #printArea .ans-line{display:block!important;border-bottom:1px solid #000;height:9mm;margin:1mm 0}
+  #printArea .print-only{display:block!important}
+  #printArea.with-skema .skema{display:block!important;border:1.5px solid #0a7;background:#effaf4!important;padding:2mm 4mm!important;margin-top:2mm!important;border-radius:2mm}
+  #printArea.with-skema .skema::before{content:"Skema: ";font-weight:800}
+}
+@media print{#wheelWrap:after,.wheelWrap:after{display:none!important}}
+
+@media print{#printArea .ruj{display:block!important;font-size:8pt!important;color:#555!important}#printArea .tbl td.rv>span{opacity:1!important;visibility:hidden}#printArea.with-skema .tbl td.rv>span{visibility:visible}#printArea .tbl td.rv{background:none!important}#printArea .tbl{border:1px solid #444!important}#printArea .tbl th{background:#eee!important;color:#000!important}#printArea .blk{border:1px solid #444!important;box-shadow:none!important;background:#fff!important}#printArea .ipo{display:grid!important}}
+body.editing .slide .hotdata{display:block;position:absolute;right:60px;top:120px;width:820px;max-height:760px;overflow:auto;background:var(--notebg);border:4px solid var(--ink);border-radius:24px;padding:20px 30px 20px 60px;z-index:5}
+body.editing .hotdata li{font-size:26px}body.editing .hotdata b,body.editing .hotdata span{display:block}
+body.editing .tbl td.rv>span{opacity:1}
+@media print{#printArea .hotdata{display:block!important;padding-left:6mm}#printArea .hotdata b{display:block}#printArea #wheelWrap:after,#printArea .wm,#printArea .tag:before{display:none!important}}
+:root{--red:#C2410C;--green:#15803D;--okbg:#DCFCE7;--badbg:#FEE2E2;--card:#FFFFFF;--body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;--r:18px;--bgout:#2A1240;--paper:#FBF5FF;--paper2:#EEDCFB;--ink:#2E1065;--ink2:#6B4E91;--acc:#FFAB19;--accd:#B45309;--acc2:#4C97FF;--acc2d:#1D4ED8;--hl:#FDE68A;--tagc:#FDE68A;--shadow:0 8px 0 rgba(46,16,101,.16);--overbg:rgba(255,171,25,.18);--pulse:rgba(255,171,25,.6);--progbg:rgba(46,16,101,.12);--notebg:#FFFBEB;--divbg:#2E1065;--divmu:#DDD6FE;--cin:#EDE9FE;--cpr:#FEF3C7;--cout:#DCFCE7;--head:'Baloo 2','Segoe UI',sans-serif;--pattern:radial-gradient(rgba(124,58,237,.08) 3px,transparent 3.5px);--patsize:40px 40px}
+.small{font-size:33px}p,li{font-size:37px}.tbl td{font-size:31px}.tbl th{font-size:30px}.chip{font-size:32px}.bin .chip{font-size:30px}.flip .face p{font-size:34px}.node{font-size:31px}#notes div,#notes li{font-size:29px}.reveal .cover{font-size:32px}.opt{font-size:33px}.pill{font-size:30px}.blk{font-size:31px}.slist{list-style:none;display:flex;flex-direction:column;gap:12px;min-height:80px}.slist li{display:flex;gap:18px;align-items:center;font:700 32px var(--body);background:var(--okbg);border:3px solid var(--green);border-radius:16px;padding:10px 20px}.slist li .n{flex:none;width:48px;height:48px;border-radius:12px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font:800 28px var(--head)}.susun .chips .chip{cursor:pointer}.kos input{font:700 32px var(--body);width:110px;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;text-align:center;background:var(--paper)}.kos .tot td{font-weight:800;background:var(--paper2)}.runstage{position:relative;height:300px;border:4px solid var(--ink);border-radius:18px;background:var(--card);overflow:hidden}.runstage .sp{position:absolute;bottom:40px;width:110px;height:150px;margin-left:-55px;transition-property:left;transition-timing-function:linear}.runstage .bub{position:absolute;bottom:200px;transform:translateX(-30%);background:#fff;border:3px solid var(--ink);border-radius:20px;padding:8px 16px;font:700 26px var(--body);white-space:nowrap;opacity:0;transition:opacity .2s;color:#111}.runstage .note{position:absolute;top:18px;right:24px;font:800 30px var(--head);opacity:0;color:var(--accd)}.runstage .mk{position:absolute;bottom:8px;font:700 22px var(--body);color:var(--ink2);transform:translateX(-50%)}.runstage .gl{position:absolute;left:30px;right:30px;bottom:38px;height:4px;background:var(--paper2)}.tog{display:flex;gap:10px}.tog .btn.on{background:var(--ink);color:var(--card)}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section class="slide" data-sec="Pengenalan">
+<div class="row" style="height:100%;align-items:center"><div class="col" style="flex:1.2"><span class="tag in">RBT · Tahun 4 · Bab 6 Reka Bentuk Pengaturcaraan</span><h1 class="in">Pembangunan<br><span class="c-acc">Kod Arahan</span></h1><div class="card in" style="margin-top:10px;padding:24px 34px"><p class="small" style="font-weight:700;margin-bottom:6px">Pada akhir pelajaran, saya boleh:</p><p class="small">1. mengenal pasti fitur antara muka Scratch<br>2. menggerakkan objek, memasukkan dialog, bunyi dan objek baharu<br>3. membina, menguji dan membaiki atur cara jujukan<br>4. menghasilkan dan membentangkan atur cara baharu</p></div></div><div class="in" style="flex:.8;display:flex;justify-content:center"><div class="card" style="padding:20px"><svg viewBox="0 0 435 301" width="435" height="301" aria-hidden="true"><path d="M6 41.0 Q46 2 96 33.0 L285.0 33.0 Q293.0 33.0 293.0 41.0 L293.0 88.0 Q293.0 96.0 285.0 96.0 L60 96.0 l-6 7 h-16 l-6 -7 L14 96.0 Q6 96.0 6 88.0Z" style="fill:#FFAB19;stroke:#CF8B17;stroke-width:2.5"/><text x="24" y="64" style="fill:#fff;font:700 30px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">when</text><path d="M110 80 V50 Q122 46 131 52 T140 52 V66 Q128 68 110 64" style="fill:#4CBF56;stroke:#2E8B37;stroke-width:2;stroke-linejoin:round"/><text x="149" y="64" style="fill:#fff;font:700 30px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">clicked</text><path d="M14 96.0 L26 96.0 l6 7 h16 l6 -7 L272.4 96.0 Q280.4 96.0 280.4 104.0 L280.4 151.0 Q280.4 159.0 272.4 159.0 L60 159.0 l-6 7 h-16 l-6 -7 L14 159.0 Q6 159.0 6 151.0 L6 104.0 Q6 96.0 14 96.0Z" style="fill:#4C97FF;stroke:#3373CC;stroke-width:2.5"/><text x="24" y="128" style="fill:#fff;font:700 30px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">move</text><rect x="106" y="109" width="56" height="37" rx="19" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="134" y="128" style="fill:#333;font:700 27px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">10</text><text x="172" y="128" style="fill:#fff;font:700 30px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">steps</text><path d="M14 159.0 L26 159.0 l6 7 h16 l6 -7 L419.2 159.0 Q427.2 159.0 427.2 167.0 L427.2 214.0 Q427.2 222.0 419.2 222.0 L60 222.0 l-6 7 h-16 l-6 -7 L14 222.0 Q6 222.0 6 214.0 L6 167.0 Q6 159.0 14 159.0Z" style="fill:#9966FF;stroke:#774DCB;stroke-width:2.5"/><text x="24" y="190" style="fill:#fff;font:700 30px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">say</text><rect x="88" y="172" width="121" height="37" rx="4" style="fill:#fff;stroke:#774DCB;stroke-width:2"/><text x="149" y="190" style="fill:#333;font:700 27px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">Hello!</text><text x="219" y="190" style="fill:#fff;font:700 30px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">for</text><rect x="283" y="172" width="44" height="37" rx="19" style="fill:#fff;stroke:#774DCB;stroke-width:2"/><text x="305" y="190" style="fill:#333;font:700 27px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">2</text><text x="337" y="190" style="fill:#fff;font:700 30px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">secs</text><path d="M14 222.0 L26 222.0 l6 7 h16 l6 -7 L312.8 222.0 Q320.8 222.0 320.8 230.0 L320.8 277.0 Q320.8 285.0 312.8 285.0 L60 285.0 l-6 7 h-16 l-6 -7 L14 285.0 Q6 285.0 6 277.0 L6 230.0 Q6 222.0 14 222.0Z" style="fill:#CF63CF;stroke:#BD42BD;stroke-width:2.5"/><text x="24" y="254" style="fill:#fff;font:700 30px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">play sound</text><rect x="214" y="235" width="89" height="37" rx="4" style="fill:#fff;stroke:#BD42BD;stroke-width:2"/><text x="258" y="254" style="fill:#333;font:700 27px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">meow</text></svg></div></div></div>
+<p class="ruj">DSKP SP 6.2.1–6.2.6 · Buku teks ms 86–97</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>Bab 6 bahagian 2: SK 6.2 Pembangunan Kod Arahan (SP 6.2.1–6.2.6). Blok pada kulit dilukis semula dalam gaya blok (bukan tangkapan skrin).<br><b>SP 6.2.1–6.2.6</b> · Buku teks ms 86–97.</div></aside>
+</section>
+<section class="slide" data-sec="Pengenalan">
+<span class="tag in">Jom fikir!</span><h2 class="in">Bagaimana watak ini bergerak dan bercakap?</h2><div class="row" style="align-items:stretch;gap:30px"><div class="card in" style="flex:.9;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 420 340" width="420" height="340" aria-hidden="true"><rect x="5" y="5" width="410" height="330" rx="14" style="fill:#fff;stroke:var(--ink);stroke-width:4"/><g transform="translate(150 290) scale(1.1)"><path d="M-40 0 L-26 -90 L26 -90 L40 0Z" style="fill:#F472B6;stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/><rect x="-24" y="0" width="12" height="26" style="fill:#7C2D12"/><rect x="12" y="0" width="12" height="26" style="fill:#7C2D12"/><circle cx="0" cy="-118" r="32" style="fill:#FDE3C8;stroke:var(--ink);stroke-width:4"/><path d="M-34 -118 Q-36 -160 0 -156 Q36 -160 34 -118 Q30 -138 0 -140 Q-30 -138 -34 -118Z" style="fill:#1F2937"/><circle cx="-11" cy="-118" r="4" style="fill:var(--ink)"/><circle cx="11" cy="-118" r="4" style="fill:var(--ink)"/><path d="M-10 -104 Q0 -96 10 -104" style="fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round"/></g><rect x="220" y="40" width="180" height="70" rx="20" style="fill:#fff;stroke:#111;stroke-width:3"/><text x="310" y="75" style="font:700 26px var(--body);fill:#111" text-anchor="middle" dominant-baseline="central">Hello!</text></svg></div><div class="col in" style="flex:1.1"><div class="reveal" data-reveal><div class="cover">Klik: Apa yang menggerakkannya?</div><div class="ans"><p><b>Blok arahan</b> yang disusun.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Di mana kita susun blok?</div><div class="ans"><p>Dalam aplikasi pengaturcaraan seperti <b>Scratch</b>.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Apa lagi boleh dibina?</div><div class="ans"><p>Animasi, permainan dan simulasi.</p></div></div></div></div>
+<p class="ruj">DSKP SP 6.2.1 · Buku teks ms 86</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Buku teks ms 86: Scratch ialah aplikasi pengaturcaraan untuk membina program seperti animasi, permainan dan simulasi.<br><b>SP 6.2.1</b> · Buku teks ms 86.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 6.2.1">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5"><path d="M8 20h20l4 5h10l4-5h46v22H8z"/><path d="M8 52h20l4 5h10l4-5h30v22H8z"/></g></svg><div class="row" style="height:100%;align-items:center;gap:80px"><div class="num in">A</div><div class="col"><span class="tag in">Bahagian A</span><h2 class="in">Fitur Antara Muka</h2><p class="in">SP 6.2.1 Mengenal pasti fitur-fitur pada antara muka perisian pengaturcaraan</p></div></div>
+<p class="ruj">DSKP SP 6.2.1 · Buku teks ms 86</p>
+<aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian A.<br><b>SP 6.2.1</b> · Buku teks ms 86–87.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.1">
+<span class="tag in">SP 6.2.1 · Scratch</span><h2 class="in" style="margin-bottom:24px">Apakah Scratch?</h2><div class="card in" style="border-color:var(--accd);border-width:6px;margin-bottom:26px"><p class="big">Scratch ialah <span class="hl">aplikasi pengaturcaraan</span> untuk membina program seperti <b>animasi, permainan dan simulasi</b>.</p></div><div class="row in" style="gap:24px"><div class="reveal" data-reveal style="flex:1"><div class="cover">Klik: Mudah diperoleh?</div><div class="ans"><p class="small">Ya. Mesra pengguna dan daripada <b>sumber terbuka</b>.</p></div></div><div class="reveal" data-reveal style="flex:1"><div class="cover">Klik: Aplikasi lain?</div><div class="ans"><p class="small"><b>Micro bit</b>, <b>BYOB/Snap</b> dan <b>Blockly</b>.</p></div></div></div>
+<p class="ruj">DSKP SP 6.2.1 · Buku teks ms 86</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Buku teks ms 86 dan nota DSKP SK 6.2: aplikasi pengaturcaraan selain Scratch di pasaran/sumber terbuka seperti Micro bit, BYOB/Snap dan Blockly. Nota guru ms 86: tunjukkan fitur pada aplikasi lain.<br><b>SP 6.2.1</b> · Buku teks ms 86.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.1">
+<span class="tag in">SP 6.2.1 · Klik titik</span><h2 class="in" style="margin-bottom:14px">Sembilan fitur antara muka</h2><div class="row" style="gap:30px;align-items:flex-start"><div class="card in" style="position:relative;width:1040px;height:610px;padding:20px"><div style="position:relative;width:1000px;height:570px"><svg viewBox="0 0 1000 570" width="1000" height="570" aria-hidden="true"><rect x="0" y="0" width="1000" height="570" rx="10" style="fill:#F8FAFC;stroke:var(--ink);stroke-width:4"/><rect x="0" y="0" width="1000" height="44" rx="6" style="fill:#93C5FD;stroke:var(--ink);stroke-width:3"/><text x="500.0" y="22.0" style="fill:#111;font:700 22px var(--body)" text-anchor="middle" dominant-baseline="central">Bar Menu</text><rect x="10" y="96" width="430" height="300" rx="6" style="fill:#FFFFFF;stroke:var(--ink);stroke-width:3"/><text x="225.0" y="126" style="fill:#111;font:700 22px var(--body)" text-anchor="middle" dominant-baseline="central">Stage</text><rect x="10" y="404" width="430" height="156" rx="6" style="fill:#E5E7EB;stroke:var(--ink);stroke-width:3"/><text x="225.0" y="434" style="fill:#111;font:700 22px var(--body)" text-anchor="middle" dominant-baseline="central">Sprite List</text><rect x="450" y="52" width="540" height="40" rx="6" style="fill:#FDE68A;stroke:var(--ink);stroke-width:3"/><text x="720.0" y="72.0" style="fill:#111;font:700 22px var(--body)" text-anchor="middle" dominant-baseline="central">Tabs</text><rect x="450" y="96" width="200" height="464" rx="6" style="fill:#DDD6FE;stroke:var(--ink);stroke-width:3"/><text x="550.0" y="126" style="fill:#111;font:700 22px var(--body)" text-anchor="middle" dominant-baseline="central">Blocks Palette</text><rect x="660" y="96" width="330" height="464" rx="6" style="fill:#F1F5F9;stroke:var(--ink);stroke-width:3"/><text x="825.0" y="126" style="fill:#111;font:700 22px var(--body)" text-anchor="middle" dominant-baseline="central">Scripts Area</text><path d="M352 58 V82 M352 58 q8 -4 16 0 t14 0 v12 q-8 4 -16 0 t-14 0" style="fill:#4CBF56;stroke:#2E8B37;stroke-width:3"/><polygon points="421,75 415,81 405,81 399,75 399,65 405,59 415,59 421,65" style="fill:#EF4444;stroke:#B91C1C;stroke-width:2"/><rect x="200" y="10" width="22" height="22" rx="4" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><rect x="230" y="10" width="22" height="22" rx="4" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><rect x="260" y="10" width="22" height="22" rx="4" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><rect x="290" y="10" width="22" height="22" rx="4" style="fill:#fff;stroke:var(--ink);stroke-width:2"/><g transform="translate(200 300) scale(0.8)"><path d="M-40 0 L-26 -90 L26 -90 L40 0Z" style="fill:#F472B6;stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/><rect x="-24" y="0" width="12" height="26" style="fill:#7C2D12"/><rect x="12" y="0" width="12" height="26" style="fill:#7C2D12"/><circle cx="0" cy="-118" r="32" style="fill:#FDE3C8;stroke:var(--ink);stroke-width:4"/><path d="M-34 -118 Q-36 -160 0 -156 Q36 -160 34 -118 Q30 -138 0 -140 Q-30 -138 -34 -118Z" style="fill:#1F2937"/><circle cx="-11" cy="-118" r="4" style="fill:var(--ink)"/><circle cx="11" cy="-118" r="4" style="fill:var(--ink)"/><path d="M-10 -104 Q0 -96 10 -104" style="fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round"/></g><rect x="30" y="470" width="70" height="70" rx="8" style="fill:#fff;stroke:#3B82F6;stroke-width:4"/><g transform="translate(65 530) scale(0.35)"><path d="M-40 0 L-26 -90 L26 -90 L40 0Z" style="fill:#F472B6;stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/><rect x="-24" y="0" width="12" height="26" style="fill:#7C2D12"/><rect x="12" y="0" width="12" height="26" style="fill:#7C2D12"/><circle cx="0" cy="-118" r="32" style="fill:#FDE3C8;stroke:var(--ink);stroke-width:4"/><path d="M-34 -118 Q-36 -160 0 -156 Q36 -160 34 -118 Q30 -138 0 -140 Q-30 -138 -34 -118Z" style="fill:#1F2937"/><circle cx="-11" cy="-118" r="4" style="fill:var(--ink)"/><circle cx="11" cy="-118" r="4" style="fill:var(--ink)"/><path d="M-10 -104 Q0 -96 10 -104" style="fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round"/></g><rect x="465" y="150" width="150" height="34" rx="6" style="fill:#4C97FF"/><rect x="465" y="198" width="150" height="34" rx="6" style="fill:#9966FF"/><rect x="465" y="246" width="150" height="34" rx="6" style="fill:#CF63CF"/><rect x="465" y="294" width="150" height="34" rx="6" style="fill:#FFAB19"/><rect x="690" y="160" width="190" height="40" rx="8" style="fill:#FFAB19"/><rect x="690" y="202" width="220" height="36" rx="6" style="fill:#4C97FF"/></svg><div class="hot" data-hot="0" style="left:110px;top:22px">1</div><div class="hot" data-hot="1" style="left:200px;top:230px">2</div><div class="hot" data-hot="2" style="left:380px;top:108px">3</div><div class="hot" data-hot="3" style="left:260px;top:60px">4</div><div class="hot" data-hot="4" style="left:720px;top:72px">5</div><div class="hot" data-hot="5" style="left:550px;top:360px">6</div><div class="hot" data-hot="6" style="left:380px;top:330px">7</div><div class="hot" data-hot="7" style="left:200px;top:480px">8</div><div class="hot" data-hot="8" style="left:850px;top:400px">9</div></div></div><div class="col in" style="flex:1"><span class="pill" data-hotcount>0 / 9 ditemui</span><div class="card" data-hotinfo data-lab="Fitur" data-empty="&lt;p class=&quot;c-mu&quot;&gt;Klik nombor untuk melihat fungsi fitur.&lt;/p&gt;" style="min-height:380px"></div></div></div><ol class="hotdata"><li><b>Bar Menu</b><span>Empat menu untuk pelbagai operasi seperti membuka dan menyimpan fail.</span></li><li><b>Sprite (peperi)</b><span>Imej grafik yang digunakan sebagai objek dan melakukan arahan seperti yang diatur cara.</span></li><li><b>Play / Stop</b><span>Bendera hijau diklik untuk memulakan. Oktagon merah diklik untuk memberhentikan.</span></li><li><b>Cursor Tools</b><span>Menduplikasi, menghapuskan, membesarkan dan mengecilkan Sprite serta memberi bantuan.</span></li><li><b>Tabs</b><span>Menu Scripts, Costumes dan Sounds: merancang pergerakan, memaparkan Costumes, memasukkan bunyi.</span></li><li><b>Blocks Palette</b><span>Mengandungi 10 menu untuk memberi arahan kepada objek yang dipilih.</span></li><li><b>Stage</b><span>Pentas untuk Sprite bergerak dan berinteraksi.</span></li><li><b>Sprite List</b><span>Memaparkan Sprite yang digunakan dalam projek.</span></li><li><b>Scripts Area</b><span>Tempat menyusun blok dari Blocks Palette untuk membentuk atur cara.</span></li></ol>
+<p class="ruj">DSKP SP 6.2.1 · Buku teks ms 86–87</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Fitur dan fungsi daripada buku teks ms 86–87. Rajah ialah skema susun atur (lukisan sendiri, bukan tangkapan skrin). Nama fitur dikekalkan dalam bahasa Inggeris seperti pada aplikasi. TP1 DSKP: menyatakan sekurang-kurangnya 4 fitur.<br><b>SP 6.2.1</b> · Buku teks ms 86–87.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.1">
+<span class="tag in">Aktiviti · Seret dan lepas</span><h2 class="in" style="margin-bottom:20px">Padankan fungsi dengan fitur</h2><div class="dd in" data-dd><div class="chips" style="margin-bottom:22px;"><div class="chip" data-ans="st">Pentas Sprite bergerak</div><div class="chip" data-ans="sa">Tempat menyusun blok</div><div class="chip" data-ans="bp">10 menu blok arahan</div><div class="chip" data-ans="sl">Senarai Sprite dalam projek</div></div><div class="row" style="gap:24px;flex-wrap:nowrap;gap:16px"><div class="bin" data-bin="st" style="border-color:var(--accd);min-height:260px"><h3 style="color:var(--accd)">Stage</h3></div><div class="bin" data-bin="sa" style="border-color:var(--acc2d);min-height:260px"><h3 style="color:var(--acc2d)">Scripts Area</h3></div><div class="bin" data-bin="bp" style="border-color:var(--ink);min-height:260px"><h3 style="color:var(--ink)">Blocks Palette</h3></div><div class="bin" data-bin="sl" style="border-color:var(--ink2);min-height:260px"><h3 style="color:var(--ink2)">Sprite List</h3></div></div></div><div class="row" style="position:absolute;right:120px;top:96px;gap:20px;align-items:center"><span class="pill" data-score>0 betul</span><button class="btn ghost" data-reset>Cuba lagi ↺</button></div>
+<p class="ruj">DSKP SP 6.2.1 · Buku teks ms 87</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Fungsi diringkaskan daripada buku teks ms 87.<br><b>SP 6.2.1</b> · Buku teks ms 87.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 6.2.2">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5"><path d="M8 20h20l4 5h10l4-5h46v22H8z"/><path d="M8 52h20l4 5h10l4-5h30v22H8z"/></g></svg><div class="row" style="height:100%;align-items:center;gap:80px"><div class="num in">B</div><div class="col"><span class="tag in">Bahagian B</span><h2 class="in">Menggunakan Fitur</h2><p class="in">SP 6.2.2 Menggunakan fitur untuk menggerakkan objek, memasukkan dialog, bunyi dan objek baharu</p></div></div>
+<p class="ruj">DSKP SP 6.2.2 · Buku teks ms 88</p>
+<aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian B.<br><b>SP 6.2.2</b> · Buku teks ms 88–91.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.2">
+<span class="tag in">SP 6.2.2 · Menu Events</span><h2 class="in" style="margin-bottom:26px">Pemula: bila Sprite mula beraksi?</h2><div class="in" style="display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:380px;gap:26px"><div class="flip"><div class="inner"><div class="face" style="background:var(--card);color:var(--ink);align-items:center;text-align:center"><h3 style="font-size:52px;color:var(--ink)"><svg viewBox="0 0 268 98" width="402" height="147" aria-hidden="true"><path d="M6 37.400000000000006 Q46 2 96 29.400000000000002 L254.2 29.400000000000002 Q262.2 29.400000000000002 262.2 37.400000000000006 L262.2 76.0 Q262.2 84.0 254.2 84.0 L60 84.0 l-6 7 h-16 l-6 -7 L14 84.0 Q6 84.0 6 76.0Z" style="fill:#FFAB19;stroke:#CF8B17;stroke-width:2.5"/><text x="24" y="57" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">when</text><path d="M100 70 V44 Q111 40 119 47 T126 46 V58 Q116 60 100 57" style="fill:#4CBF56;stroke:#2E8B37;stroke-width:2;stroke-linejoin:round"/><text x="135" y="57" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">clicked</text></svg></h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Sprite beraksi apabila <b>bendera hijau</b> diklik.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--card);color:var(--ink);align-items:center;text-align:center"><h3 style="font-size:52px;color:var(--ink)"><svg viewBox="0 0 396 98" width="594" height="147" aria-hidden="true"><path d="M6 37.400000000000006 Q46 2 96 29.400000000000002 L382.20000000000005 29.400000000000002 Q390.20000000000005 29.400000000000002 390.20000000000005 37.400000000000006 L390.20000000000005 76.0 Q390.20000000000005 84.0 382.20000000000005 84.0 L60 84.0 l-6 7 h-16 l-6 -7 L14 84.0 Q6 84.0 6 76.0Z" style="fill:#FFAB19;stroke:#CF8B17;stroke-width:2.5"/><text x="24" y="57" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">when</text><rect x="96" y="41" width="94" height="32" rx="4" style="fill:#fff;stroke:#CF8B17;stroke-width:2"/><text x="144" y="57" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">space</text><text x="201" y="57" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">key pressed</text></svg></h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Sprite beraksi apabila kekunci <b>bar palang</b> (space bar) diketik.</p></div></div></div><div class="flip"><div class="inner"><div class="face" style="background:var(--card);color:var(--ink);align-items:center;text-align:center"><h3 style="font-size:52px;color:var(--ink)"><svg viewBox="0 0 422 98" width="634" height="147" aria-hidden="true"><path d="M6 37.400000000000006 Q46 2 96 29.400000000000002 L408.4 29.400000000000002 Q416.4 29.400000000000002 416.4 37.400000000000006 L416.4 76.0 Q416.4 84.0 408.4 84.0 L60 84.0 l-6 7 h-16 l-6 -7 L14 84.0 Q6 84.0 6 76.0Z" style="fill:#FFAB19;stroke:#CF8B17;stroke-width:2.5"/><text x="24" y="57" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">when this sprite clicked</text></svg></h3><span class="hint">klik untuk pusing</span></div><div class="face back"><p>Sprite beraksi apabila <b>Sprite diklik</b>.</p></div></div></div></div>
+<p class="ruj">DSKP SP 6.2.2 · Buku teks ms 88</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Buku teks ms 88: untuk memulakan projek, tetapkan pemula dalam menu Events. Klik kad untuk melihat maksud setiap blok.<br><b>SP 6.2.2</b> · Buku teks ms 88.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.2">
+<span class="tag in">SP 6.2.2 · Blok</span><h2 class="in" style="margin-bottom:16px">Gerak, dialog dan bunyi</h2><div class="row" style="gap:30px;align-items:flex-start"><div style="flex:1.25"><table class="tbl in"><thead><tr><th style="width:26%">Tugas</th><th style="width:22%">Kategori blok</th><th style="width:52%">Blok atur cara (selepas pemula)</th></tr></thead><tbody><tr><td>A. Gerak objek</td><td>Motion</td><td><svg viewBox="0 0 260 75" width="313" height="90" aria-hidden="true"><path d="M14 6 L26 6 l6 7 h16 l6 -7 L246.48000000000002 6 Q254.48000000000002 6 254.48000000000002 14 L254.48000000000002 52.6 Q254.48000000000002 60.6 246.48000000000002 60.6 L60 60.6 l-6 7 h-16 l-6 -7 L14 60.6 Q6 60.6 6 52.6 L6 14 Q6 6 14 6Z" style="fill:#4C97FF;stroke:#3373CC;stroke-width:2.5"/><text x="24" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">move</text><rect x="96" y="17" width="52" height="32" rx="16" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="122" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">10</text><text x="158" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">steps</text></svg></td></tr><tr><td>B. Dialog</td><td>Looks</td><td><svg viewBox="0 0 396 75" width="475" height="90" aria-hidden="true"><path d="M14 6 L26 6 l6 7 h16 l6 -7 L382.24 6 Q390.24 6 390.24 14 L390.24 52.6 Q390.24 60.6 382.24 60.6 L60 60.6 l-6 7 h-16 l-6 -7 L14 60.6 Q6 60.6 6 52.6 L6 14 Q6 6 14 6Z" style="fill:#9966FF;stroke:#774DCB;stroke-width:2.5"/><text x="24" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">say</text><rect x="81" y="17" width="108" height="32" rx="4" style="fill:#fff;stroke:#774DCB;stroke-width:2"/><text x="135" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">Hello!</text><text x="199" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">for</text><rect x="256" y="17" width="44" height="32" rx="16" style="fill:#fff;stroke:#774DCB;stroke-width:2"/><text x="278" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">2</text><text x="310" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">secs</text></svg></td></tr><tr><td>C. Bunyi</td><td>Sound</td><td><svg viewBox="0 0 294 75" width="353" height="90" aria-hidden="true"><path d="M14 6 L26 6 l6 7 h16 l6 -7 L280.15999999999997 6 Q288.15999999999997 6 288.15999999999997 14 L288.15999999999997 52.6 Q288.15999999999997 60.6 280.15999999999997 60.6 L60 60.6 l-6 7 h-16 l-6 -7 L14 60.6 Q6 60.6 6 52.6 L6 14 Q6 6 14 6Z" style="fill:#CF63CF;stroke:#BD42BD;stroke-width:2.5"/><text x="24" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">play sound</text><rect x="190" y="17" width="80" height="32" rx="4" style="fill:#fff;stroke:#BD42BD;stroke-width:2"/><text x="230" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">meow</text></svg></td></tr></tbody></table></div><div class="col in" style="flex:.75;gap:16px"><div class="reveal" data-reveal><div class="cover">Klik: Nilai 10 ditukar kepada 100?</div><div class="ans"><p class="small">Sprite bergerak <b>lebih jauh</b>.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Tukar "Hello!"?</div><div class="ans"><p class="small">Taip <b>"Apa khabar Malaysia?"</b> dan klik bendera.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Bunyi asal?</div><div class="ans"><p class="small">Bunyi <b>meow</b>. Pilih bunyi lain dari Sound Library.</p></div></div></div></div>
+<p class="ruj">DSKP SP 6.2.2 · Buku teks ms 88–90</p>
+<aside class="nota"><h4>Nota Guru · 8 minit</h4><div>Langkah A, B, C buku teks ms 88–90: tentukan pemula (Events), pilih dan setkan blok, klik bendera, perhatikan. Aktiviti kendiri: tukar nilai 10, edit "Hello!" kepada "Apa khabar Malaysia?", tukar bunyi meow kepada birthday. Pastikan pembesar suara dikuatkan.<br><b>SP 6.2.2</b> · Buku teks ms 88–90.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.2">
+<span class="tag in">SP 6.2.2 · D. Objek baharu</span><h2 class="in" style="margin-bottom:22px">Memasukkan Sprite baharu</h2><div class="row in" style="gap:22px;align-items:stretch"><div class="card step" style="flex:1;padding:24px"><span class="nlist"><span class="n">1</span></span><p class="small" style="margin-top:12px">Klik <b>New Sprite</b> pada ruangan Sprite List.</p></div><div class="card step" style="flex:1;padding:24px"><span class="nlist"><span class="n">2</span></span><p class="small" style="margin-top:12px">Lihat pilihan pada <b>Sprite Library</b>.</p></div><div class="card step" style="flex:1;padding:24px"><span class="nlist"><span class="n">3</span></span><p class="small" style="margin-top:12px">Pilih satu objek baharu. Contoh: <b>Animals</b>.</p></div><div class="card step" style="flex:1;padding:24px"><span class="nlist"><span class="n">4</span></span><p class="small" style="margin-top:12px">Perhatikan paparan pada <b>Stage</b>.</p></div></div><div class="row in" style="margin-top:26px;align-items:center;gap:30px"><button class="btn" data-stepbtn>Seterusnya ▶</button><div class="card" style="flex:1;padding:18px 26px"><p class="small">Sprite juga boleh dimuat naik daripada fail: <b>Upload sprite from file</b>.</p></div></div>
+<p class="ruj">DSKP SP 6.2.2 · Buku teks ms 91</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Langkah D buku teks ms 91 (Choose sprite from library; Upload sprite from file). Aktiviti kendiri: ubah Sprite Butterfly2 kepada Fish1.<br><b>SP 6.2.2</b> · Buku teks ms 91.</div></aside>
+</section>
+<section class="slide divider" data-sec="SP 6.2.3–6.2.6">
+<svg class="wm" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5"><path d="M8 20h20l4 5h10l4-5h46v22H8z"/><path d="M8 52h20l4 5h10l4-5h30v22H8z"/></g></svg><div class="row" style="height:100%;align-items:center;gap:80px"><div class="num in">C</div><div class="col"><span class="tag in">Bahagian C</span><h2 class="in">Bina, Uji dan Bentang</h2><p class="in">SP 6.2.3 Membina atur cara jujukan · SP 6.2.4 Menjalankan dan membaiki ralat<br>SP 6.2.5 Atur cara baharu · SP 6.2.6 Membentangkan secara lisan</p></div></div>
+<p class="ruj">DSKP SP 6.2.3–6.2.6 · Buku teks ms 92</p>
+<aside class="nota"><h4>Nota Guru</h4><div>Mula bahagian C.<br><b>SP 6.2.3–6.2.6</b> · Buku teks ms 92–97.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.3–6.2.6">
+<span class="tag in">SP 6.2.3 · Situasi</span><h2 class="in" style="margin-bottom:16px">Rathi ke majlis hari jadi</h2><div class="row" style="gap:26px;align-items:flex-start"><div class="col in" style="flex:1"><div class="card" style="padding:20px 26px"><p class="small">Rathi ingin pergi ke majlis hari lahir rakannya. Dia mempercepat langkah sebaik sahaja terdengar bunyi muzik hari lahir.</p></div><div class="card" style="padding:20px 26px"><h3 class="c-acc" style="margin-bottom:6px">Algoritma</h3><p class="small">Pilih Sprite perempuan. Mula di kiri, bergerak ke tengah. Masukkan lagu hari lahir dan dialog. Selepas lagu, bergerak ke kanan <b>lebih pantas</b>.</p></div></div><div class="in" style="flex:1"><div class="card" style="font:400 32px/1.38 var(--body);padding:22px 30px;border-left-width:14px"><b>MULA</b><br><span><b>BERGERAK</b> dari A ke B</span><br><span><b>MASUKKAN</b> lagu hari lahir</span><br><span><b>MASUKKAN</b> dialog "Majlis sudah bermula, saya perlu cepat."</span><br><span><b>UBAH</b> kelajuan pergerakan dari B ke C</span><br><b>TAMAT</b></div></div></div>
+<p class="ruj">DSKP SP 6.2.3 · Buku teks ms 92</p>
+<aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Situasi, algoritma dan pseudokod buku teks ms 92. Struktur kawalan jujukan: arahan dilaksanakan satu demi satu mengikut urutan.<br><b>SP 6.2.3</b> · Buku teks ms 92.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.3–6.2.6">
+<span class="tag in">SP 6.2.3 · Kedudukan</span><h2 class="in" style="margin-bottom:16px">Paksi-x: dari kiri ke kanan</h2><div class="card in" style="padding:14px;display:flex;justify-content:center"><svg viewBox="0 0 1000 420" width="1300" height="546" aria-hidden="true"><rect x="10" y="10" width="980" height="400" rx="12" style="fill:var(--card);stroke:var(--ink);stroke-width:4"/><line x1="30" y1="210" x2="967" y2="210" style="stroke:var(--ink2);stroke-width:3;stroke-linecap:round"/><polygon points="975,210 963,216 963,204" style="fill:var(--ink2)"/><line x1="500" y1="395" x2="500" y2="33" style="stroke:var(--ink2);stroke-width:3;stroke-linecap:round"/><polygon points="500,25 506,37 494,37" style="fill:var(--ink2)"/><text x="960" y="300" style="fill:var(--ink2);font:700 24px var(--body)" text-anchor="end" dominant-baseline="central">Paksi-x</text><text x="515" y="35" style="fill:var(--ink2);font:700 22px var(--body)" text-anchor="start" dominant-baseline="central">Paksi-y</text><circle cx="300" cy="210" r="11" style="fill:var(--accd)"/><text x="300" y="175" style="fill:var(--accd);font:700 34px var(--body)" text-anchor="middle" dominant-baseline="central">A</text><text x="300" y="250" style="fill:var(--ink);font:700 24px var(--body)" text-anchor="middle" dominant-baseline="central">x: -100, y: 0</text><circle cx="500" cy="210" r="11" style="fill:var(--accd)"/><text x="500" y="175" style="fill:var(--accd);font:700 34px var(--body)" text-anchor="middle" dominant-baseline="central">B</text><text x="500" y="250" style="fill:var(--ink);font:700 24px var(--body)" text-anchor="middle" dominant-baseline="central">x: 0, y: 0</text><circle cx="900" cy="210" r="11" style="fill:var(--accd)"/><text x="900" y="175" style="fill:var(--accd);font:700 34px var(--body)" text-anchor="middle" dominant-baseline="central">C</text><text x="900" y="250" style="fill:var(--ink);font:700 24px var(--body)" text-anchor="middle" dominant-baseline="central">x: 200, y: 0</text><g transform="translate(300 150) scale(0.45)"><path d="M-40 0 L-26 -90 L26 -90 L40 0Z" style="fill:#F472B6;stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/><rect x="-24" y="0" width="12" height="26" style="fill:#7C2D12"/><rect x="12" y="0" width="12" height="26" style="fill:#7C2D12"/><circle cx="0" cy="-118" r="32" style="fill:#FDE3C8;stroke:var(--ink);stroke-width:4"/><path d="M-34 -118 Q-36 -160 0 -156 Q36 -160 34 -118 Q30 -138 0 -140 Q-30 -138 -34 -118Z" style="fill:#1F2937"/><circle cx="-11" cy="-118" r="4" style="fill:var(--ink)"/><circle cx="11" cy="-118" r="4" style="fill:var(--ink)"/><path d="M-10 -104 Q0 -96 10 -104" style="fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round"/></g></svg></div>
+<p class="ruj">DSKP SP 6.2.3 · Buku teks ms 93</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Buku teks ms 93: pergerakan sepanjang laluan mendatar dikenali sebagai paksi-x. Kedudukan A (x: -100, y: 0), B (x: 0, y: 0), C (x: 200, y: 0). Nota guru: terangkan paksi-x, paksi-y dan kedudukan objek.<br><b>SP 6.2.3</b> · Buku teks ms 93.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.3–6.2.6">
+<span class="tag in">Aktiviti · Susun blok</span><h2 class="in" style="margin-bottom:12px">Susun enam langkah atur cara</h2><div class="susun in" data-susun="6"><p class="small c-mu" style="margin-bottom:12px">Klik blok mengikut langkah 1 hingga 6 (buku teks ms 94)</p><div class="chips" data-pool style="margin-bottom:20px"><button class="chip" style="padding:6px 10px;max-width:none" data-k="2"><svg viewBox="0 0 495 75" width="495" height="75" aria-hidden="true"><path d="M14 6 L26 6 l6 7 h16 l6 -7 L481.2 6 Q489.2 6 489.2 14 L489.2 52.6 Q489.2 60.6 481.2 60.6 L60 60.6 l-6 7 h-16 l-6 -7 L14 60.6 Q6 60.6 6 52.6 L6 14 Q6 6 14 6Z" style="fill:#4C97FF;stroke:#3373CC;stroke-width:2.5"/><text x="24" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">glide</text><rect x="112" y="17" width="44" height="32" rx="16" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="134" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">2</text><text x="166" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">secs to x:</text><rect x="332" y="17" width="44" height="32" rx="16" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="354" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">0</text><text x="386" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">y:</text><rect x="427" y="17" width="44" height="32" rx="16" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="449" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">0</text></svg></button><button class="chip" style="padding:6px 10px;max-width:none" data-k="5"><svg viewBox="0 0 525 75" width="525" height="75" aria-hidden="true"><path d="M14 6 L26 6 l6 7 h16 l6 -7 L511.4 6 Q519.4 6 519.4 14 L519.4 52.6 Q519.4 60.6 511.4 60.6 L60 60.6 l-6 7 h-16 l-6 -7 L14 60.6 Q6 60.6 6 52.6 L6 14 Q6 6 14 6Z" style="fill:#4C97FF;stroke:#3373CC;stroke-width:2.5"/><text x="24" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">glide</text><rect x="112" y="17" width="52" height="32" rx="16" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="138" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">15</text><text x="174" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">secs to x:</text><rect x="340" y="17" width="66" height="32" rx="16" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="373" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">200</text><text x="416" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">y:</text><rect x="457" y="17" width="44" height="32" rx="16" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="479" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">0</text></svg></button><button class="chip" style="padding:6px 10px;max-width:none" data-k="0"><svg viewBox="0 0 268 98" width="268" height="98" aria-hidden="true"><path d="M6 37.400000000000006 Q46 2 96 29.400000000000002 L254.2 29.400000000000002 Q262.2 29.400000000000002 262.2 37.400000000000006 L262.2 76.0 Q262.2 84.0 254.2 84.0 L60 84.0 l-6 7 h-16 l-6 -7 L14 84.0 Q6 84.0 6 76.0Z" style="fill:#FFAB19;stroke:#CF8B17;stroke-width:2.5"/><text x="24" y="57" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">when</text><path d="M100 70 V44 Q111 40 119 47 T126 46 V58 Q116 60 100 57" style="fill:#4CBF56;stroke:#2E8B37;stroke-width:2;stroke-linejoin:round"/><text x="135" y="57" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">clicked</text></svg></button><button class="chip" style="padding:6px 10px;max-width:none" data-k="4"><svg viewBox="0 0 860 75" width="860" height="75" aria-hidden="true"><path d="M14 6 L26 6 l6 7 h16 l6 -7 L845.56 6 Q853.56 6 853.56 14 L853.56 52.6 Q853.56 60.6 845.56 60.6 L60 60.6 l-6 7 h-16 l-6 -7 L14 60.6 Q6 60.6 6 52.6 L6 14 Q6 6 14 6Z" style="fill:#9966FF;stroke:#774DCB;stroke-width:2.5"/><text x="24" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">say</text><rect x="81" y="17" width="572" height="32" rx="4" style="fill:#fff;stroke:#774DCB;stroke-width:2"/><text x="367" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">Majlis sudah bermula, saya perlu cepat.</text><text x="662" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">for</text><rect x="719" y="17" width="44" height="32" rx="16" style="fill:#fff;stroke:#774DCB;stroke-width:2"/><text x="741" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">2</text><text x="773" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">secs</text></svg></button><button class="chip" style="padding:6px 10px;max-width:none" data-k="1"><svg viewBox="0 0 358 75" width="358" height="75" aria-hidden="true"><path d="M14 6 L26 6 l6 7 h16 l6 -7 L344.16 6 Q352.16 6 352.16 14 L352.16 52.6 Q352.16 60.6 344.16 60.6 L60 60.6 l-6 7 h-16 l-6 -7 L14 60.6 Q6 60.6 6 52.6 L6 14 Q6 6 14 6Z" style="fill:#4C97FF;stroke:#3373CC;stroke-width:2.5"/><text x="24" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">go to x:</text><rect x="159" y="17" width="80" height="32" rx="16" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="199" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">-100</text><text x="249" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">y:</text><rect x="290" y="17" width="44" height="32" rx="16" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="312" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">0</text></svg></button><button class="chip" style="padding:6px 10px;max-width:none" data-k="3"><svg viewBox="0 0 350 75" width="350" height="75" aria-hidden="true"><path d="M14 6 L26 6 l6 7 h16 l6 -7 L336.32 6 Q344.32 6 344.32 14 L344.32 52.6 Q344.32 60.6 336.32 60.6 L60 60.6 l-6 7 h-16 l-6 -7 L14 60.6 Q6 60.6 6 52.6 L6 14 Q6 6 14 6Z" style="fill:#CF63CF;stroke:#BD42BD;stroke-width:2.5"/><text x="24" y="33" style="fill:#fff;font:700 26px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">play sound</text><rect x="190" y="17" width="136" height="32" rx="4" style="fill:#fff;stroke:#BD42BD;stroke-width:2"/><text x="258" y="33" style="fill:#333;font:700 23px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">birthday</text></svg></button></div><ol class="slist" data-out style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px"></ol><div class="row" style="align-items:center;gap:20px;margin-top:16px"><span class="pill" data-sfb>0 / 6</span><button class="btn ghost" data-sreset>Cuba lagi ↺</button></div></div>
+<p class="ruj">DSKP SP 6.2.3 · Buku teks ms 93–94</p>
+<aside class="nota"><h4>Nota Guru · 7 minit</h4><div>Langkah 1–6 buku teks ms 94: (1) pemula bendera, (2) go to x: -100 y: 0, (3) glide 2 secs ke x: 0 y: 0, (4) bunyi birthday, (5) dialog 2 saat, (6) glide 15 secs ke x: 200 y: 0. Langkah 6 mengandungi ralat yang akan dibaiki pada slaid seterusnya.<br><b>SP 6.2.3</b> · Buku teks ms 93–94.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.3–6.2.6">
+<span class="tag in">SP 6.2.4 · Uji lari</span><h2 class="in" style="margin-bottom:14px">Jalankan atur cara, cari ralat</h2><div class="row" style="gap:26px;align-items:flex-start"><div style="flex:1.45"><div class="in" data-run data-t="15"><div class="runstage"><div class="gl"></div><span class="mk" style="left:29.2%">A (-100)</span><span class="mk" style="left:50.0%">B (0)</span><span class="mk" style="left:91.7%">C (200)</span><div class="sp"><svg viewBox="-60 -170 120 200" width="110" height="150" aria-hidden="true"><g transform="translate(0 0) scale(1)"><path d="M-40 0 L-26 -90 L26 -90 L40 0Z" style="fill:#F472B6;stroke:var(--ink);stroke-width:4;stroke-linejoin:round"/><rect x="-24" y="0" width="12" height="26" style="fill:#7C2D12"/><rect x="12" y="0" width="12" height="26" style="fill:#7C2D12"/><circle cx="0" cy="-118" r="32" style="fill:#FDE3C8;stroke:var(--ink);stroke-width:4"/><path d="M-34 -118 Q-36 -160 0 -156 Q36 -160 34 -118 Q30 -138 0 -140 Q-30 -138 -34 -118Z" style="fill:#1F2937"/><circle cx="-11" cy="-118" r="4" style="fill:var(--ink)"/><circle cx="11" cy="-118" r="4" style="fill:var(--ink)"/><path d="M-10 -104 Q0 -96 10 -104" style="fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round"/></g></svg></div><div class="bub">Majlis sudah bermula, saya perlu cepat.</div><div class="note">Bunyi: birthday</div></div><div class="row" style="align-items:center;gap:18px;margin-top:18px;flex-wrap:wrap"><button class="btn" data-go>Uji lari ▶</button><button class="btn ghost" data-stop>Set semula</button><span class="small" style="font-weight:700">Langkah 6:</span><div class="tog"><button class="btn ghost" data-tval="15">15 saat</button><button class="btn ghost" data-tval="2">2 saat</button></div></div><p class="fb" data-runfb style="margin-top:10px"></p></div></div><div class="col in" style="flex:.55;gap:14px"><div class="card" style="padding:12px"><svg viewBox="0 0 450 64" width="450" height="64" aria-hidden="true"><rect x="0" y="0" width="448" height="54" rx="10" style="fill:none;stroke:#EF4444;stroke-width:4;stroke-dasharray:10 6"/><path d="M14 6 L26 6 l6 7 h16 l6 -7 L434.0 6 Q442.0 6 442.0 14 L442.0 40.0 Q442.0 48.0 434.0 48.0 L60 48.0 l-6 7 h-16 l-6 -7 L14 48.0 Q6 48.0 6 40.0 L6 14 Q6 6 14 6Z" style="fill:#4C97FF;stroke:#3373CC;stroke-width:2.5"/><text x="24" y="27" style="fill:#fff;font:700 20px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">glide</text><rect x="94" y="15" width="46" height="25" rx="12" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="117" y="27" style="fill:#333;font:700 18px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">15</text><text x="150" y="27" style="fill:#fff;font:700 20px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">secs to x:</text><rect x="280" y="15" width="56" height="25" rx="12" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="308" y="27" style="fill:#333;font:700 18px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">200</text><text x="346" y="27" style="fill:#fff;font:700 20px 'Atkinson Hyperlegible',sans-serif" dominant-baseline="central">y:</text><rect x="380" y="15" width="44" height="25" rx="12" style="fill:#fff;stroke:#3373CC;stroke-width:2"/><text x="402" y="27" style="fill:#333;font:700 18px 'Atkinson Hyperlegible',sans-serif" text-anchor="middle" dominant-baseline="central">0</text></svg></div><div class="reveal" data-reveal><div class="cover">Klik: Apa ralatnya?</div><div class="ans"><p class="small">Kelajuan sepatutnya <b>bertambah</b> selepas lagu, tetapi 15 saat terlalu perlahan.</p></div></div><div class="reveal" data-reveal><div class="cover">Klik: Cara baiki?</div><div class="ans"><p class="small">Tukar masa meluncur langkah 6 daripada <b>15 saat kepada 2 saat</b>. Uji lari semula.</p></div></div></div></div>
+<p class="ruj">DSKP SP 6.2.4 · Buku teks ms 95–96</p>
+<aside class="nota"><h4>Nota Guru · 10 minit</h4><div>Simulasi uji lari (masa sebenar). Pilih 15 saat dahulu, tekan Uji lari: Sprite perlahan selepas lagu (ralat). Tukar ke 2 saat dan uji semula. Ralat dan penambahbaikan: buku teks ms 95–96. Nota guru ms 95: terangkan maksud ralat dan pastikan murid uji lari selepas menyusun atur cara.<br><b>SP 6.2.4</b> · Buku teks ms 95–96.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.3–6.2.6">
+<span class="tag in">SP 6.2.4 · Jadual semakan</span><h2 class="in" style="margin-bottom:18px">Semak dan nilai atur cara</h2><table class="tbl in"><thead><tr><th style="width:18%">Perkara</th><th style="width:38%">Huraian</th><th style="width:44%">Catatan</th></tr></thead><tbody><tr><td>Pergerakan</td><td>Sprite bergerak; kelajuan bersesuaian</td><td class="rv"><span>Bergerak, tetapi kelajuan sepatutnya bertambah selepas lagu hari lahir</span></td></tr><tr><td>Dialog</td><td>Dipaparkan; bersesuaian dengan situasi</td><td class="rv"><span>Dapat dipaparkan dan bersesuaian</span></td></tr><tr><td>Bunyi</td><td>Dimasukkan dalam skrip; bersesuaian</td><td class="rv"><span>Dapat dimainkan dan bersesuaian</span></td></tr></tbody></table>
+<p class="ruj">DSKP SP 6.2.4 · Buku teks ms 95</p>
+<aside class="nota"><h4>Nota Guru · 5 minit</h4><div>Jadual semakan atur cara struktur kawalan jujukan, buku teks ms 95. Ralat dikesan pada bahagian pergerakan.<br><b>SP 6.2.4</b> · Buku teks ms 95.</div></aside>
+</section>
+<section class="slide" data-sec="SP 6.2.3–6.2.6">
+<span class="tag in">Misi berpasangan</span><h2 class="in" style="margin-bottom:20px">Hasilkan atur cara baharu, kemudian bentang</h2><div class="row" style="gap:40px;align-items:flex-start"><div class="col" style="flex:1"><div class="card in"><p class="small">1. Pilih tema sendiri.<br>2. Wajib ada: <b>pergerakan</b>, <b>bunyi</b> dan <b>dialog</b>.<br>3. Tulis pseudokod dahulu.<br>4. Uji lari dan baiki ralat.<br>5. Bentang secara lisan: tema, blok digunakan, ralat yang dibaiki.</p></div><div class="card in" style="text-align:center;padding:24px"><div class="timer" data-timer>30:00</div><div class="row" style="justify-content:center;gap:14px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" data-t="1200">20 min</button><button class="btn ghost" data-t="1800">30 min</button><button class="btn ghost" data-t="2400">40 min</button><button class="btn dark" data-tgo>Mula / Henti</button></div></div></div><div class="col in" style="align-items:center;flex:none"><div id="wheelWrap"><canvas id="wheel" width="560" height="560"></canvas></div><div class="row" style="gap:16px;align-items:center"><button class="btn" data-spin>Putar!</button><button class="btn ghost" data-editnames>Nama</button></div><div class="pill" data-winner style="min-width:360px;justify-content:center">Siapa bentang dulu?</div></div><div class="panel" id="namesPanel" style="right:120px;top:150px;width:620px;padding:28px"><h3 style="margin-bottom:12px">Senarai nama (satu baris satu nama)</h3><textarea rows="8" data-names>Kumpulan 1&#10;Kumpulan 2&#10;Kumpulan 3&#10;Kumpulan 4&#10;Kumpulan 5&#10;Kumpulan 6</textarea><button class="btn" style="margin-top:16px" data-savenames>Simpan</button></div></div>
+<p class="ruj">DSKP SP 6.2.5–6.2.6 · Buku teks ms 96–97</p>
+<aside class="nota"><h4>Nota Guru · 1–2 waktu</h4><div>Buku teks ms 96–97: secara berpasangan hasilkan atur cara baharu (tema bebas) yang mengandungi pergerakan, bunyi dan dialog, kemudian bentangkan secara lisan. Cadangan aktiviti DSKP: pertandingan menghasilkan atur cara baharu.<br><b>SP 6.2.5–6.2.6</b> · Buku teks ms 96–97.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Kuiz akhir</span><ol class="qdata"><li data-a="0"><b>Fitur tempat Sprite bergerak dan berinteraksi ialah …</b><i>Stage</i><i>Bar Menu</i><i>Tabs</i><i>Cursor Tools</i><em>Stage berfungsi sebagai pentas (ms 87).</em></li><li data-a="1"><b>Blok "move 10 steps" terdapat dalam menu …</b><i>Looks</i><i>Motion</i><i>Sound</i><i>Events</i><em>Motion untuk pergerakan (ms 88).</em></li><li data-a="2"><b>Ikon untuk memulakan atur cara ialah …</b><i>oktagon merah</i><i>Sprite List</i><i>bendera hijau</i><i>Scripts Area</i><em>Bendera diklik untuk memulakan (ms 87).</em></li><li data-a="3"><b>Kedudukan B dalam atur cara Rathi ialah …</b><i>x: -100, y: 0</i><i>x: 200, y: 0</i><i>x: 0, y: 100</i><i>x: 0, y: 0</i><em>A (-100, 0), B (0, 0), C (200, 0) (ms 93).</em></li><li data-a="0"><b>Ralat langkah 6 dibaiki dengan menukar masa meluncur kepada …</b><i>2 saat</i><i>15 saat</i><i>30 saat</i><i>100 saat</i><em>Daripada 15 saat kepada 2 saat (ms 96).</em></li></ol><div data-quiz class="in"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:20px"><span class="pill" data-qnum>Soalan 1</span><span class="pill" data-qscore>Markah: 0</span></div><h2 data-qtext style="font-size:56px;min-height:140px"></h2><div class="opts" data-qopts></div><div class="row" style="align-items:center;justify-content:space-between"><p class="fb" data-qf style="flex:1"></p><button class="btn" data-qnext style="visibility:hidden">Seterusnya ▶</button></div></div>
+<p class="ruj">DSKP SP 6.2.1–6.2.6 · Buku teks ms 86–96</p>
+<aside class="nota"><h4>Nota Guru · 6 minit</h4><div>Kuiz SK 6.2.<br><b>SP 6.2.1–6.2.6</b> · Buku teks ms 86–96.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Rumusan</span><h2 class="in" style="margin-bottom:10px">Peta konsep</h2><div class="cm in" data-cm style="color:var(--accd)"><svg width="1680" height="660" style="position:absolute;inset:0" data-cmlines></svg><div class="node root" style="left:560px;top:10px;width:560px">Pembangunan kod arahan</div><div class="node" data-p="0" style="left:40px;top:210px;width:500px">Fitur antara muka</div><div class="node" data-p="0" style="left:590px;top:210px;width:500px">Guna fitur</div><div class="node" data-p="0" style="left:1140px;top:210px;width:500px">Bina, uji, bentang</div><div class="node" data-p="1" style="left:40px;top:430px;width:500px">Stage · Sprite · Blocks Palette · Scripts Area …</div><div class="node" data-p="2" style="left:590px;top:430px;width:500px">Events · Motion · Looks · Sound · Sprite baharu</div><div class="node" data-p="3" style="left:1140px;top:430px;width:500px">Jujukan · uji lari · baiki ralat · atur cara baharu</div></div><button class="btn" data-cmbtn style="position:absolute;right:120px;top:96px">Tambah ▶</button>
+<p class="ruj">DSKP SP 6.2.1–6.2.6 · Buku teks ms 97</p>
+<aside class="nota"><h4>Nota Guru · 4 minit</h4><div>Imbas Kembali buku teks ms 97 (Pembangunan Kod Arahan).<br><b>SP 6.2.1–6.2.6</b> · Buku teks ms 97.</div></aside>
+</section>
+<section class="slide" data-sec="Penutup">
+<span class="tag in">Refleksi</span><h2 class="in" style="margin-bottom:22px">Sejauh mana kamu faham?</h2><div class="row in" data-rate style="gap:24px;margin-bottom:8px;flex-wrap:wrap"><button class="btn ghost" style="font-size:30px;padding:14px 28px">Belum faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Sedikit faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Faham</button><button class="btn ghost" style="font-size:30px;padding:14px 28px">Boleh ajar kawan</button></div><p class="fb in" data-ratefb></p><div class="card in" style="margin-top:4px;padding:22px 34px"><p class="c-mu">"Saya boleh membina atur cara jujukan dengan pergerakan, dialog dan bunyi, menguji dan membaiki ralat."</p></div><div class="card in" style="margin-top:22px;padding:22px 30px"><h3 style="margin-bottom:12px;font-size:34px">Standard prestasi (DSKP)</h3><div class="tprow"><span><b>TP1</b> Menyatakan sekurang-kurangnya 4 fitur pada antara muka</span><span><b>TP3</b> Memasukkan dialog, bunyi dan objek baharu serta menggerakkan objek</span><span><b>TP4</b> Membuat kod arahan dan melakukan uji lari</span><span><b>TP5</b> Membaiki ralat dan membuat penambahbaikan</span></div></div>
+<p class="ruj">DSKP Standard Prestasi TP1–TP6</p>
+<aside class="nota"><h4>Nota Guru · 3 minit</h4><div>TP1, TP3, TP4, TP5 (DSKP SK 6.2). TP2: menyenaraikan fitur; TP6: membangunkan atur cara baharu yang boleh dijadikan contoh.<br><b>SP 6.2.1–6.2.6</b> · Sumber: DSKP sahaja (halaman buku teks berkaitan kosong dalam PDF).</div></aside>
+</section>
+
+<div id="bar">
+  <button class="ctl" id="bMenu" title="Menu slaid" aria-label="Menu slaid"></button>
+  <button class="ctl main" id="bPrev" title="Sebelum" aria-label="Slaid sebelum"></button>
+  <span id="count">1</span>
+  <button class="ctl main" id="bNext" title="Seterusnya" aria-label="Slaid seterusnya"></button>
+  <span class="secLabel" id="secLabel"></span>
+  <div id="prog"><i></i></div>
+  <button class="ctl" id="bNotes" title="Nota guru (N)" aria-label="Nota guru"></button>
+  <button class="ctl" id="bSound" title="Bunyi" aria-label="Bunyi"></button>
+  <button class="ctl" id="bReset" title="Set semula slaid ini" aria-label="Set semula slaid"></button>
+  <button class="ctl" id="bFull" title="Skrin penuh (F)" aria-label="Skrin penuh"></button>
+</div>
+<div class="panel" id="menu"></div>
+<div class="panel" id="notes"></div>
+</div></div>
+<div id="addonUI">
+  <div id="toast"></div>
+  <div id="editBar"><span>Mod Edit: klik teks untuk ubah</span><button data-ed="del">Padam dipilih</button><button data-ed="slide">Padam slaid</button><button class="pri" data-ed="save">Simpan</button><button data-ed="done">Selesai ✓</button></div>
+  <div class="panel" id="printPanel">
+    <h3 style="margin-bottom:14px">Cetak nota</h3>
+    <p class="small" style="margin-bottom:10px">Pilih bahagian:</p>
+    <div data-secs></div>
+    <hr style="margin:16px 0;border:none;border-top:3px dashed var(--ink2)">
+    <label><input type="checkbox" data-skema> Sertakan skema jawapan</label>
+    <div class="row" style="gap:16px;margin-top:20px"><button class="btn" data-doprint>Cetak</button><button class="btn ghost" data-closeprint>Tutup</button></div>
+    <p class="small" style="margin-top:14px;color:var(--ink2);font-size:24px">Jika tetingkap cetak tidak muncul, buka dek ini dalam tab baharu.</p>
+  </div>
+</div>
+<div id="printArea"></div>
+<script>
+const WHEEL=[['#FFAB19','#2E1065'],['#4C97FF','#FFFFFF'],['#2E1065','#FFFFFF'],['#9966FF','#FFFFFF'],['#CF63CF','#FFFFFF'],['#FDE68A','#2E1065']];
+/* === IKON (SVG garis, tiada emoji) === */
+const ICO=(d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IK={menu:ICO('<path d="M4 6h16M4 12h16M4 18h16"/>'),prev:ICO('<path d="M15 5l-7 7 7 7"/>'),next:ICO('<path d="M9 5l7 7-7 7"/>'),
+  notes:ICO('<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h4"/>'),snd:ICO('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'),
+  mute:ICO('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>'),reset:ICO('<path d="M4 4v6h6"/><path d="M5 10a8 8 0 1 1 2 7"/>'),
+  full:ICO('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),edit:ICO('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'),
+  save:ICO('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>'),undo:ICO('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+  print:ICO('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>')};
+
+/* === PENTAS: SKALA SERAGAM === */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s})`;stage.style.left=(innerWidth-1920*s)/2+'px';stage.style.top=(innerHeight-1080*s)/2+'px';stage._s=s}
+addEventListener('resize',fit);fit();stage.addEventListener('scroll',()=>{stage.scrollTop=0;stage.scrollLeft=0});
+
+/* === BUNYI (WEB AUDIO) === */
+let muted=false,actx;
+function beep(ok){if(muted)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';const t=actx.currentTime;o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.36)}catch(e){}}
+['bMenu:menu','bPrev:prev','bNext:next','bNotes:notes','bSound:snd','bReset:reset','bFull:full'].forEach(s=>{const[id,k]=s.split(':');document.getElementById(id).innerHTML=IK[k]});
+document.getElementById('bSound').onclick=e=>{muted=!muted;e.currentTarget.innerHTML=muted?IK.mute:IK.snd};
+
+/* === NAVIGASI === */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const menu=document.getElementById('menu'),notes=document.getElementById('notes');
+slides.forEach((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||'';const b=document.createElement('button');b.textContent=`${i+1}. ${t.replace(/\s+/g,' ').slice(0,60)}`;b.onclick=()=>{go(i);menu.classList.remove('show')};menu.appendChild(b)});
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('active');cur=i;slides[cur].classList.add('active');
+  document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.querySelector('#prog i').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('secLabel').textContent=slides[cur].dataset.sec||'';[...menu.children].forEach((b,j)=>b.classList.toggle('cur',j===cur));
+  const n=slides[cur].querySelector('.nota');notes.innerHTML=n?n.innerHTML:'<h4>Nota Guru</h4><div>Tiada nota.</div>';
+  document.body.classList.toggle('ondark',slides[cur].classList.contains('divider'));
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bMenu').onclick=()=>{menu.classList.toggle('show');notes.classList.remove('show')};
+document.getElementById('bNotes').onclick=()=>{notes.classList.toggle('show');menu.classList.remove('show')};
+document.getElementById('bFull').onclick=toggleFull;
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+addEventListener('keydown',e=>{if(['TEXTAREA','INPUT','SELECT'].includes(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');else if(e.key==='f'||e.key==='F')toggleFull();else if(e.key==='Escape'){menu.classList.remove('show');notes.classList.remove('show')}});
+let sw=null;const INTER='button,.chip,.flip,.reveal,.hot,input,textarea,select,label,canvas,.panel,.opt,td.rv';
+stage.addEventListener('pointerdown',e=>{if(e.target.closest(INTER))return;sw={x:e.clientX,y:e.clientY}});
+stage.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.abs(dx)>80&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));sw=null});
+
+/* === SET SEMULA === */
+const original=slides.map(s=>s.innerHTML);
+document.getElementById('bReset').onclick=()=>{slides[cur].innerHTML=slides[cur].dataset.editedHtml||original[cur];initSlide(slides[cur])};
+
+/* === KLIK UNTUK DEDAH (kotak & sel jadual) === */
+function initReveal(root){root.querySelectorAll('[data-reveal],td.rv').forEach(r=>{r.classList.remove('open');r.onclick=()=>{if(!r.classList.contains('open')){r.classList.add('open');beep(true)}}})}
+/* === KAD IMBAS === */
+function initFlip(root){root.querySelectorAll('.flip').forEach(f=>{f.classList.remove('on');f.onclick=()=>f.classList.toggle('on')})}
+
+/* === SERET & LEPAS (Pointer Events: tetikus + sentuhan) === */
+function initDD(root){root.querySelectorAll('[data-dd]').forEach(dd=>{
+  const total=dd.querySelectorAll('.chip').length,slide=dd.closest('.slide'),score=slide.querySelector('[data-score]');
+  const upd=()=>{if(score)score.textContent=`${dd.querySelectorAll('.chip.ok').length} / ${total} betul`};upd();
+  dd.querySelectorAll('.chip').forEach(ch=>{ch.onpointerdown=e=>{if(ch.classList.contains('ok'))return;e.preventDefault();
+    const home=ch.parentNode,next=ch.nextSibling,r=ch.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
+    const ph=document.createElement('div');ph.style.cssText=`width:${r.width/stage._s}px;height:${r.height/stage._s}px`;home.insertBefore(ph,ch);
+    ch.classList.add('drag');ch.style.width=r.width/stage._s+'px';document.body.appendChild(ch);
+    ch.style.transformOrigin='0 0';const place=ev=>{ch.style.left=ev.clientX-ox+'px';ch.style.top=ev.clientY-oy+'px';ch.style.transform=`scale(${stage._s}) rotate(-2deg)`};place(e);
+    const bins=[...dd.querySelectorAll('.bin')];const hit=ev=>bins.find(b=>{const q=b.getBoundingClientRect();return ev.clientX>q.left&&ev.clientX<q.right&&ev.clientY>q.top&&ev.clientY<q.bottom});
+    const mv=ev=>{place(ev);bins.forEach(b=>b.classList.toggle('over',b===hit(ev)))};
+    const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);bins.forEach(b=>b.classList.remove('over'));
+      const b=hit(ev);ch.classList.remove('drag');ch.style.cssText='';ph.remove();
+      if(b&&b.dataset.bin===ch.dataset.ans){ch.classList.add('ok');b.appendChild(ch);beep(true)}
+      else{home.insertBefore(ch,next&&next.parentNode===home?next:null);if(b){ch.classList.add('shake');beep(false);setTimeout(()=>ch.classList.remove('shake'),450)}}
+      upd();if(dd.querySelectorAll('.chip.ok').length===total&&score)score.textContent=`${total} / ${total} · Hebat!`};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+  const rs=slide.querySelector('[data-reset]');if(rs)rs.onclick=()=>document.getElementById('bReset').click();})}
+
+/* === LANGKAH BERPERINGKAT (.step muncul satu demi satu) === */
+function initSteps(root){const btn=root.querySelector('[data-stepbtn]');if(!btn)return;const items=[...root.querySelectorAll('.step')];
+  items.forEach((s,i)=>{s.style.opacity=i?.12:1;s.style.transition='opacity .35s'});let k=1;btn.textContent='Seterusnya ▶';
+  btn.onclick=()=>{if(k<items.length){items[k].style.opacity=1;k++;beep(true)}if(k>=items.length)btn.textContent='Lengkap ✓'}}
+
+/* === PEMASA === */
+function initTimer(root){root.querySelectorAll('[data-timer]').forEach(el=>{const box=el.parentNode;if(el._run)clearInterval(el._run);let left=parseInt(el.textContent)*60,run=null;el.classList.remove('end');
+  const show=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{clearInterval(run);run=null;left=+b.dataset.t;el.classList.remove('end');show()});
+  box.querySelector('[data-tgo]').onclick=()=>{if(run){clearInterval(run);run=null;return}if(left<=0)return;run=el._run=setInterval(()=>{left--;show();if(left<=0){clearInterval(run);run=null;el.classList.add('end');beep(true);setTimeout(()=>beep(true),400)}},1000)}})}
+
+/* === RODA PUTAR === */
+let names=['Kumpulan 1','Kumpulan 2','Kumpulan 3','Kumpulan 4','Kumpulan 5','Kumpulan 6'],rot=0;
+function drawWheel(c){const x=c.getContext('2d'),n=names.length,cs=getComputedStyle(document.body),cols=WHEEL,ink=cs.getPropertyValue('--ink').trim()||'#111';x.clearRect(0,0,560,560);
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.beginPath();x.moveTo(280,280);x.arc(280,280,270,a0,a1);x.closePath();x.fillStyle=cols[i%cols.length][0];x.fill();x.lineWidth=6;x.strokeStyle=ink;x.stroke();
+    x.save();x.translate(280,280);x.rotate((a0+a1)/2);x.fillStyle=cols[i%cols.length][1];x.font='700 '+(n>10?20:30)+'px Atkinson Hyperlegible, sans-serif';x.textAlign='right';x.fillText(names[i].slice(0,16),250,10);x.restore()}
+  x.beginPath();x.arc(280,280,34,0,7);x.fillStyle='#fff';x.fill();x.stroke()}
+function initWheel(root){const c=root.querySelector('#wheel');if(!c)return;drawWheel(c);c.style.transition='none';c.style.transform=`rotate(${rot}deg)`;
+  const win=root.querySelector('[data-winner]'),panel=root.querySelector('#namesPanel'),ta=root.querySelector('[data-names]');ta.value=names.join('\n');
+  root.querySelector('[data-spin]').onclick=()=>{const n=names.length,pick=Math.floor(Math.random()*n);const seg=360/n;
+    const target=360-(pick*seg+seg/2);rot=rot-(rot%360)+360*6+target;c.style.transition='';void c.offsetWidth;c.style.transition='transform 4.2s cubic-bezier(.17,.89,.2,1)';c.style.transform=`rotate(${rot}deg)`;win.textContent='Memutar…';
+    setTimeout(()=>{win.textContent=names[pick];beep(true)},4300)};
+  root.querySelector('[data-editnames]').onclick=()=>panel.classList.toggle('show');
+  root.querySelector('[data-savenames]').onclick=()=>{const v=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length>1)names=v;drawWheel(c);panel.classList.remove('show')}}
+
+/* === HOTSPOT (data dibaca daripada <ol class="hotdata">) === */
+function initHot(root){const info=root.querySelector('[data-hotinfo]');if(!info)return;const cnt=root.querySelector('[data-hotcount]');const seen=new Set();
+  const hs=[...root.querySelectorAll('[data-hot]')],data=[...root.querySelectorAll('.hotdata li')].map(li=>[(li.querySelector('b')||{}).textContent||'',(li.querySelector('span')||{}).textContent||'']);
+  const N=hs.length,lab=info.dataset.lab||'Bahagian';hs.forEach(h=>h.classList.remove('seen'));info.innerHTML=info.dataset.empty||'';if(cnt)cnt.textContent=`0 / ${N} ditemui`;
+  hs.forEach(h=>h.onclick=()=>{const d=data[h.dataset.hot]||['',''];h.classList.add('seen');seen.add(h.dataset.hot);beep(true);
+    info.innerHTML=`<span class="tag" style="margin-bottom:14px">${lab} ${+h.dataset.hot+1}</span><h3 style="margin-bottom:14px">${d[0]}</h3><p>${d[1]}</p>`;
+    if(cnt)cnt.textContent=`${seen.size} / ${N} ditemui`+(seen.size===N?' · Lengkap!':'')})}
+
+/* === SOALAN PILIHAN TUNGGAL === */
+function initQ(root){root.querySelectorAll('[data-q]').forEach(q=>{const a=JSON.parse(q.dataset.q).a,fb=q.parentNode.querySelector('[data-qfb]')||root.querySelector('[data-qfb]');if(fb)fb.textContent='';
+  q.querySelectorAll('.opt').forEach((o,i)=>{o.classList.remove('right','wrong');o.onclick=()=>{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));o.classList.add(i===a?'right':'wrong');beep(i===a);if(fb)fb.textContent=(i===a?'Betul. ':'Belum tepat. ')+(o.dataset.why||'')}})})}
+
+/* === KUIZ AKHIR (soalan dibaca daripada .qdata) === */
+function initQuiz(root){const z=root.querySelector('[data-quiz]');if(!z)return;let i=0,sc=0;const qd=root.querySelector('.qdata');const quiz=[...qd.children].map(li=>({q:(li.querySelector('b')||{}).textContent||'',o:[...li.querySelectorAll('i')].map(x=>x.textContent),a:+li.dataset.a,w:(li.querySelector('em')||{}).textContent||''}));const T=z.querySelector('[data-qtext]'),O=z.querySelector('[data-qopts]'),F=z.querySelector('[data-qf]'),N=z.querySelector('[data-qnext]'),num=z.querySelector('[data-qnum]'),S=z.querySelector('[data-qscore]');
+  const L='ABCD';const show=()=>{const q=quiz[i];num.textContent=`Soalan ${i+1} / ${quiz.length}`;S.textContent='Markah: '+sc;T.textContent=q.q;F.textContent='';N.style.visibility='hidden';
+    O.innerHTML=q.o.map((t,k)=>`<button class="opt"><b>${L[k]}</b>${t}</button>`).join('');let ans=false;
+    O.querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{if(ans)return;ans=true;const ok=k===q.a;if(ok)sc++;b.classList.add(ok?'right':'wrong');if(!ok)O.children[q.a].classList.add('right');beep(ok);F.textContent=(ok?'Betul. ':'Jawapan: '+L[q.a]+'. ')+q.w;S.textContent='Markah: '+sc;N.style.visibility='visible';N.textContent=i<quiz.length-1?'Seterusnya ▶':'Lihat keputusan ▶'})};
+  N.onclick=()=>{if(i<quiz.length-1){i++;show()}else{T.innerHTML=`Markah kamu: <span class="c-acc">${sc} / ${quiz.length}</span>`;O.innerHTML='';F.textContent=sc===quiz.length?'Cemerlang! Semua betul.':sc>=Math.ceil(quiz.length*.6)?'Bagus! Ulang kaji soalan yang salah.':'Jangan putus asa. Jom ulang kaji bersama.';num.textContent='Selesai';N.textContent='Ulang kuiz ↺';N.onclick=()=>{i=0;sc=0;initQuiz(root)}}};show()}
+
+/* === PETA KONSEP === */
+function initCM(root){const cm=root.querySelector('[data-cm]');if(!cm)return;const svg=cm.querySelector('[data-cmlines]');svg.innerHTML='';
+  const els=[...cm.querySelectorAll('.node')];els.forEach((e,i)=>e.classList.toggle('on',i===0));let k=1;const btn=root.querySelector('[data-cmbtn]');btn.textContent='Tambah ▶';
+  btn.onclick=()=>{if(k>=els.length)return;const el=els[k],p=el.dataset.p;el.classList.add('on');
+    if(p!==undefined&&els[+p]){const a=els[+p],x1=a.offsetLeft+a.offsetWidth/2,y1=a.offsetTop+a.offsetHeight,x2=el.offsetLeft+el.offsetWidth/2,y2=el.offsetTop;
+      svg.insertAdjacentHTML('beforeend',`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>`)}
+    k++;beep(true);if(k>=els.length)btn.textContent='Lengkap ✓'}}
+
+/* === REFLEKSI === */
+function initRate(root){const r=root.querySelector('[data-rate]');if(!r)return;const fb=root.querySelector('[data-ratefb]'),msg=['Tak apa. Tanya cikgu bahagian yang kamu kurang faham.','Bagus, teruskan ulang kaji!','Hebat! Cuba terangkan kepada kawan kamu.','Luar biasa! Kamu sedia untuk subtopik seterusnya.'];
+  r.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.style.background='');b.style.background='var(--hl)';fb.textContent=msg[i];beep(true)})}
+
+/* === MULAKAN SETIAP SLAID === */
+function initSlide(s){[initReveal,initFlip,initDD,initSteps,initTimer,initWheel,initHot,initQ,initQuiz,initCM,initRate].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})}
+slides.forEach(initSlide);
+const h0=parseInt(location.hash.slice(1));go(h0>0?h0-1:0);
+
+/* === UJI KEFUNGSIAN (dek 1.1c): suis keadaan → keputusan output, rekod ujian === */
+function initUji(root){const u=root.querySelector('[data-uji]');if(!u)return;const st={gelap:false,halang:false,rosak:false},log=[];
+  const tb=u.querySelector('[data-ulog]'),fb=u.querySelector('[data-ufb]');
+  const draw=()=>{u.querySelectorAll('[data-us]').forEach(b=>b.classList.toggle('on',st[b.dataset.us]));
+    const led=st.gelap,stop=st.halang&&!st.rosak,buz=stop;
+    u.querySelector('[data-led]').style.opacity=led?1:0;u.querySelector('[data-buz]').style.opacity=buz?1:0;u.querySelector('[data-wall]').style.opacity=st.halang?1:.0;
+    u.querySelector('[data-dark]').style.opacity=st.gelap?.55:0;u.querySelector('[data-car]').classList.toggle('run',!stop);
+    u.querySelector('[data-o1]').textContent=led?'MENYALA':'PADAM';u.querySelector('[data-o2]').textContent=stop?'BERHENTI':'BERGERAK';u.querySelector('[data-o3]').textContent=buz?'BERBUNYI':'SENYAP';
+    if(st.halang&&st.rosak)fb.textContent='Kereta tidak berhenti walaupun ada halangan. Rekod dengan jujur: ujian GAGAL.';else fb.textContent=''};
+  u.querySelectorAll('[data-us]').forEach(b=>b.onclick=()=>{st[b.dataset.us]=!st[b.dataset.us];beep(true);draw()});
+  const render=()=>{tb.innerHTML=log.length?log.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td><b class="${r[2]?'c-gr':'c-red'}">${r[2]?'Lulus':'Gagal'}</b></td></tr>`).join(''):'<tr><td colspan="4" class="c-mu">Belum ada rekod.</td></tr>'};
+  u.querySelector('[data-urec]').onclick=()=>{if(!st.gelap&&!st.halang){fb.textContent='Pilih sekurang-kurangnya satu keadaan ujian dahulu.';beep(false);return}
+    if(log.length>=6)log.shift();const k=[st.gelap?'Gelap':'',st.halang?'Halangan':''].filter(Boolean).join(' + ');
+    const o=[st.gelap?'LED menyala':'',st.halang?(st.rosak?'tidak berhenti':'berhenti + pembaz'):''].filter(Boolean).join(', ');
+    log.push([k,o,!(st.halang&&st.rosak)]);render();beep(!(st.halang&&st.rosak))};
+  u.querySelector('[data-uclr]').onclick=()=>{log.length=0;st.gelap=st.halang=st.rosak=false;render();draw()};
+  render();draw()}
+initUji.done=true;slides.forEach(s=>{try{initUji(s)}catch(e){console.error(e)}});
+const _initSlide=initSlide;initSlide=function(s){_initSlide(s);try{initUji(s)}catch(e){console.error(e)}};
+
+/* === ADDON: EDIT / PADAM / SIMPAN / CETAK === */
+{
+const KEY='slaid-edit:'+document.title;
+const stageEl=document.getElementById('stage'),bar=document.getElementById('bar'),ui=document.getElementById('addonUI');
+stageEl.appendChild(ui);
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+/* butang tambahan dalam bar */
+const mk=(ic,title,fn)=>{const b=document.createElement('button');b.className='ctl';b.innerHTML=ic;b.title=title;b.onclick=fn;bar.insertBefore(b,document.getElementById('bFull'));return b};
+const EDITABLE='h1,h2,h3,h4,p,li,td,th,.qdata b,.qdata i,.qdata em,.chip,.pill:not([data-score]):not([data-hotcount]),.m-item,.node,.tag,.opt,.face>div,.ans,.card>div:not(:has(*))';
+let editing=false,selected=null;
+function setEdit(on){editing=on;document.body.classList.toggle('editing',on);
+  slides.forEach(s=>s.querySelectorAll(EDITABLE).forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')}));
+  if(!on&&selected){selected.classList.remove('sel-del');selected=null}}
+/* pilih elemen untuk dipadam */
+stageEl.addEventListener('click',e=>{if(!editing)return;const t=e.target.closest('.slide.active *');if(!t||t.closest('#editBar,#bar'))return;
+  const blk=t.closest('.card,.chip,.reveal,.flip,.opt,.m-item,.pill,li,p,h2,h3,.node,svg')||t;if(selected)selected.classList.remove('sel-del');selected=blk;blk.classList.add('sel-del')},true);
+/* sekat interaksi biasa semasa edit (kecuali menaip) */
+['pointerdown'].forEach(ev=>stageEl.addEventListener(ev,e=>{if(editing&&e.target.closest('.flip,.chip,[data-reveal]')&&!e.target.isContentEditable){e.stopPropagation()}},true));
+const clean=html=>{const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));d.querySelectorAll('.sel-del').forEach(x=>x.classList.remove('sel-del'));return d.innerHTML};
+function save(){const wasEdit=editing;if(wasEdit)setEdit(false);
+  const data={v:1,slides:slides.map(s=>s.dataset.deleted?null:(s.dataset.editedHtml||null)),deleted:slides.map(s=>!!s.dataset.deleted)};
+  if(ls.set(data))toast('Disimpan ✓');else toast('Tidak dapat simpan dalam pelayar ini');if(wasEdit)setEdit(true)}
+/* simpan HTML yang diedit: ambil semasa edit selesai supaya keadaan interaktif tak tersimpan */
+function snapshot(){slides.forEach((s,i)=>{s.dataset.editedHtml=clean(s.innerHTML)})}
+document.querySelector('[data-ed="del"]').onclick=()=>{if(!selected){toast('Klik dahulu elemen yang hendak dipadam');return}selected.remove();selected=null;toast('Dipadam. Tekan Simpan untuk kekal')};
+document.querySelector('[data-ed="slide"]').onclick=()=>{if(slides.filter(s=>!s.dataset.deleted).length<=1)return;const s=slides[cur];s.dataset.deleted='1';s.style.display='none';toast('Slaid dipadam. Tekan Simpan untuk kekal');nextAlive(1)};
+document.querySelector('[data-ed="save"]').onclick=()=>{snapshot();save()};
+document.querySelector('[data-ed="done"]').onclick=()=>{snapshot();setEdit(false);slides.forEach(initSlide);go(cur)};
+function nextAlive(d){let i=cur;for(let k=0;k<slides.length;k++){i+=d;if(i<0||i>=slides.length)break;if(!slides[i].dataset.deleted){go(i);return}}for(let j=0;j<slides.length;j++)if(!slides[j].dataset.deleted){go(j);return}}
+/* langkau slaid dipadam semasa navigasi */
+const _go=go;window.go=go=function(i){if(slides[i]&&slides[i].dataset.deleted){const d=i>=cur?1:-1;let j=i;while(slides[j]&&slides[j].dataset.deleted)j+=d;if(!slides[j])return;i=j}_go(i)};
+mk(IK.edit,'Edit isi (E)',()=>{if(editing){snapshot();setEdit(false);slides.forEach(initSlide);go(cur)}else{slides.forEach((s,i)=>{s.innerHTML=s.dataset.editedHtml||original[i]});setEdit(true);toast('Mod Edit aktif')}});
+mk(IK.save,'Simpan',()=>{snapshot();save()});
+mk(IK.undo,'Pulih isi asal',()=>{ls.del();slides.forEach((s,i)=>{s.innerHTML=original[i];delete s.dataset.editedHtml;delete s.dataset.deleted;s.style.display='';initSlide(s)});setEdit(false);go(0);toast('Isi asal dipulihkan')});
+mk(IK.print,'Cetak (P)',()=>{document.getElementById('printPanel').classList.toggle('show')});
+/* muat suntingan tersimpan */
+const saved=ls.get();
+if(saved&&saved.slides&&saved.slides.length===slides.length){slides.forEach((s,i)=>{if(saved.deleted&&saved.deleted[i]){s.dataset.deleted='1';s.style.display='none'}else if(saved.slides[i]){s.innerHTML=saved.slides[i];s.dataset.editedHtml=saved.slides[i];initSlide(s)}});
+  const hh=parseInt(location.hash.slice(1));go(hh>0?hh-1:0);if(slides[cur].dataset.deleted)nextAlive(1);toast('Suntingan tersimpan dimuatkan')}
+/* === CETAK === */
+const secs=[...new Set(slides.map(s=>s.dataset.sec||'Umum'))],box=document.querySelector('[data-secs]');
+box.innerHTML=secs.map((s,i)=>`<label><input type="checkbox" checked data-sec-i="${i}"> ${s.replace(/</g,'&lt;')}</label>`).join('');
+document.querySelector('[data-closeprint]').onclick=()=>document.getElementById('printPanel').classList.remove('show');
+document.querySelector('[data-doprint]').onclick=()=>{const pick=new Set([...box.querySelectorAll('input:checked')].map(c=>secs[+c.dataset.secI]));const sk=document.querySelector('[data-skema]').checked;
+  const pa=document.getElementById('printArea');pa.className=sk?'with-skema':'';
+  const h1=slides[0].querySelector('h1'),title=h1?h1.innerText.replace(/\s+/g,' ').trim():document.title;
+  let html=`<div class="ph"><h1>${title.replace(/</g,'&lt;')}</h1><p>${document.title.replace(/</g,'&lt;')}${sk?' · dengan skema jawapan':''}</p><p>Nama: ______________________ &nbsp; Kelas: __________ &nbsp; Tarikh: __________</p></div>`;
+  slides.forEach((s,i)=>{if(s.dataset.deleted||!pick.has(s.dataset.sec||'Umum'))return;const c=document.createElement('div');c.innerHTML=s.dataset.editedHtml||original[i];
+    c.querySelectorAll('.reveal').forEach(r=>{const a=r.querySelector('.ans');if(a){a.classList.add('skema');r.insertAdjacentHTML('beforeend','<span class="ans-line"></span><span class="ans-line"></span>')}});
+    c.querySelectorAll('[data-qtext],[data-qopts],[data-qf],[data-qnext],[data-qnum],[data-qscore]').forEach(x=>x.remove());
+    c.querySelectorAll('.qdata li').forEach(li=>{const is=[...li.querySelectorAll('i')];is.forEach((x,k)=>x.textContent='ABCDEFG'[k]+'. '+x.textContent);const a=+li.dataset.a,ex=li.querySelector('em');const t=(is[a]?is[a].textContent:'')+(ex?' — '+ex.textContent:'');if(ex)ex.remove();li.insertAdjacentHTML('beforeend',`<em class="skema">${t.replace(/</g,'&lt;')}</em>`)});
+    c.querySelectorAll('.chip').forEach(ch=>{const b=ch.closest('[data-dd]');if(b&&ch.dataset.ans){const bin=b.querySelector(`[data-bin="${ch.dataset.ans}"] h3`);if(bin)ch.insertAdjacentHTML('beforeend',` <span class="skema">${bin.textContent.trim()}</span>`)}});
+    html+=`<div class="pslide ${s.classList.contains('divider')?'divider':''}"><div class="seclabel">${(s.dataset.sec||'').replace(/</g,'&lt;')}</div>${c.innerHTML}</div>`});
+  pa.innerHTML=html;document.getElementById('printPanel').classList.remove('show');toast('Membuka tetingkap cetak…');setTimeout(()=>{try{window.print()}catch(e){toast('Buka fail dalam Chrome untuk cetak')}},400)};
+addEventListener('keydown',e=>{if(e.target.isContentEditable){e.stopImmediatePropagation();return}if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='e'||e.key==='E')bar.querySelector('[title^="Edit"]').click();if(e.key==='p'||e.key==='P')document.getElementById('printPanel').classList.toggle('show')},true);
+}
+
+/* === WIDGET TAMBAHAN (TerokaRBT Sekolah Rendah): susun urutan, kalkulator kos, pentas Scratch mini === */
+function initSusun(root){root.querySelectorAll('[data-susun]').forEach(w=>{const N=+w.dataset.susun,pool=w.querySelector('[data-pool]'),out=w.querySelector('[data-out]'),fb=w.querySelector('[data-sfb]');
+  if(!w._orig)w._orig=pool.innerHTML;pool.innerHTML=w._orig;out.innerHTML='';let k=0;fb.textContent=`0 / ${N}`;
+  pool.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(+c.dataset.k===k){k++;out.insertAdjacentHTML('beforeend',`<li><span class="n">${k}</span><span>${c.innerHTML}</span></li>`);c.remove();beep(true);fb.textContent=k===N?`${N} / ${N} · Urutan betul!`:`${k} / ${N}`}
+    else{c.classList.add('shake');beep(false);setTimeout(()=>c.classList.remove('shake'),450)}});
+  const rs=w.querySelector('[data-sreset]');if(rs)rs.onclick=()=>{w._orig&&initSusun(w.parentNode)}})}
+function initKos(root){root.querySelectorAll('[data-kos]').forEach(t=>{const rows=[...t.querySelectorAll('tr[data-h]')],tot=t.querySelector('[data-tot]');
+  const f=v=>'RM '+v.toFixed(2);const calc=()=>{let s=0;rows.forEach(r=>{const q=Math.max(0,Math.min(20,parseInt(r.querySelector('input').value)||0)),c=Math.round(+r.dataset.h*100)*q/100;s+=c;r.querySelector('[data-c]').textContent=f(c)});tot.textContent=f(s)};
+  rows.forEach(r=>{const i=r.querySelector('input');i.oninput=calc;i.onkeydown=e=>e.stopPropagation()});calc()})}
+function initRun(root){root.querySelectorAll('[data-run]').forEach(w=>{const st=w.querySelector('.runstage'),sp=w.querySelector('.sp'),bub=w.querySelector('.bub'),note=w.querySelector('.note'),fb=w.querySelector('[data-runfb]');
+  const X=x=>(x+240)/480*st.clientWidth;let T=+(w.dataset.t||15),timers=[];const clr=()=>{timers.forEach(clearTimeout);timers=[]};
+  const place=(x,d)=>{sp.style.transitionDuration=d+'s';sp.style.left=X(x)+'px';bub.style.left=X(x)+'px'};
+  const reset=()=>{clr();sp.style.transitionDuration='0s';place(-100,0);bub.style.opacity=0;note.style.opacity=0;fb.textContent=''};
+  w.querySelectorAll('[data-tval]').forEach(b=>{b.classList.toggle('on',+b.dataset.tval===T);b.onclick=()=>{T=+b.dataset.tval;w.querySelectorAll('[data-tval]').forEach(x=>x.classList.toggle('on',x===b));reset();beep(true)}});
+  const at=(ms,f)=>timers.push(setTimeout(f,ms));
+  w.querySelector('[data-go]').onclick=()=>{reset();void sp.offsetWidth;fb.textContent='Langkah 1–2: mula di A (x: -100)';
+    at(300,()=>{place(0,2);fb.textContent='Langkah 3: meluncur 2 saat ke B (x: 0)'});
+    at(2400,()=>{note.style.opacity=1;fb.textContent='Langkah 4: bunyi lagu hari lahir';beep(true);setTimeout(()=>beep(true),250)});
+    at(3000,()=>{bub.style.opacity=1;fb.textContent='Langkah 5: dialog 2 saat'});
+    at(5000,()=>{bub.style.opacity=0;place(200,T);fb.textContent=`Langkah 6: meluncur ${T} saat ke C (x: 200)`});
+    at(5000+T*1000+100,()=>{fb.textContent=T>2?'Tamat. Sprite terlalu PERLAHAN selepas lagu: ini ralat!':'Tamat. Sprite lebih PANTAS selepas lagu: betul!';beep(T<=2)})};
+  w.querySelector('[data-stop]').onclick=reset;reset()})}
+const _initSlide2=initSlide;initSlide=function(s){_initSlide2(s);[initSusun,initKos,initRun].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})};
+slides.forEach(s=>{[initSusun,initKos,initRun].forEach(f=>{try{f(s)}catch(e){console.error(f.name,e)}})});
+
+
+</script>
+</body>
+</html>
